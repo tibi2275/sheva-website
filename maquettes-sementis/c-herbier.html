@@ -1,0 +1,317 @@
+<!doctype html>
+<html lang="fr">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+<title>Sementis · Maquette C</title>
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link href="https://fonts.googleapis.com/css2?family=Fraunces:opsz,wght@9..144,400;9..144,600&family=Jost:wght@400;500&display=swap" rel="stylesheet">
+<style>
+/* VOICE everyday-occasion, vif et ordonné : un herbier de planches
+   IDEA chaque section est une planche d'herbier : cases nettes, étiquettes, pastilles de couleur de la plaquette
+   PICTURE grille de tuiles en ouverture : titre, Elsa sur fond forêt nuit, deux portes d'entrée, vidéo, chiffres
+   COLOUR crème #FBF7EF, forêt nuit #26382E (remplace le vert derrière Elsa), vert plaquette #7BAE4E, jaune #F2C84B, corail #E8775B
+   TYPE Fraunces + Jost
+   LAYOUT laptop : grille 4 colonnes ; 720px : 2 colonnes ; phone : 1 colonne, titre puis Elsa puis portes */
+:root{color-scheme:light;--bg:#FBF7EF;--paper:#fff;--ink:#1E2B24;--soft:#58665D;--night:#26382E;--green:#7BAE4E;--greenL:#E7F0DE;--yellow:#F2C84B;--coral:#E8775B;--coralL:#FBE3DA;--line:#E6DDCD;--r:26px}
+*{box-sizing:border-box;min-width:0}
+html{scroll-behavior:smooth}
+body{margin:0;background:var(--bg);color:var(--ink);font:17px/1.6 Jost,system-ui,sans-serif;overflow-x:clip}
+img{max-width:100%;display:block}
+[hidden]{display:none!important}
+a{color:inherit}
+h1,h2,h3{font-family:Fraunces,Georgia,serif;font-weight:400;line-height:1.06;letter-spacing:-.015em;margin:0}
+h2{font-size:clamp(32px,4.2vw,50px)}
+h3{font-size:22px;font-weight:600}
+p{margin:0}
+.wrap{max-width:1280px;margin:0 auto;padding-left:max(4vw,16px,env(safe-area-inset-left,0px));padding-right:max(4vw,16px,env(safe-area-inset-right,0px))}
+.band{padding-block:clamp(56px,8vw,110px)}
+.soft{color:var(--soft)}
+.tag{display:inline-flex;align-items:center;gap:8px;font-size:14px;font-weight:500;padding:6px 14px;border-radius:999px;background:var(--greenL);color:#3F6A22;margin-bottom:16px}
+.tag.y{background:#FCEFC4;color:#7A5B00}.tag.c{background:var(--coralL);color:#9A3E26}
+.btn{display:inline-flex;align-items:center;gap:10px;padding:14px 24px;border-radius:999px;background:var(--ink);color:var(--bg);text-decoration:none;font:500 16px Jost,sans-serif;border:0;cursor:pointer;transition:transform .3s,background .3s}
+.btn:hover{transform:translateY(-2px)}
+.btn.y{background:var(--yellow);color:var(--ink)}
+/* NAV */
+.nav{position:sticky;top:0;z-index:30;padding-block:12px;background:color-mix(in srgb,var(--bg) 90%,transparent);backdrop-filter:blur(10px)}
+.nav .wrap{display:flex;align-items:center;gap:14px}
+.pillnav{display:flex;align-items:center;gap:4px;background:var(--paper);border-radius:999px;padding:6px 6px 6px 18px;box-shadow:0 1px 0 var(--line);flex:1}
+.pillnav img{height:18px;width:auto;margin-right:auto}
+.pillnav a{text-decoration:none;font-size:15px;padding:9px 14px;border-radius:999px;transition:background .2s}
+.pillnav a:hover{background:var(--bg)}
+.pillnav .btn{padding:10px 18px;font-size:15px}
+.pillnav .btn:hover{background:var(--night)}
+.sheva{flex:none;font-size:14px;text-decoration:none;padding:13px 16px;border-radius:999px;background:var(--night);color:var(--bg);white-space:nowrap}
+/* BENTO */
+.bento{display:grid;grid-template-columns:repeat(4,minmax(0,1fr));grid-auto-rows:minmax(150px,auto);gap:14px;padding-block:14px 40px}
+.t{border-radius:var(--r);background:var(--paper);padding:28px;position:relative;overflow:hidden}
+.t-title{grid-column:span 2;grid-row:span 2;display:flex;flex-direction:column;justify-content:space-between;gap:24px}
+.t-title h1{font-size:clamp(40px,4.8vw,66px)}
+.t-title .logo{position:absolute;right:-30px;top:-20px;width:190px;opacity:.13;clip-path:inset(100% 0 0 0);animation:grow 2.2s .3s cubic-bezier(.3,.7,.2,1) forwards}
+@keyframes grow{to{clip-path:inset(0 0 0 0)}}
+.t-elsa{grid-column:span 1;grid-row:span 2;background:var(--night);padding:0;display:flex;align-items:flex-end}
+.t-elsa img{position:absolute;inset:18px 18px 70px;width:calc(100% - 36px);height:calc(100% - 88px);object-fit:cover;border-radius:120px 120px 18px 18px}
+.t-elsa .c1{position:absolute;width:70px;height:70px;border-radius:50%;background:var(--yellow);left:-14px;bottom:56px;animation:bob 7s ease-in-out infinite}
+.t-elsa .c2{position:absolute;width:20px;height:20px;border-radius:50%;background:var(--coral);right:22px;top:28px;animation:bob 5s ease-in-out infinite reverse}
+.t-elsa p{position:relative;color:var(--bg);padding:0 22px 20px;font-size:14px;line-height:1.3}
+.t-elsa b{font:600 18px Fraunces;display:block}
+@keyframes bob{50%{transform:translateY(-10px)}}
+.door{display:flex;flex-direction:column;justify-content:space-between;gap:14px;text-decoration:none;transition:transform .35s}
+.door:hover{transform:translateY(-4px)}
+.door .arr{position:absolute;right:22px;top:22px;width:42px;height:42px;border-radius:50%;background:var(--bg);display:grid;place-items:center;transition:transform .35s}
+.door:hover .arr{transform:rotate(-45deg)}
+.door h3{font-size:26px;font-weight:400}
+.d-ent{background:var(--green)}
+.d-par{background:var(--yellow)}
+.t-video{grid-column:span 2;padding:0;min-height:230px;cursor:pointer;background:#000}
+.t-video img{position:absolute;inset:0;width:100%;height:100%;object-fit:cover;opacity:.8;transition:transform 1.2s}
+.t-video:hover img{transform:scale(1.05)}
+.t-video .pl{position:absolute;left:24px;bottom:22px;display:flex;align-items:center;gap:14px;color:#fff}
+.t-video .pl i{width:60px;height:60px;border-radius:50%;background:var(--bg);display:grid;place-items:center}
+.t-video .pl i::after{content:"";border-left:17px solid var(--ink);border-top:10px solid transparent;border-bottom:10px solid transparent;margin-left:5px}
+.t-num{display:flex;flex-direction:column;justify-content:flex-end}
+.t-num b{font:400 64px/1 Fraunces,serif;color:var(--night)}
+.t-q{grid-column:span 1;background:var(--coralL);display:flex;align-items:flex-end;font:400 19px/1.35 Fraunces,serif}
+/* ENJEUX ticker */
+.ticker{overflow:hidden;border-block:1px solid var(--line);padding-block:18px;background:var(--paper)}
+.tk{display:flex;gap:44px;width:max-content;animation:tk 40s linear infinite;font:400 22px Fraunces,serif;white-space:nowrap}
+.tk span::before{content:"";display:inline-block;width:10px;height:10px;border-radius:50%;background:var(--green);margin-right:16px;vertical-align:middle}
+.tk span:nth-child(3n+2)::before{background:var(--yellow)}.tk span:nth-child(3n)::before{background:var(--coral)}
+@keyframes tk{to{transform:translateX(-50%)}}
+/* STICKY VOYAGE */
+.split{display:grid;grid-template-columns:.9fr 1.1fr;gap:clamp(32px,6vw,90px)}
+.stick{position:sticky;top:110px;align-self:start}
+.stick img{border-radius:var(--r);margin-top:28px;aspect-ratio:4/3;object-fit:cover;width:100%}
+.stack{display:grid;gap:14px}
+.card{background:var(--paper);border-radius:var(--r);padding:30px;display:grid;grid-template-columns:56px 1fr;gap:20px}
+.card .ic{width:56px;height:56px;border-radius:50%;display:grid;place-items:center;font:600 20px Fraunces}
+.card h3{margin-bottom:8px}
+.g{background:var(--greenL)}.y{background:#FCEFC4}.c{background:var(--coralL)}
+/* EQUI */
+.equi{background:var(--night);color:var(--bg)}
+.equi .soft{color:#BFCBC2}
+.eq{display:grid;grid-template-columns:repeat(4,minmax(0,1fr));gap:14px;margin-top:44px}
+.eq .t{background:rgba(255,255,255,.06)}
+.eq .big{grid-column:span 2;grid-row:span 2;padding:0;min-height:420px}
+.eq .big img,.eq .ph img{position:absolute;inset:0;width:100%;height:100%;object-fit:cover}
+.eq .ph{padding:0;min-height:200px}
+.eq .know{background:var(--yellow);color:var(--ink)}
+.eq .etym{grid-column:span 2;background:var(--bg);color:var(--ink);display:flex;gap:24px;align-items:center}
+.eq .etym em{font:400 italic 44px Fraunces,serif;color:var(--night);flex:none}
+.eq .lieu{grid-column:span 2}
+.eq .vid{cursor:pointer;background:#000}
+.eq .vid .pl{position:absolute;inset:0;display:grid;place-items:center;text-align:center;color:#fff;font-size:14px}
+.eq .vid .pl i{width:56px;height:56px;border-radius:50%;border:1.5px solid #fff;display:grid;place-items:center;margin:0 auto 8px}
+.eq .vid .pl i::after{content:"";border-left:15px solid #fff;border-top:9px solid transparent;border-bottom:9px solid transparent;margin-left:4px}
+/* OFFRES accordion */
+.acc{margin-top:40px;display:grid;gap:12px}
+details{background:var(--paper);border-radius:var(--r);padding:0 28px;transition:background .3s}
+details[open]{background:var(--greenL)}
+summary{list-style:none;cursor:pointer;display:grid;grid-template-columns:auto 1fr auto auto;gap:18px;align-items:center;padding-block:24px}
+summary::-webkit-details-marker{display:none}
+summary .dot{width:14px;height:14px;border-radius:50%}
+summary h3{font-size:24px;font-weight:400}
+summary .who{font-size:14px;color:var(--soft);white-space:nowrap}
+summary .pm{width:38px;height:38px;border-radius:50%;background:var(--bg);display:grid;place-items:center;font-size:22px;transition:transform .35s}
+details[open] .pm{transform:rotate(45deg)}
+details .body{padding-bottom:26px;display:grid;grid-template-columns:1.3fr 1fr;gap:24px;align-items:start}
+details .body ul{margin:0;padding-left:18px;color:var(--soft)}
+/* AVIS */
+.avis{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:14px;margin-top:40px}
+.av{background:var(--paper);border-radius:var(--r);padding:30px;display:flex;flex-direction:column;gap:18px;transition:transform .4s}
+.av:nth-child(1){transform:rotate(-1.2deg)}.av:nth-child(3){transform:rotate(1deg)}.av:nth-child(5){transform:rotate(-.8deg)}
+.av:hover{transform:rotate(0) translateY(-4px)}
+.av p{font:400 20px/1.4 Fraunces,serif}
+.av small{color:var(--soft);margin-top:auto}
+.av .st{color:#D9A81E;letter-spacing:3px}
+.av.ph{background:transparent;border:1.5px dashed var(--line)}
+.av.ph p{font:400 16px/1.6 Jost;color:var(--soft)}
+/* CONTACT */
+.contact{display:grid;grid-template-columns:1fr 1.1fr;gap:14px}
+.contact .t{padding:clamp(26px,3vw,44px)}
+.c-left{background:var(--green);display:flex;flex-direction:column;gap:18px}
+.c-left h2{font-size:clamp(32px,4vw,48px)}
+.c-left .coord{font-size:18px;display:grid;gap:4px}
+.tabs{display:flex;gap:6px;background:var(--bg);padding:6px;border-radius:999px;margin-bottom:22px;width:max-content;max-width:100%}
+.tabs button{border:0;background:none;padding:11px 20px;border-radius:999px;font:500 15px Jost;cursor:pointer;color:var(--soft)}
+.tabs button[aria-selected=true]{background:var(--ink);color:var(--bg)}
+form{display:grid;grid-template-columns:1fr 1fr;gap:14px}
+label{display:grid;gap:6px;font-size:14px;color:var(--soft)}
+label.full{grid-column:1/-1}
+input,select,textarea{font:16px Jost,sans-serif;padding:13px 14px;border-radius:14px;border:1.5px solid var(--line);background:var(--bg);color:var(--ink);width:100%}
+input:focus,select:focus,textarea:focus{outline:none;border-color:var(--green)}
+.ok{grid-column:1/-1;background:var(--greenL);border-radius:14px;padding:14px;font-size:15px}
+.bw{display:grid;gap:16px}
+.bw .row{display:flex;justify-content:space-between;gap:16px;align-items:center;padding:18px 20px;border-radius:18px;background:var(--bg);flex-wrap:wrap}
+footer{padding-block:20px 40px}
+footer .wrap{display:grid;grid-template-columns:auto 1fr auto;gap:24px;align-items:center;background:var(--night);color:#BFCBC2;border-radius:var(--r);padding:28px;margin-inline:max(4vw,16px);max-width:calc(1280px - 8vw)}
+footer img{height:56px;width:auto;filter:brightness(0) invert(.92)}
+footer nav{display:flex;flex-wrap:wrap;gap:18px}
+footer a{text-decoration:none}
+footer .note{grid-column:1/-1;font-size:13px;opacity:.7}
+.js .rv{opacity:0;transform:translateY(22px) scale(.985);transition:opacity .8s ease,transform .8s cubic-bezier(.2,.7,.2,1)}
+.js .rv.in{opacity:1;transform:none}
+@media (prefers-reduced-motion:reduce){*{animation:none!important;transition:none!important}.js .rv{opacity:1;transform:none}.t-title .logo{clip-path:none}}
+@media (max-width:1060px){.pillnav a:not(.btn){display:none}.bento{grid-template-columns:repeat(2,minmax(0,1fr))}.t-elsa{grid-row:span 2;min-height:420px}.t-q{grid-column:span 2}.eq{grid-template-columns:repeat(2,minmax(0,1fr))}}
+@media (max-width:820px){.split,.contact{grid-template-columns:1fr}.stick{position:static}.avis{grid-template-columns:1fr 1fr}details .body{grid-template-columns:1fr}summary .who{display:none}summary{grid-template-columns:auto 1fr auto}}
+@media (max-width:600px){.bento,.eq{grid-template-columns:1fr}.t-title,.t-video,.t-q,.eq .big,.eq .etym,.eq .lieu{grid-column:auto}.t-title{grid-row:auto}.t-elsa{min-height:440px}.avis{grid-template-columns:1fr}form{grid-template-columns:1fr}.sheva{display:none}footer .wrap{grid-template-columns:1fr}.eq .etym{flex-direction:column;align-items:flex-start;gap:8px}}
+</style>
+</head>
+<body>
+<header class="nav">
+  <div class="wrap">
+    <div class="pillnav">
+      <img src="assets/wordmark.png" alt="Sementis">
+      <a href="#approche">Approche</a><a href="#equicoaching">Équicoaching</a><a href="#offres">Offres</a><a href="#avis">Avis</a>
+      <a class="btn" href="#contact">Contact</a>
+    </div>
+    <a class="sheva" href="https://www.sheva.fr">Adhérent SHEVA ↗</a>
+  </div>
+</header>
+
+<main id="top">
+<section class="wrap">
+  <div class="bento">
+    <div class="t t-title rv">
+      <img class="logo" src="assets/branches.png" alt="">
+      <span class="tag">Coaching · équicoaching · conseil · formation</span>
+      <h1>Semer des graines pour faire grandir le potentiel de chacun</h1>
+      <p class="soft">Elsa Dogliotti accompagne dirigeants, équipes et particuliers. Avec ou sans cheval, à 10 minutes de Paris.</p>
+    </div>
+    <div class="t t-elsa rv"><span class="c1"></span><span class="c2"></span><img src="assets/elsa.jpg" alt="Portrait d'Elsa Dogliotti"><p><b>Elsa Dogliotti</b>Coach · consultante · formatrice</p></div>
+    <a class="t door d-ent rv" href="#offres"><span class="arr">→</span><span style="font-size:14px">Vous êtes</span><h3>Une entreprise</h3><p style="font-size:15px">Coaching, séminaires, conseil, formation</p></a>
+    <a class="t door d-par rv" href="https://www.billetweb.fr/"><span class="arr">↗</span><span style="font-size:14px">Vous êtes</span><h3>Un particulier</h3><p style="font-size:15px">Ateliers d'équicoaching sur Billetweb</p></a>
+    <div class="t t-video rv" data-video><img src="assets/sheva-2.jpg" alt="Elsa et un cheval au Pôle Équestre"><div class="pl"><i></i><span><b>Voir une séance</b><br><small>Vidéo à venir</small></span></div></div>
+    <div class="t t-num rv"><b>25</b>ans en entreprise, dont 20 comme DRH</div>
+    <div class="t t-q rv">« Investir dans l'humain, c'est miser sur votre meilleur atout. »</div>
+  </div>
+</section>
+
+<div class="ticker" aria-label="Ce qui peut vous amener à Sementis"><div class="tk" id="tk">
+  <span>Un talent prometteur à faire grandir</span><span>Une prise de poste exposée</span><span>Des tensions dans une équipe</span><span>Des équipes à ré-engager</span><span>Un manager qui cherche sa place</span><span>Une performance collective à booster</span><span>Une nouvelle culture à impulser</span><span>Une transformation agile à déployer</span>
+</div></div>
+
+<section class="band" id="approche">
+  <div class="wrap split">
+    <div class="stick">
+      <span class="tag y rv">Quelle coach je suis</span>
+      <h2 class="rv">Révéler et faire grandir votre potentiel</h2>
+      <p class="soft rv" style="margin-top:18px">Mon objectif : vous rendre autonome. Enthousiaste, douce et confrontante, je développe une relation authentique avec mes clients, un espace de confiance réciproque.</p>
+      <img class="rv" src="assets/chemin.jpg" alt="Deux marcheurs sur un sentier de montagne">
+    </div>
+    <div class="stack">
+      <div class="card rv"><span class="ic g">S</span><div><h3>Systémique</h3><p class="soft">Ce qui se joue au travail se joue aussi ailleurs : je travaille les liens entre l'individu et son environnement.</p></div></div>
+      <div class="card rv"><span class="ic y">S</span><div><h3>Symbolique</h3><p class="soft">Symboles, images et métaphores activent l'inconscient : l'individu se met en marche.</p></div></div>
+      <div class="card rv"><span class="ic c">S</span><div><h3>Sensorielle</h3><p class="soft">Reconnecter tête, cœur et corps pour reprendre possession de toutes ses ressources.</p></div></div>
+      <div class="card rv" style="background:var(--night);color:var(--bg)"><span class="ic" style="background:var(--yellow);color:var(--ink)">1</span><div><h3>Le départ</h3><p style="color:#BFCBC2">Cheminons côte à côte vers les objectifs fixés. Pas à pas, nous avançons, et découvrons des trésors au bord du chemin.</p></div></div>
+      <div class="card rv" style="background:var(--night);color:var(--bg)"><span class="ic" style="background:var(--yellow);color:var(--ink)">2</span><div><h3>Dans mon sac</h3><p style="color:#BFCBC2">Bonne humeur, expérience, outils puissants… et un cheval pour changer de perspective et franchir un obstacle ou deux.</p></div></div>
+      <div class="card rv" style="background:var(--night);color:var(--bg)"><span class="ic" style="background:var(--yellow);color:var(--ink)">3</span><div><h3>L'arrivée</h3><p style="color:#BFCBC2">Nous mesurons le chemin parcouru. Transformé par l'expérience, vous poursuivez vers de nouvelles aventures.</p></div></div>
+    </div>
+  </div>
+</section>
+
+<section class="band equi" id="equicoaching">
+  <div class="wrap">
+    <span class="tag rv">Équicoaching</span>
+    <h2 class="rv">On ne peut pas mentir à un cheval</h2>
+    <p class="soft rv" style="max-width:62ch;margin-top:18px">Ce coaching expérientiel se déroule à pied, en individuel ou en équipe. Le cheval, maître hors pair de l'intelligence émotionnelle, décode notre langage corporel, nos intentions, nos émotions. L'occasion de repérer ce qui se joue pour vous, en confiance et en sécurité.</p>
+    <div class="eq">
+      <div class="t big rv"><img src="assets/cheval-elsa.jpg" alt="Elsa et un cheval au manège"></div>
+      <div class="t know rv"><h3 style="margin-bottom:8px">Le saviez-vous ?</h3>Une expérience challengeante, multisensorielle et émotionnelle est l'apprentissage le plus efficace.</div>
+      <div class="t vid ph rv" data-video><img src="assets/sheva-3.jpg" alt=""><div class="pl"><div><i></i><small>Vidéo 2 à venir</small></div></div></div>
+      <div class="t ph rv"><img src="assets/pre.jpg" alt="Cheval au pré"></div>
+      <div class="t rv"><h3 style="margin-bottom:8px">Formules</h3><p class="soft">Séminaire d'équipe d'une journée, séance individuelle, accompagnement dans la durée.</p></div>
+      <div class="t etym rv"><em>manager</em><p>Du latin <i>manus</i> : à l'origine, conduire un cheval en main, dans un manège.</p></div>
+      <div class="t lieu rv"><h3 style="margin-bottom:8px">Pôle Équestre Paris Val de Marne</h3><p class="soft">À Créteil, 10 min du centre de Paris, en RER ou en voiture. Installations neuves et arborées, où le bien-être des chevaux est une priorité.</p></div>
+    </div>
+  </div>
+</section>
+
+<section class="band" id="offres">
+  <div class="wrap">
+    <span class="tag c rv">Mon offre de services</span>
+    <h2 class="rv">Cinq façons de cheminer ensemble</h2>
+    <div class="acc">
+      <details class="rv" open><summary><span class="dot" style="background:var(--green)"></span><h3>Coaching individuel</h3><span class="who">Dirigeants · Codir · managers</span><span class="pm">+</span></summary><div class="body"><p class="soft">8 à 9 séances mensuelles, en présentiel ou à distance : le temps nécessaire pour mûrir, oser expérimenter et ancrer les changements.</p><a class="btn" href="#contact" style="justify-self:start">En parler</a></div></details>
+      <details class="rv"><summary><span class="dot" style="background:var(--yellow)"></span><h3>Coaching d'équipe</h3><span class="who">Équipes · Codir</span><span class="pm">+</span></summary><div class="body"><p class="soft">Sur mesure, généralement 2 à 5 journées d'intervention réparties sur plusieurs mois.</p><a class="btn" href="#contact" style="justify-self:start">En parler</a></div></details>
+      <details class="rv"><summary><span class="dot" style="background:var(--coral)"></span><h3>Équicoaching</h3><span class="who">Entreprises · particuliers</span><span class="pm">+</span></summary><div class="body"><p class="soft">Un coaching expérientiel avec le cheval, dans le cadre d'un coaching ou d'un séminaire d'équipe. Particuliers : ateliers découverte, perfectionnement et stages.</p><a class="btn y" href="https://www.billetweb.fr/" style="justify-self:start">Dates sur Billetweb ↗</a></div></details>
+      <details class="rv"><summary><span class="dot" style="background:var(--night)"></span><h3>Conseil · Sparring Partner RH</h3><span class="who">DRH · dirigeants</span><span class="pm">+</span></summary><div class="body"><p class="soft">Stratégique et pragmatique, ponctuel ou au long cours. Vous venez d'être promu, vous lancez un projet ? Quelques heures pour phosphorer, challenger vos idées ou vous mettre en situation.</p><a class="btn" href="#contact" style="justify-self:start">En parler</a></div></details>
+      <details class="rv"><summary><span class="dot" style="background:#9FB39A"></span><h3>Formation</h3><span class="who">Leaders · managers</span><span class="pm">+</span></summary><div class="body"><ul><li>Efficacité : priorités, mails et réunions, communiquer avec impact</li><li>Bien-être : relations authentiques, émotions en entreprise</li><li>Management : feedback, engager son équipe, accompagner le changement, argumenter</li></ul><a class="btn" href="#contact" style="justify-self:start">En parler</a></div></details>
+    </div>
+  </div>
+</section>
+
+<section class="band" id="avis" style="padding-top:0">
+  <div class="wrap">
+    <span class="tag y rv">Avis clients</span>
+    <h2 class="rv">Ils ont fait un bout de chemin</h2>
+    <div class="avis">
+      <div class="av rv"><span class="st">★★★★★</span><p>« Cette activité m'a permis de mieux me connaître et donc de mieux interagir avec les autres, dans le pro comme dans le perso. »</p><small>Participante · équicoaching</small></div>
+      <div class="av rv"><span class="st">★★★★★</span><p>« Je ne m'attendais pas à autant d'émotions et d'authenticité. Une vraie expérience sensorielle ! »</p><small>Participant · atelier</small></div>
+      <div class="av rv"><span class="st">★★★★★</span><p>« Très riche en émotions dont je ressors sereine, un moment fort ! »</p><small>Participante · équicoaching</small></div>
+      <div class="av rv"><span class="st">★★★★★</span><p>« Ça m'a permis d'avoir plus confiance en moi et d'être fière de ce que j'ai pu réaliser. »</p><small>Participante · stage</small></div>
+      <div class="av ph rv"><b>Emplacement avis entreprise</b><p>Témoignage d'un dirigeant ou d'une DRH, à recueillir avec son accord.</p></div>
+      <div class="av ph rv"><b>Avis Google</b><p>Note et derniers avis à intégrer.</p></div>
+    </div>
+  </div>
+</section>
+
+<section class="wrap" id="contact" style="padding-bottom:14px">
+  <div class="contact">
+    <div class="t c-left rv">
+      <h2>Discutons de vos enjeux</h2>
+      <p>L'humain est le bien le plus précieux des entreprises.</p>
+      <div class="coord"><b>Elsa Dogliotti</b><a href="mailto:E.Dogliotti@sementiscoaching.com" style="overflow-wrap:anywhere">E.Dogliotti@sementiscoaching.com</a><span>06 63 12 01 37</span></div>
+      <img src="assets/branches.png" alt="" style="width:130px;margin-top:auto;opacity:.5">
+    </div>
+    <div class="t rv">
+      <div class="tabs" role="tablist"><button role="tab" aria-selected="true" data-tab="ent">Entreprise</button><button role="tab" aria-selected="false" data-tab="par">Particulier</button><button role="tab" aria-selected="false" data-tab="shv">Adhérent SHEVA</button></div>
+      <form id="form" data-pane="ent">
+        <label>Nom<input id="f-nom" required autocomplete="name"></label>
+        <label>Entreprise<input id="f-ent" autocomplete="organization"></label>
+        <label>E-mail<input id="f-mail" type="email" required autocomplete="email"></label>
+        <label>Téléphone<input id="f-tel" type="tel" autocomplete="tel"></label>
+        <label class="full">Votre besoin<select id="f-besoin"><option>Coaching individuel</option><option>Coaching d'équipe</option><option>Séminaire d'équicoaching</option><option>Conseil</option><option>Formation</option></select></label>
+        <label class="full">Message<textarea id="f-msg" rows="4"></textarea></label>
+        <button class="btn" type="submit" style="justify-self:start">Envoyer</button>
+        <p class="ok" id="ok" hidden>Maquette : rien n'est envoyé pour l'instant.</p>
+      </form>
+      <div class="bw" data-pane="par" hidden>
+        <p class="soft">Ateliers découverte, perfectionnement et stages : les dates et places sont sur Billetweb.</p>
+        <div class="row"><b>Atelier découverte · ½ journée</b><a class="btn y" href="https://www.billetweb.fr/">Réserver ↗</a></div>
+        <div class="row"><b>Stage développement personnel · 1 à 2 jours</b><a class="btn y" href="https://www.billetweb.fr/">Réserver ↗</a></div>
+        <p class="soft" style="font-size:15px">Une séance individuelle ? Écrivez à Elsa, à gauche.</p>
+      </div>
+      <div class="bw" data-pane="shv" hidden>
+        <p class="soft">Les adhérents de la SHEVA retrouvent l'équicoaching et le stage cavaliers sur le site du club.</p>
+        <div class="row"><b>sheva.fr · équicoaching</b><a class="btn" href="https://www.sheva.fr/equicoaching">Aller sur le site ↗</a></div>
+      </div>
+    </div>
+  </div>
+</section>
+</main>
+
+<footer>
+  <div class="wrap">
+    <img src="assets/logo.png" alt="Sementis">
+    <nav><a href="https://www.linkedin.com/in/elsa-dogliotti/">LinkedIn</a><a href="https://www.instagram.com/sementis_coaching_equicoaching/">Instagram</a><a href="#">Facebook</a><a href="#">Google</a><a href="https://www.sheva.fr">SHEVA ↗</a></nav>
+    <a href="#top">Haut de page ↑</a>
+    <p class="note">Maquette C « Herbier ». Liens Billetweb et réseaux à brancher, vidéos à intégrer.</p>
+  </div>
+</footer>
+
+<script>
+{
+  document.documentElement.classList.add('js');
+  const io=new IntersectionObserver(es=>es.forEach(e=>{if(e.isIntersecting){e.target.classList.add('in');io.unobserve(e.target)}}),{threshold:.12});
+  document.querySelectorAll('.rv').forEach((el,i)=>{el.style.transitionDelay=(i%4)*80+'ms';io.observe(el)});
+  const tk=document.getElementById('tk');tk.innerHTML+=tk.innerHTML;
+  const tabs=[...document.querySelectorAll('[data-tab]')],panes=[...document.querySelectorAll('[data-pane]')];
+  tabs.forEach(t=>t.onclick=()=>{tabs.forEach(x=>x.setAttribute('aria-selected',x===t));panes.forEach(p=>p.hidden=p.dataset.pane!==t.dataset.tab)});
+  document.querySelectorAll('details').forEach(d=>d.addEventListener('toggle',()=>{if(d.open)document.querySelectorAll('details').forEach(o=>{if(o!==d)o.open=false})}));
+  document.querySelectorAll('[data-video]').forEach(v=>v.onclick=()=>{const s=v.querySelector('small');if(s)s.textContent='La vidéo sera intégrée ici'});
+  document.getElementById('form').addEventListener('submit',e=>{e.preventDefault();document.getElementById('ok').hidden=false});
+}
+</script>
+</body>
+</html>

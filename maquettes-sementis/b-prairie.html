@@ -1,0 +1,325 @@
+<!doctype html>
+<html lang="fr">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+<title>Sementis · Maquette B</title>
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link href="https://fonts.googleapis.com/css2?family=Fraunces:ital,opsz,wght@0,9..144,300;0,9..144,500;1,9..144,300&family=Jost:wght@400;500&display=swap" rel="stylesheet">
+<style>
+/* VOICE occasion, immersif et posé : on entre dans la prairie
+   IDEA un film lent : grand plan d'ouverture, puis un aiguillage Entreprises / Particuliers qui adapte le site
+   PICTURE plein écran sur les blés au coucher du soleil (emplacement vidéo), lent zoom
+   COLOUR forêt profonde #1C2A22, crème #FBF7EF, sauge brumeuse #9FB39A (remplace le vert derrière Elsa), jaune #F2C84B, corail #E8775B
+   TYPE Fraunces light en grand + Jost
+   LAYOUT laptop : titre bas-gauche sur l'image, aiguillage collant en bas ; phone : même ordre, image plus courte */
+:root{color-scheme:light;--bg:#FBF7EF;--forest:#1C2A22;--ink:#1C2A22;--soft:#56645B;--sage:#9FB39A;--sageL:#DCE5D7;--yellow:#F2C84B;--coral:#E8775B;--line:#E3DACB}
+*{box-sizing:border-box;min-width:0}
+html{scroll-behavior:smooth}
+body{margin:0;background:var(--bg);color:var(--ink);font:17px/1.6 Jost,system-ui,sans-serif;overflow-x:clip}
+img{max-width:100%;display:block}
+[hidden]{display:none!important}
+a{color:inherit}
+h1,h2,h3{font-family:Fraunces,Georgia,serif;font-weight:300;line-height:1.04;letter-spacing:-.02em;margin:0}
+h2{font-size:clamp(36px,5.2vw,68px)}
+h3{font-size:24px;font-weight:500}
+p{margin:0}
+.wrap{max-width:1280px;margin:0 auto;padding-left:max(5vw,16px,env(safe-area-inset-left,0px));padding-right:max(5vw,16px,env(safe-area-inset-right,0px))}
+.band{padding-block:clamp(72px,10vw,140px)}
+.dark{background:var(--forest);color:var(--bg)}
+.dark .soft{color:#B9C6BD}
+.soft{color:var(--soft)}
+.eyebrow{font-size:15px;margin-bottom:18px;display:flex;align-items:center;gap:10px}
+.eyebrow::before{content:"";width:10px;height:10px;border-radius:50%;background:var(--yellow)}
+.btn{display:inline-flex;align-items:center;gap:10px;padding:15px 26px;border-radius:999px;background:var(--yellow);color:var(--forest);text-decoration:none;font:500 16px Jost,sans-serif;border:0;cursor:pointer;transition:transform .3s,box-shadow .3s}
+.btn:hover{transform:translateY(-2px);box-shadow:0 12px 24px -12px rgba(0,0,0,.4)}
+.btn.line{background:transparent;color:inherit;box-shadow:inset 0 0 0 1.5px currentColor}
+/* NAV */
+.nav{position:fixed;top:0;left:0;right:0;z-index:30;padding-top:env(safe-area-inset-top,0px);transition:background .4s,color .4s}
+.nav .wrap{display:flex;align-items:center;gap:24px;height:78px}
+.nav img{height:22px;width:auto;filter:brightness(0) invert(1);transition:filter .4s}
+.nav.solid{background:color-mix(in srgb,var(--bg) 92%,transparent);backdrop-filter:blur(12px);color:var(--ink)}
+.nav.solid img{filter:none}
+.nav{color:#fff}
+.nav .links{display:flex;gap:26px;margin-left:auto;font-size:15px}
+.nav .links a{text-decoration:none}
+.nav .sheva{font-size:14px;text-decoration:none;opacity:.85;white-space:nowrap}
+.nav .btn{padding:11px 20px;font-size:15px}
+/* HERO */
+.hero{position:relative;height:min(100svh,940px);min-height:600px;overflow:hidden;color:#fff;display:flex;align-items:flex-end}
+.hero .media{position:absolute;inset:0}
+.hero .media img{width:100%;height:100%;object-fit:cover;animation:kb 24s ease-in-out infinite alternate}
+.hero::after{content:"";position:absolute;inset:0;background:linear-gradient(90deg,rgba(20,30,24,.62) 0%,rgba(20,30,24,0) 70%),linear-gradient(180deg,rgba(20,30,24,.35) 0%,rgba(20,30,24,0) 30%,rgba(20,30,24,.25) 55%,rgba(20,30,24,.85) 100%)}
+@keyframes kb{to{transform:scale(1.12) translate(-2%,-1%)}}
+.hero .wrap{position:relative;z-index:2;width:100%;padding-bottom:clamp(110px,14vh,150px)}
+.hero h1{font-size:clamp(46px,8vw,118px);max-width:12ch}
+.hero h1 span{display:block;overflow:hidden}
+.hero h1 span i{display:block;font-style:normal;transform:translateY(105%);animation:up 1.2s cubic-bezier(.2,.8,.2,1) forwards}
+.hero h1 span:nth-child(2) i{animation-delay:.12s}.hero h1 span:nth-child(3) i{animation-delay:.24s}
+@keyframes up{to{transform:none}}
+.hero .sub{display:flex;justify-content:space-between;align-items:end;gap:24px;flex-wrap:wrap;margin-top:28px}
+.hero .sub p{max-width:46ch;font-size:18px;opacity:.92}
+.vidtag{position:absolute;right:max(5vw,16px);top:110px;z-index:2;font-size:13px;background:rgba(0,0,0,.35);padding:6px 14px;border-radius:999px;backdrop-filter:blur(6px)}
+/* SWITCH */
+.switch{position:sticky;top:90px;z-index:20;display:flex;justify-content:center;margin-top:-34px;pointer-events:none}
+.sw{pointer-events:auto;display:flex;background:var(--bg);border-radius:999px;padding:6px;box-shadow:0 18px 40px -18px rgba(28,42,34,.45);position:relative}
+.sw button{position:relative;z-index:1;border:0;background:none;font:500 16px Jost;padding:13px 26px;border-radius:999px;cursor:pointer;color:var(--soft);transition:color .3s}
+.sw button[aria-pressed=true]{color:var(--bg)}
+.sw .pill{position:absolute;top:6px;bottom:6px;left:6px;border-radius:999px;background:var(--forest);transition:transform .45s cubic-bezier(.3,.8,.2,1),width .45s}
+[data-aud]{transition:opacity .4s}
+body[data-mode=ent] [data-aud=par],body[data-mode=par] [data-aud=ent]{display:none}
+/* INTRO */
+.intro .wrap{display:grid;grid-template-columns:1fr 1fr;gap:clamp(32px,6vw,96px);align-items:center}
+.photo{position:relative;padding:28px 28px 0 0}
+.photo::before{content:"";position:absolute;inset:0 0 18% 12%;background:var(--sage);border-radius:200px 200px 32px 32px}
+.photo img{position:relative;border-radius:200px 200px 28px 28px;aspect-ratio:4/5;object-fit:cover;width:88%}
+.photo .c{position:absolute;width:92px;height:92px;border-radius:50%;background:var(--yellow);left:-14px;bottom:40px;animation:bob 8s ease-in-out infinite}
+@keyframes bob{50%{transform:translateY(-12px)}}
+.stats{display:flex;gap:44px;margin:34px 0;flex-wrap:wrap}
+.stats b{font:300 clamp(54px,6vw,80px)/1 Fraunces,serif;display:block}
+.issues{display:flex;flex-wrap:wrap;gap:10px;margin-top:30px}
+.issues span{padding:9px 16px;border-radius:999px;background:var(--sageL);font-size:15px}
+/* HORIZONTAL */
+.hscroll{display:grid;grid-auto-flow:column;grid-auto-columns:min(440px,84%);gap:20px;overflow-x:auto;scroll-snap-type:x mandatory;margin-top:56px;padding-bottom:16px;scrollbar-width:thin;scrollbar-color:var(--sage) transparent}
+.panel{scroll-snap-align:start;border-radius:32px;padding:34px;min-height:360px;display:flex;flex-direction:column;justify-content:space-between;background:rgba(255,255,255,.06);border:1px solid rgba(255,255,255,.12)}
+.panel .num{font:300 64px/1 Fraunces,serif;color:var(--yellow)}
+.panel h3{font-size:32px;font-weight:300;margin-bottom:12px}
+.panel.img{padding:0;overflow:hidden;position:relative;border:0}
+.panel.img img{position:absolute;inset:0;width:100%;height:100%;object-fit:cover}
+.panel.img p{position:relative;margin-top:auto;padding:30px;background:linear-gradient(transparent,rgba(0,0,0,.7));font:300 26px/1.3 Fraunces,serif}
+.hint{font-size:14px;margin-top:14px;opacity:.7}
+/* EQUI */
+.equi-head{display:grid;grid-template-columns:1.2fr 1fr;gap:clamp(32px,6vw,90px);align-items:end}
+.film{position:relative;margin-top:56px;border-radius:36px;overflow:hidden;aspect-ratio:21/9;background:#000;cursor:pointer}
+.film img{width:100%;height:100%;object-fit:cover;opacity:.8;transition:transform 1.4s,opacity .4s}
+.film:hover img{transform:scale(1.04)}
+.film .pl{position:absolute;inset:0;display:grid;place-items:center;color:#fff;text-align:center}
+.film .pl i{width:96px;height:96px;border-radius:50%;border:1.5px solid #fff;display:grid;place-items:center;margin:0 auto 14px;backdrop-filter:blur(6px);background:rgba(255,255,255,.12);transition:transform .3s}
+.film:hover .pl i{transform:scale(1.08)}
+.film .pl i::after{content:"";border-left:24px solid #fff;border-top:14px solid transparent;border-bottom:14px solid transparent;margin-left:7px}
+.facts{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:20px;margin-top:20px}
+.fact{border-radius:28px;padding:30px;background:#fff}
+.fact.y{background:var(--yellow)}
+.fact.s{background:var(--sageL)}
+.fact em{font:300 italic 44px/1 Fraunces,serif;display:block;margin-bottom:10px}
+.fact b{display:block;margin-bottom:8px;font-weight:500}
+.duo{display:grid;grid-template-columns:1fr 1fr;gap:20px;margin-top:20px}
+.duo img{border-radius:28px;width:100%;aspect-ratio:3/2;object-fit:cover}
+/* OFFRES */
+.offers{display:grid;grid-template-columns:repeat(auto-fit,minmax(260px,1fr));gap:20px;margin-top:56px}
+.offer{border-radius:28px;background:#fff;overflow:hidden;display:flex;flex-direction:column;transition:transform .4s}
+.offer:hover{transform:translateY(-6px)}
+.offer img{aspect-ratio:16/10;object-fit:cover;width:100%;transition:transform 1s}
+.offer:hover img{transform:scale(1.05)}
+.offer .in{padding:26px;display:flex;flex-direction:column;gap:10px;flex:1}
+.offer .meta{font-size:14px;color:var(--soft)}
+.offer a{margin-top:auto;font-weight:500;text-decoration:none;padding-top:10px}
+.offer a::after{content:" →";transition:margin .3s}
+.offer:hover a::after{margin-left:6px}
+.train{margin-top:40px;display:flex;flex-wrap:wrap;gap:10px;align-items:center}
+.train b{margin-right:8px}
+.train span{padding:8px 14px;border-radius:999px;border:1px solid var(--line);font-size:15px}
+/* AVIS */
+.marquee{overflow:hidden;margin-top:56px;mask-image:linear-gradient(90deg,transparent,#000 8%,#000 92%,transparent)}
+.mq{display:flex;gap:20px;width:max-content;animation:mq 50s linear infinite}
+.marquee:hover .mq{animation-play-state:paused}
+@keyframes mq{to{transform:translateX(calc(-50% - 10px))}}
+.q{width:380px;border-radius:28px;padding:30px;background:rgba(255,255,255,.07);border:1px solid rgba(255,255,255,.12)}
+.q p{font:300 22px/1.4 Fraunces,serif}
+.q small{display:block;margin-top:18px;color:#B9C6BD}
+.q.ph{border-style:dashed}
+.q.ph p{font:400 16px/1.6 Jost;color:#B9C6BD}
+/* CONTACT */
+.contact .wrap{display:grid;grid-template-columns:1fr 1fr;gap:clamp(32px,6vw,90px)}
+.big-mail{font:300 clamp(22px,2.4vw,30px) Fraunces,serif;text-decoration:none;border-bottom:1px solid;overflow-wrap:anywhere}
+.paths{display:grid;gap:14px;margin-top:36px}
+.path{display:flex;justify-content:space-between;align-items:center;gap:16px;padding:22px 24px;border-radius:22px;background:#fff;text-decoration:none;transition:transform .3s}
+.path:hover{transform:translateX(6px)}
+.path span{font-size:14px;color:var(--soft);display:block}
+.path b{font-weight:500;font-size:18px}
+form{display:grid;gap:14px;background:#fff;border-radius:32px;padding:clamp(24px,3vw,40px);align-content:start}
+.row{display:grid;grid-template-columns:1fr 1fr;gap:14px}
+label{display:grid;gap:6px;font-size:14px;color:var(--soft)}
+input,select,textarea{font:16px Jost,sans-serif;padding:14px;border-radius:14px;border:1.5px solid var(--line);background:var(--bg);color:var(--ink);width:100%}
+input:focus,select:focus,textarea:focus{outline:none;border-color:var(--forest)}
+.ok{background:var(--sageL);border-radius:14px;padding:14px;font-size:15px}
+footer{background:var(--forest);color:#B9C6BD;padding-block:64px 36px;font-size:15px}
+footer .wrap{display:grid;grid-template-columns:1.4fr 1fr 1.2fr;gap:32px;align-items:start}
+footer .logo{height:90px;width:auto;filter:brightness(0) invert(.92)}
+footer a{text-decoration:none;display:block;padding:3px 0}
+.shv{border:1px solid rgba(255,255,255,.15);border-radius:24px;padding:22px}
+.shv b{color:var(--bg);display:block;margin-bottom:6px}
+.note{grid-column:1/-1;font-size:13px;opacity:.7;border-top:1px solid rgba(255,255,255,.12);padding-top:20px}
+.js .rv{opacity:0;transform:translateY(30px);transition:opacity 1s ease,transform 1s cubic-bezier(.2,.7,.2,1)}
+.js .rv.in{opacity:1;transform:none}
+@media (prefers-reduced-motion:reduce){*{animation:none!important;transition:none!important}.js .rv{opacity:1;transform:none}.hero h1 span i{transform:none}}
+@media (max-width:1000px){.nav .links,.nav .sheva{display:none}.nav .btn{margin-left:auto}}
+@media (max-width:820px){.intro .wrap,.equi-head,.contact .wrap,.duo{grid-template-columns:1fr}.facts{grid-template-columns:1fr}.film{aspect-ratio:16/10}.photo{max-width:420px}.switch{top:84px}}
+@media (max-width:560px){.sw button{padding:12px 16px;font-size:15px}.row{grid-template-columns:1fr}footer .wrap{grid-template-columns:1fr}.q{width:300px}.vidtag{display:none}}
+</style>
+</head>
+<body data-mode="ent">
+<header class="nav" id="nav">
+  <div class="wrap">
+    <a href="#top"><img src="assets/wordmark.png" alt="Sementis"></a>
+    <nav class="links"><a href="#elsa">Elsa</a><a href="#approche">Approche</a><a href="#equicoaching">Équicoaching</a><a href="#offres">Offres</a><a href="#avis">Avis</a></nav>
+    <a class="sheva" href="https://www.sheva.fr">Adhérent SHEVA ↗</a>
+    <a class="btn" href="#contact">Contact</a>
+  </div>
+</header>
+
+<main id="top">
+<section class="hero">
+  <div class="media"><img src="assets/coucher.jpg" alt=""></div>
+  <span class="vidtag">Emplacement vidéo d'ouverture</span>
+  <div class="wrap">
+    <h1><span><i>Semer des graines</i></span><span><i>pour faire grandir</i></span><span><i>le potentiel de chacun</i></span></h1>
+    <div class="sub">
+      <p>Coaching, équicoaching, conseil et formation avec Elsa Dogliotti, DRH devenue coach.</p>
+      <a class="btn line" href="#equicoaching">Découvrir l'équicoaching ↓</a>
+    </div>
+  </div>
+</section>
+
+<div class="switch"><div class="sw" id="sw"><span class="pill"></span><button aria-pressed="true" data-m="ent">Entreprises</button><button aria-pressed="false" data-m="par">Particuliers</button></div></div>
+
+<section class="band intro" id="elsa">
+  <div class="wrap">
+    <div class="photo rv"><span class="c"></span><img src="assets/elsa2.jpg" alt="Portrait d'Elsa Dogliotti"></div>
+    <div>
+      <p class="eyebrow rv">Quelle professionnelle je suis</p>
+      <h2 class="rv">Une DRH devenue coach</h2>
+      <div class="stats rv"><div><b>25</b>ans en entreprise</div><div><b>20</b>ans en tant que DRH</div></div>
+      <p class="soft rv">J'ai accompagné de nombreuses transformations d'organisations, collaboré au sein des Codirs, managé et engagé des équipes, créé de solides binômes avec mes Directeurs Généraux. Enthousiaste, douce et confrontante, je développe avec mes clients une relation authentique.</p>
+      <div data-aud="ent">
+        <div class="issues rv"><span>Leadership d'un talent</span><span>Prise de poste exposée</span><span>Tensions d'équipe</span><span>Équipes à ré-engager</span><span>Management à faire évoluer</span><span>Nouvelle culture</span><span>Transformation agile</span></div>
+      </div>
+      <div data-aud="par">
+        <div class="issues rv"><span>Mieux se connaître</span><span>Comprendre ses émotions</span><span>Prendre confiance</span><span>Traverser une transition</span><span>Vivre une expérience avec le cheval</span></div>
+      </div>
+    </div>
+  </div>
+</section>
+
+<section class="band dark" id="approche">
+  <div class="wrap">
+    <p class="eyebrow rv">Mon approche</p>
+    <h2 class="rv" style="max-width:16ch">Révéler et faire grandir votre potentiel</h2>
+    <div class="hscroll" id="hs">
+      <div class="panel"><span class="num">S</span><div><h3>Systémique</h3><p class="soft">Ce qui se joue au travail se joue aussi ailleurs : je travaille les liens entre l'individu et son environnement.</p></div></div>
+      <div class="panel"><span class="num">S</span><div><h3>Symbolique</h3><p class="soft">Symboles, images et métaphores activent l'inconscient : l'individu se met en marche, la transformation est en route.</p></div></div>
+      <div class="panel"><span class="num">S</span><div><h3>Sensorielle</h3><p class="soft">Reconnecter tête, cœur et corps : mon client reprend la pleine possession de toutes ses ressources.</p></div></div>
+      <div class="panel img"><img src="assets/chemin.jpg" alt=""><p>Le coaching tel un voyage : le départ, dans mon sac, l'arrivée.</p></div>
+      <div class="panel"><span class="num">→</span><div><h3>Dans mon sac</h3><p class="soft">De la bonne humeur, des années d'expérience, des outils puissants… et si cela vous tente, un cheval pour changer de perspective et franchir un obstacle ou deux.</p></div></div>
+      <div class="panel"><span class="num">✶</span><div><h3>L'arrivée</h3><p class="soft">Nous mesurons le chemin parcouru, puis vous poursuivez, transformé par l'expérience, vers de nouvelles aventures.</p></div></div>
+    </div>
+    <p class="hint">Faites défiler horizontalement →</p>
+  </div>
+</section>
+
+<section class="band" id="equicoaching">
+  <div class="wrap">
+    <div class="equi-head">
+      <div><p class="eyebrow rv">Équicoaching</p><h2 class="rv">On ne peut pas mentir à un cheval</h2></div>
+      <div class="rv">
+        <p data-aud="ent" class="soft">Un coaching expérientiel à pied, couplé ou non à un coaching classique, ou un séminaire d'équipe riche et original. Le cheval décode notre langage corporel, nos intentions, nos émotions : le révélateur idéal pour une équipe.</p>
+        <p data-aud="par" class="soft">Une séance à pied, en confiance et en sécurité. Le cheval, maître hors pair de l'intelligence émotionnelle, nous lit comme il lit son environnement : l'occasion de repérer ce qui se joue pour vous.</p>
+      </div>
+    </div>
+    <div class="film rv" data-video><img src="assets/sheva-2.jpg" alt="Elsa et un cheval au Pôle Équestre"><div class="pl"><div><i></i>Vidéo à venir<br><small style="opacity:.8">1 à 2 minutes sur une séance</small></div></div></div>
+    <div class="facts">
+      <div class="fact y rv"><b>Le saviez-vous ?</b>Une expérience challengeante, multisensorielle, qui active les émotions est l'apprentissage le plus efficace. L'équicoaching coche toutes ces cases.</div>
+      <div class="fact s rv"><em>manager</em>Du latin <i>manus</i> : à l'origine, conduire un cheval en main, dans un manège.</div>
+      <div class="fact rv"><b>Le lieu</b>Pôle Équestre Paris Val de Marne, à Créteil, à 10 min de Paris. RER ou voiture, installations neuves et arborées.</div>
+    </div>
+    <div class="duo"><img class="rv" src="assets/equipe-manege.jpg" alt="Séminaire d'équipe au manège"><img class="rv" src="assets/sheva-1.jpg" alt="Participants et chevaux au manège"></div>
+  </div>
+</section>
+
+<section class="band" id="offres" style="background:#F1E9DA">
+  <div class="wrap">
+    <p class="eyebrow rv">Offre de services</p>
+    <h2 class="rv" data-aud="ent">Cinq façons de cheminer ensemble</h2>
+    <h2 class="rv" data-aud="par">Vivre l'équicoaching</h2>
+    <div class="offers" data-aud="ent">
+      <article class="offer rv"><img src="assets/elsa-seance.jpg" alt=""><div class="in"><h3>Coaching individuel</h3><span class="meta">8 à 9 séances mensuelles · présentiel ou distance</span><p class="soft">Le temps de mûrir, oser expérimenter et ancrer les changements.</p><a href="#contact">En parler</a></div></article>
+      <article class="offer rv"><img src="assets/formation.jpg" alt=""><div class="in"><h3>Coaching d'équipe</h3><span class="meta">2 à 5 journées sur plusieurs mois</span><p class="soft">Sur mesure, pour une équipe ou un Codir.</p><a href="#contact">En parler</a></div></article>
+      <article class="offer rv"><img src="assets/cheval-elsa.jpg" alt=""><div class="in"><h3>Équicoaching</h3><span class="meta">Séance ou séminaire d'équipe</span><p class="soft">Un coaching expérientiel avec le cheval.</p><a href="#contact">En parler</a></div></article>
+      <article class="offer rv"><img src="assets/graine.jpg" alt=""><div class="in"><h3>Conseil &amp; Sparring Partner RH</h3><span class="meta">Ponctuel ou au long cours</span><p class="soft">Phosphorer, challenger vos idées, vous mettre en situation.</p><a href="#contact">En parler</a></div></article>
+    </div>
+    <div class="train rv" data-aud="ent"><b>Formations récentes</b><span>Gestion des priorités</span><span>Communiquer avec impact</span><span>Les émotions en entreprise</span><span>L'art du feedback</span><span>Engager son équipe</span><span>Accompagner le changement</span><span>Argumenter et persuader</span></div>
+    <div class="offers" data-aud="par">
+      <article class="offer rv"><img src="assets/sheva-1.jpg" alt=""><div class="in"><h3>Atelier découverte</h3><span class="meta">½ journée</span><p class="soft">Vos premières interactions avec le cheval.</p><a href="https://www.billetweb.fr/">Réserver sur Billetweb</a></div></article>
+      <article class="offer rv"><img src="assets/sheva-3.jpg" alt=""><div class="in"><h3>Atelier perfectionnement</h3><span class="meta">½ journée</span><p class="soft">Aller plus loin et approfondir les apprentissages.</p><a href="https://www.billetweb.fr/">Réserver sur Billetweb</a></div></article>
+      <article class="offer rv"><img src="assets/pre.jpg" alt=""><div class="in"><h3>Stage développement personnel</h3><span class="meta">1 à 2 jours</span><p class="soft">Un travail en profondeur sur vos objectifs.</p><a href="https://www.billetweb.fr/">Réserver sur Billetweb</a></div></article>
+      <article class="offer rv"><img src="assets/sheva-4.jpg" alt=""><div class="in"><h3>Séance individuelle</h3><span class="meta">Sur rendez-vous</span><p class="soft">Une séance rien que pour vous, avec Elsa et le cheval.</p><a href="#contact">Demander un créneau</a></div></article>
+    </div>
+  </div>
+</section>
+
+<section class="band dark" id="avis">
+  <div class="wrap"><p class="eyebrow rv">Avis clients</p><h2 class="rv">Ce qu'ils en disent</h2></div>
+  <div class="marquee"><div class="mq" id="mq">
+    <div class="q"><p>« Cette activité m'a permis de mieux me connaître et donc de mieux interagir avec les autres, dans le pro comme dans le perso. »</p><small>Participante · équicoaching</small></div>
+    <div class="q"><p>« Très riche en émotions dont je ressors sereine, un moment fort ! »</p><small>Participante · équicoaching</small></div>
+    <div class="q ph"><p>Emplacement avis entreprise : témoignage d'un dirigeant ou d'une DRH, à recueillir avec son accord.</p><small>Nom · fonction · entreprise</small></div>
+    <div class="q"><p>« Je ne m'attendais pas à autant d'émotions et d'authenticité. Une vraie expérience sensorielle ! »</p><small>Participant · atelier</small></div>
+    <div class="q"><p>« J'ai appris à mieux comprendre mes émotions. »</p><small>Participante · stage</small></div>
+    <div class="q"><p>« Ça m'a permis d'avoir plus confiance en moi et d'être fière de ce que j'ai pu réaliser. »</p><small>Participante · stage</small></div>
+  </div></div>
+</section>
+
+<section class="band contact" id="contact">
+  <div class="wrap">
+    <div>
+      <p class="eyebrow rv">Contact</p>
+      <h2 class="rv">Discutons de vos enjeux</h2>
+      <p class="soft rv" style="margin:22px 0 26px">Elsa Dogliotti · 06 63 12 01 37</p>
+      <a class="big-mail rv" href="mailto:E.Dogliotti@sementiscoaching.com">E.Dogliotti@sementiscoaching.com</a>
+      <div class="paths">
+        <a class="path rv" href="https://www.billetweb.fr/"><div><span>Particulier</span><b>Réserver un atelier sur Billetweb</b></div>↗</a>
+        <a class="path rv" href="https://www.sheva.fr/equicoaching"><div><span>Adhérent SHEVA</span><b>Réserver depuis le site du club</b></div>↗</a>
+      </div>
+    </div>
+    <form id="form" class="rv">
+      <label>Vous êtes<select id="f-type"><option>Une entreprise</option><option>Un particulier</option></select></label>
+      <div class="row"><label>Nom<input id="f-nom" required autocomplete="name"></label><label>E-mail<input id="f-mail" type="email" required autocomplete="email"></label></div>
+      <div class="row"><label>Téléphone<input id="f-tel" type="tel" autocomplete="tel"></label><label>Sujet<select id="f-sujet"><option>Coaching</option><option>Équicoaching</option><option>Séminaire d'équipe</option><option>Conseil</option><option>Formation</option></select></label></div>
+      <label>Message<textarea id="f-msg" rows="5"></textarea></label>
+      <button class="btn" type="submit" style="justify-self:start;background:var(--forest);color:var(--bg)">Envoyer ma demande</button>
+      <p class="ok" id="ok" hidden>Maquette : rien n'est envoyé pour l'instant.</p>
+    </form>
+  </div>
+</section>
+</main>
+
+<footer>
+  <div class="wrap">
+    <div><img class="logo" src="assets/logo.png" alt="Sementis"><p style="margin-top:18px">L'humain est le bien le plus précieux des entreprises.</p></div>
+    <div><a href="https://www.linkedin.com/in/elsa-dogliotti/">LinkedIn</a><a href="https://www.instagram.com/sementis_coaching_equicoaching/">Instagram</a><a href="#">Facebook</a><a href="#">Google</a></div>
+    <div class="shv"><b>Adhérent de la SHEVA ?</b>Retrouvez l'équicoaching sur le site du club.<a href="https://www.sheva.fr/equicoaching" style="color:var(--yellow);margin-top:6px">sheva.fr ↗</a></div>
+    <p class="note">Maquette B « Prairie ». Le sélecteur Entreprises / Particuliers adapte les enjeux, le texte équicoaching et les offres.</p>
+  </div>
+</footer>
+
+<script>
+{
+  document.documentElement.classList.add('js');
+  const nav=document.getElementById('nav');
+  const onScroll=()=>nav.classList.toggle('solid',scrollY>innerHeight*.6);
+  addEventListener('scroll',onScroll,{passive:true});onScroll();
+  const io=new IntersectionObserver(es=>es.forEach(e=>{if(e.isIntersecting){e.target.classList.add('in');io.unobserve(e.target)}}),{threshold:.12});
+  const watch=()=>document.querySelectorAll('.rv:not(.in)').forEach((el,i)=>{el.style.transitionDelay=(i%3)*90+'ms';io.observe(el)});
+  watch();
+  const sw=document.getElementById('sw'),pill=sw.querySelector('.pill'),btns=[...sw.querySelectorAll('button')];
+  const place=b=>{pill.style.width=b.offsetWidth+'px';pill.style.transform='translateX('+(b.offsetLeft-6)+'px)'};
+  btns.forEach(b=>b.onclick=()=>{document.body.dataset.mode=b.dataset.m;btns.forEach(x=>x.setAttribute('aria-pressed',x===b));place(b);
+    document.querySelectorAll('[data-aud='+b.dataset.m+'] .rv,[data-aud='+b.dataset.m+'].rv').forEach(el=>{el.classList.remove('in');requestAnimationFrame(()=>requestAnimationFrame(()=>el.classList.add('in')))})});
+  const ro=new ResizeObserver(()=>place(btns.find(b=>b.getAttribute('aria-pressed')==='true')));ro.observe(sw);
+  const mq=document.getElementById('mq');mq.innerHTML+=mq.innerHTML;
+  document.querySelectorAll('[data-video]').forEach(v=>v.onclick=()=>{v.querySelector('small').textContent='La vidéo sera intégrée ici'});
+  document.getElementById('form').addEventListener('submit',e=>{e.preventDefault();document.getElementById('ok').hidden=false});
+}
+</script>
+</body>
+</html>

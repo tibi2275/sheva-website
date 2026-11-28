@@ -1,0 +1,47 @@
+<title>Maquettes Sementis</title>
+<meta name="claude:viewport-fit-sides" content="cover">
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link href="https://fonts.googleapis.com/css2?family=Fraunces:opsz,wght@9..144,400&family=Jost:wght@400;500&display=swap" rel="stylesheet">
+<style>
+/* VOICE travail, sobre : une planche de choix
+   IDEA trois tirages côte à côte, comme des épreuves posées sur la table
+   PICTURE les captures des trois ouvertures, grandes
+   COLOUR crème plaquette, encre forêt, pastille de la couleur derrière Elsa pour chaque piste
+   TYPE Fraunces + Jost
+   LAYOUT 3 colonnes, 1 sur phone */
+:root{color-scheme:light dark;--bg:light-dark(#FBF7EF,#141B17);--card:light-dark(#fff,#1E2722);--ink:light-dark(#1E2B24,#EEF0EA);--soft:light-dark(#58665D,#A9B5AC);--line:light-dark(#E6DDCD,#2E3A33)}
+:root[data-theme=light]{color-scheme:light}:root[data-theme=dark]{color-scheme:dark}
+*{box-sizing:border-box;min-width:0}
+body{margin:0;background:var(--bg);color:var(--ink);font:16px/1.55 Jost,system-ui,sans-serif;overflow-x:clip}
+.band{padding-block:clamp(28px,5vw,64px);padding-left:max(5vw,16px,env(safe-area-inset-left,0px));padding-right:max(5vw,16px,env(safe-area-inset-right,0px));max-width:1320px;margin:0 auto}
+h1{font:400 clamp(34px,4.6vw,52px)/1.05 Fraunces,Georgia,serif;letter-spacing:-.02em;margin:0 0 14px}
+.lead{color:var(--soft);max-width:68ch;margin:0}
+.grid{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:20px;margin-top:36px}
+a.m{display:flex;flex-direction:column;background:var(--card);border:1px solid var(--line);border-radius:22px;overflow:hidden;text-decoration:none;color:inherit;transition:transform .3s}
+a.m:hover{transform:translateY(-4px)}
+a.m img{width:100%;aspect-ratio:16/10;object-fit:cover;object-position:top;display:block;border-bottom:1px solid var(--line)}
+.in{padding:22px;display:flex;flex-direction:column;gap:10px;flex:1}
+.in h2{font:400 26px Fraunces,Georgia,serif;margin:0}
+.in p{margin:0;color:var(--soft)}
+.sw{display:flex;align-items:center;gap:10px;font-size:14px}
+.sw i{width:22px;height:22px;border-radius:50%;flex:none;border:1px solid var(--line)}
+.go{margin-top:auto;font-weight:500;padding-top:6px}
+.common{margin-top:40px;display:grid;grid-template-columns:repeat(auto-fit,minmax(15em,1fr));gap:12px 28px;color:var(--soft);font-size:15px;border-top:1px solid var(--line);padding-top:24px}
+.common b{color:var(--ink);font-weight:500;display:block}
+@media(max-width:860px){.grid{grid-template-columns:1fr}}
+</style>
+
+<div class="band">
+  <h1>Site Sementis : trois pistes</h1>
+  <p class="lead">Même contenu (toute la plaquette, avis clients, lien vers la SHEVA, réservation Billetweb), même charte crème et Fraunces. Ce qui change : la mise en scène, les animations, et la couleur derrière la photo d'Elsa.</p>
+  <div class="grid">
+    <a class="m" href="a-chemin.html"><img src="assets/thumb-a-chemin.jpg" alt="Ouverture de la maquette A"><div class="in"><h2>A · Le chemin</h2><div class="sw"><i style="background:#D4896A"></i>Argile derrière Elsa</div><p>La plus fidèle à la plaquette. Portrait en arche, deux cartes Entreprises / Particuliers, un sentier qui se dessine au scroll pour « le coaching tel un voyage », avis en carrousel.</p><span class="go">Ouvrir la maquette →</span></div></a>
+    <a class="m" href="b-prairie.html"><img src="assets/thumb-b-prairie.jpg" alt="Ouverture de la maquette B"><div class="in"><h2>B · Prairie</h2><div class="sw"><i style="background:#9FB39A"></i>Sauge brumeuse derrière Elsa</div><p>Immersive. Ouverture plein écran prévue pour une vidéo, titre qui monte ligne à ligne, sélecteur Entreprises / Particuliers qui adapte le site, approche en défilement horizontal, avis qui défilent.</p><span class="go">Ouvrir la maquette →</span></div></a>
+    <a class="m" href="c-herbier.html"><img src="assets/thumb-c-herbier.jpg" alt="Ouverture de la maquette C"><div class="in"><h2>C · Herbier</h2><div class="sw"><i style="background:#26382E"></i>Forêt nuit derrière Elsa</div><p>Structurée en tuiles. Tout l'essentiel dès le premier écran, deux portes d'entrée, enjeux en bandeau défilant, offres en accordéon, contact en onglets Entreprise / Particulier / Adhérent SHEVA.</p><span class="go">Ouvrir la maquette →</span></div></a>
+  </div>
+  <div class="common">
+    <div><b>Avis clients</b>Les retours participants déjà publiés sur sheva.fr, plus des emplacements pour des avis entreprise et Google.</div>
+    <div><b>Vidéos</b>Un ou deux emplacements par maquette, prêts à recevoir vos vidéos.</div>
+    <div><b>Liens à brancher</b>Billetweb (page de l'événement), Facebook, Google. Le formulaire n'envoie rien pour l'instant.</div>
+  </div>
+</div>
