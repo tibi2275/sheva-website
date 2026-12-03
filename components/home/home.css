@@ -190,7 +190,7 @@
 .hm-bento {
     display: grid;
     grid-template-columns: repeat(4, minmax(0, 1fr));
-    grid-template-rows: 230px 230px;
+    grid-template-rows: repeat(2, minmax(230px, auto));
     gap: 16px;
 }
 .hm-tile {
@@ -202,6 +202,7 @@
     display: flex;
     flex-direction: column;
     justify-content: space-between;
+    gap: 14px;
     transition: transform 0.35s cubic-bezier(0.2, 0.7, 0.2, 1),
         box-shadow 0.35s ease;
 }
@@ -236,17 +237,18 @@
 .hm-tile-sub { display: block; margin-top: 4px; font-size: 14px; }
 .hm-tile-foot { display: flex; align-items: flex-end; justify-content: space-between; gap: 12px; }
 @media (max-width: 1023px) {
-    .hm-bento { grid-template-columns: repeat(2, minmax(0, 1fr)); grid-template-rows: 280px repeat(2, 170px); }
+    .hm-bento { grid-template-columns: repeat(2, minmax(0, 1fr)); grid-template-rows: 280px repeat(2, minmax(170px, auto)); }
     .hm-tile-big { grid-row: span 1; }
 }
 @media (max-width: 767px) {
     .hm-bento-sec { margin-top: -56px; padding-bottom: 64px; }
-    .hm-bento { gap: 10px; grid-template-rows: 200px repeat(2, 140px); }
+    .hm-bento { gap: 10px; grid-template-rows: 200px repeat(2, minmax(140px, auto)); }
     .hm-tile { padding: 16px; border-radius: 20px; }
     .hm-tile-big { padding: 20px; }
     .hm-tile-icon { width: 38px; height: 38px; border-radius: 11px; }
     .hm-tile-label { font-size: 15px; }
-    .hm-tile-sub { font-size: 12px; }
+    .hm-tile-sub { font-size: 12px; line-height: 1.35; }
+    .hm-tile { gap: 10px; }
     .hm-tile-big-title { font-size: 26px !important; }
     .hm-tile-big .hm-tile-big-sub { display: none; }
 }
