@@ -98,29 +98,31 @@ function CardDepliant({ horse }: { horse: Horse }) {
             <Photo horse={horse} />
             <div className="hg-body">
                 <div className="hg-head">
-                    <h3 className="hg-name">{horse.name}</h3>
-                    <LevelPill level={horse.level} />
-                </div>
-                {horse.nickname && <p className="hg-nick">« {horse.nickname} »</p>}
-                {meta && <p className="hg-meta">{meta}</p>}
-                {horse.bio && (
-                    <>
-                        <div className="hg-bio-wrap" hidden={!open}>
-                            <p className="hg-bio">{horse.bio}</p>
-                            {horse.instagram && <InstagramLink href={horse.instagram} />}
-                        </div>
+                    <div>
+                        <h3 className="hg-name">{horse.name}</h3>
+                        {horse.nickname && <p className="hg-nick">« {horse.nickname} »</p>}
+                    </div>
+                    {horse.bio && (
                         <button
                             type="button"
-                            className="hg-toggle"
+                            className="hg-plus"
                             aria-expanded={open}
+                            aria-label={`${open ? "Masquer" : "Lire"} l'histoire de ${horse.name}`}
                             onClick={() => setOpen(!open)}
                         >
-                            {open ? "Replier" : "Lire son histoire"}
-                            <span className="hg-caret" aria-hidden>
-                                ▾
-                            </span>
+                            <span aria-hidden>+</span>
                         </button>
-                    </>
+                    )}
+                </div>
+                <div className="hg-line">
+                    <LevelPill level={horse.level} />
+                    {meta && <span className="hg-meta">{meta}</span>}
+                </div>
+                {horse.bio && (
+                    <div className="hg-bio-wrap" hidden={!open}>
+                        <p className="hg-bio">{horse.bio}</p>
+                        {horse.instagram && <InstagramLink href={horse.instagram} />}
+                    </div>
                 )}
             </div>
         </article>
