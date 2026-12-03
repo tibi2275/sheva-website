@@ -2,7 +2,6 @@ import { Nav } from "@/components/Nav";
 import { Footer } from "@/components/Footer";
 import { PhotoGallery } from "@/components/PhotoGallery";
 import Link from "next/link";
-import Image from "next/image";
 import type { Metadata } from "next";
 import { assetPath } from "@/lib/assetPath";
 
@@ -14,6 +13,7 @@ export const metadata: Metadata = {
 
 import { teal, tealDark } from "@/lib/theme";
 import { PageHero } from "@/components/PageHero";
+import { HorseGrid, type CardVariant } from "@/components/chevaux/HorseGrid";
 
 // ─── DATA ─────────────────────────────────────────────────────────────────────
 
@@ -492,321 +492,11 @@ const poneys = [
 
 // ─── TYPES ────────────────────────────────────────────────────────────────────
 
-type Horse = {
-    name: string;
-    img?: string;
-    nickname?: string;
-    year?: string;
-    age?: string;
-    level?: string;
-    breed?: string;
-    color?: string;
-    height?: string;
-    bio?: string;
-    instagram?: string;
-};
+// Style des fiches : "depliant" ou "identite"
+const CARD_VARIANT: CardVariant =
+    process.env.NEXT_PUBLIC_HORSE_CARD === "identite" ? "identite" : "depliant";
 
 // ─── SUB-COMPONENTS ───────────────────────────────────────────────────────────
-
-function Chip({ children }: { children: React.ReactNode }) {
-    return (
-        <span
-            style={{
-                display: "inline-flex",
-                alignItems: "center",
-                padding: "2px 9px",
-                borderRadius: 20,
-                background: `rgba(94,180,174,0.1)`,
-                color: tealDark,
-                fontSize: 11,
-                fontWeight: 600,
-                border: `1px solid rgba(94,180,174,0.18)`,
-                whiteSpace: "nowrap",
-            }}
-        >
-            {children}
-        </span>
-    );
-}
-
-function HorseCard({ horse }: { horse: Horse }) {
-    return (
-        <div
-            className="horse-card-wrap"
-            style={{
-                position: "relative",
-                borderRadius: 16,
-                overflow: "hidden",
-                boxShadow: "0 1px 6px rgba(0,0,0,0.08)",
-                aspectRatio: "16/9",
-                background: "#e8eded",
-            }}
-        >
-            {/* ── Photo (full card) ── */}
-            {horse.img ? (
-                <Image
-                    src={assetPath(horse.img)}
-                    alt={horse.name}
-                    fill
-                    style={{ objectFit: "cover", objectPosition: "center top" }}
-                />
-            ) : (
-                <div
-                    style={{
-                        height: "100%",
-                        display: "flex",
-                        alignItems: "center",
-                        justifyContent: "center",
-                        fontSize: 64,
-                    }}
-                >
-                    🐴
-                </div>
-            )}
-
-            {/* ── Gradient footer — always visible ── */}
-            <div
-                style={{
-                    position: "absolute",
-                    inset: 0,
-                    background:
-                        "linear-gradient(to top, rgba(10,20,30,0.82) 0%, rgba(10,20,30,0.3) 40%, transparent 65%)",
-                    pointerEvents: "none",
-                }}
-            />
-
-            {/* ── Name + chips — always visible at bottom ── */}
-            <div
-                style={{
-                    position: "absolute",
-                    bottom: 0,
-                    left: 0,
-                    right: 0,
-                    padding: "14px 14px 16px",
-                }}
-            >
-                <h3
-                    style={{
-                        fontSize: 14,
-                        fontWeight: 700,
-                        color: "white",
-                        margin: "0 0 2px",
-                        lineHeight: 1.3,
-                    }}
-                >
-                    {horse.name}
-                </h3>
-                {horse.nickname && (
-                    <p
-                        style={{
-                            fontSize: 11,
-                            color: "rgba(94,180,174,0.9)",
-                            fontWeight: 600,
-                            margin: "0 0 8px",
-                        }}
-                    >
-                        « {horse.nickname} »
-                    </p>
-                )}
-                <div style={{ display: "flex", flexWrap: "wrap", gap: 4 }}>
-                    {horse.level && (
-                        <span
-                            style={{
-                                fontSize: 10,
-                                fontWeight: 600,
-                                padding: "2px 7px",
-                                borderRadius: 20,
-                                background: "rgba(94,180,174,0.25)",
-                                border: "1px solid rgba(94,180,174,0.4)",
-                                color: "rgba(255,255,255,0.9)",
-                                whiteSpace: "nowrap",
-                            }}
-                        >
-                            🏆 {horse.level}
-                        </span>
-                    )}
-                    {horse.color && (
-                        <span
-                            style={{
-                                fontSize: 10,
-                                fontWeight: 600,
-                                padding: "2px 7px",
-                                borderRadius: 20,
-                                background: "rgba(255,255,255,0.15)",
-                                border: "1px solid rgba(255,255,255,0.25)",
-                                color: "rgba(255,255,255,0.85)",
-                                whiteSpace: "nowrap",
-                            }}
-                        >
-                            🌈 {horse.color}
-                        </span>
-                    )}
-                </div>
-            </div>
-
-            {/* ── Bio overlay — appears on hover ── */}
-            <div
-                className="horse-bio-overlay"
-                style={{
-                    position: "absolute",
-                    inset: 0,
-                    background:
-                        "linear-gradient(160deg, rgba(10,25,35,0.96) 0%, rgba(10,40,50,0.94) 100%)",
-                    padding: "20px 16px",
-                    display: "flex",
-                    flexDirection: "column",
-                    gap: 12,
-                    overflowY: "auto",
-                }}
-            >
-                <div>
-                    <h3
-                        style={{
-                            fontSize: 15,
-                            fontWeight: 700,
-                            color: "white",
-                            margin: "0 0 3px",
-                        }}
-                    >
-                        {horse.name}
-                    </h3>
-                    {horse.nickname && (
-                        <p
-                            style={{
-                                fontSize: 12,
-                                color: teal,
-                                fontWeight: 600,
-                                margin: 0,
-                            }}
-                        >
-                            « {horse.nickname} »
-                        </p>
-                    )}
-                </div>
-
-                {/* All specs */}
-                <div style={{ display: "flex", flexWrap: "wrap", gap: 4 }}>
-                    {(horse.year || horse.age) && (
-                        <span
-                            style={{
-                                fontSize: 10,
-                                fontWeight: 600,
-                                padding: "2px 8px",
-                                borderRadius: 20,
-                                background: "rgba(94,180,174,0.2)",
-                                border: "1px solid rgba(94,180,174,0.35)",
-                                color: "rgba(255,255,255,0.85)",
-                            }}
-                        >
-                            🎂 {horse.year ?? horse.age}
-                        </span>
-                    )}
-                    {horse.level && (
-                        <span
-                            style={{
-                                fontSize: 10,
-                                fontWeight: 600,
-                                padding: "2px 8px",
-                                borderRadius: 20,
-                                background: "rgba(94,180,174,0.2)",
-                                border: "1px solid rgba(94,180,174,0.35)",
-                                color: "rgba(255,255,255,0.85)",
-                            }}
-                        >
-                            🏆 {horse.level}
-                        </span>
-                    )}
-                    {horse.height && (
-                        <span
-                            style={{
-                                fontSize: 10,
-                                fontWeight: 600,
-                                padding: "2px 8px",
-                                borderRadius: 20,
-                                background: "rgba(94,180,174,0.2)",
-                                border: "1px solid rgba(94,180,174,0.35)",
-                                color: "rgba(255,255,255,0.85)",
-                            }}
-                        >
-                            📏 {horse.height}
-                        </span>
-                    )}
-                    {horse.breed && (
-                        <span
-                            style={{
-                                fontSize: 10,
-                                fontWeight: 600,
-                                padding: "2px 8px",
-                                borderRadius: 20,
-                                background: "rgba(94,180,174,0.2)",
-                                border: "1px solid rgba(94,180,174,0.35)",
-                                color: "rgba(255,255,255,0.85)",
-                            }}
-                        >
-                            🐎 {horse.breed}
-                        </span>
-                    )}
-                    {horse.color && (
-                        <span
-                            style={{
-                                fontSize: 10,
-                                fontWeight: 600,
-                                padding: "2px 8px",
-                                borderRadius: 20,
-                                background: "rgba(94,180,174,0.2)",
-                                border: "1px solid rgba(94,180,174,0.35)",
-                                color: "rgba(255,255,255,0.85)",
-                            }}
-                        >
-                            🌈 {horse.color}
-                        </span>
-                    )}
-                </div>
-
-                {horse.bio && (
-                    <p
-                        style={{
-                            fontSize: 12.5,
-                            color: "rgba(255,255,255,0.82)",
-                            lineHeight: 1.65,
-                            margin: 0,
-                        }}
-                    >
-                        {horse.bio}
-                    </p>
-                )}
-
-                {horse.instagram && (
-                    <a
-                        href={horse.instagram}
-                        target="_blank"
-                        rel="noopener noreferrer"
-                        style={{
-                            display: "inline-flex",
-                            alignItems: "center",
-                            gap: 5,
-                            fontSize: 12,
-                            color: teal,
-                            fontWeight: 600,
-                            textDecoration: "none",
-                            marginTop: "auto",
-                        }}
-                    >
-                        <svg
-                            width="12"
-                            height="12"
-                            fill="currentColor"
-                            viewBox="0 0 24 24"
-                        >
-                            <path d="M12 2.163c3.204 0 3.584.012 4.85.07 3.252.148 4.771 1.691 4.919 4.919.058 1.265.069 1.645.069 4.849 0 3.205-.012 3.584-.069 4.849-.149 3.225-1.664 4.771-4.919 4.919-1.266.058-1.644.07-4.85.07-3.204 0-3.584-.012-4.849-.07-3.26-.149-4.771-1.699-4.919-4.92-.058-1.265-.07-1.644-.07-4.849 0-3.204.013-3.583.07-4.849.149-3.227 1.664-4.771 4.919-4.919 1.266-.057 1.645-.069 4.849-.069zm0-2.163c-3.259 0-3.667.014-4.947.072-4.358.2-6.78 2.618-6.98 6.98-.059 1.281-.073 1.689-.073 4.948 0 3.259.014 3.668.072 4.948.2 4.358 2.618 6.78 6.98 6.98 1.281.058 1.689.072 4.948.072 3.259 0 3.668-.014 4.948-.072 4.354-.2 6.782-2.618 6.979-6.98.059-1.28.073-1.689.073-4.948 0-3.259-.014-3.667-.072-4.947-.196-4.354-2.617-6.78-6.979-6.98-1.281-.059-1.69-.073-4.949-.073zm0 5.838c-3.403 0-6.162 2.759-6.162 6.162s2.759 6.163 6.162 6.163 6.162-2.759 6.162-6.163c0-3.403-2.759-6.162-6.162-6.162zm0 10.162c-2.209 0-4-1.79-4-4 0-2.209 1.791-4 4-4s4 1.791 4 4c0 2.21-1.791 4-4 4zm6.406-11.845c-.796 0-1.441.645-1.441 1.44s.645 1.44 1.441 1.44c.795 0 1.439-.645 1.439-1.44s-.644-1.44-1.439-1.44z" />
-                        </svg>
-                        Suivre sur Instagram
-                    </a>
-                )}
-            </div>
-        </div>
-    );
-}
 
 function SectionHeader({ label, title }: { label: string; title: string }) {
     return (
@@ -991,11 +681,11 @@ export default function ChevauxPage() {
                             confirmé. Chaque cheval a sa personnalité et ses
                             spécialités.
                         </p>
-                        <div className="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-3 xl:grid-cols-3 gap-5">
-                            {chevaux.map((h) => (
-                                <HorseCard key={h.name} horse={h} />
-                            ))}
-                        </div>
+                        <HorseGrid
+                            horses={chevaux}
+                            kind="cheval"
+                            variant={CARD_VARIANT}
+                        />
                     </div>
                 </section>
 
@@ -1027,11 +717,11 @@ export default function ChevauxPage() {
                             différentes catégories, parfaitement adaptés à
                             l'apprentissage des jeunes cavaliers de 3 à 12 ans.
                         </p>
-                        <div className="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-3 xl:grid-cols-3 gap-5">
-                            {poneys.map((p) => (
-                                <HorseCard key={p.name} horse={p} />
-                            ))}
-                        </div>
+                        <HorseGrid
+                            horses={poneys}
+                            kind="poney"
+                            variant={CARD_VARIANT}
+                        />
                     </div>
                 </section>
 
