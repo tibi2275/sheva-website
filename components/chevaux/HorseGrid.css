@@ -97,18 +97,6 @@
     color: #0f2a2c;
 }
 .hg-nick { margin: 2px 0 0; font-size: 13px; font-weight: 600; color: #2e6e73; }
-.hg-meta { margin: 6px 0 0; font-size: 13.5px; color: #4f6466; }
-.hg-pill {
-    display: inline-block;
-    flex: none;
-    font-size: 12px;
-    font-weight: 700;
-    padding: 4px 10px;
-    border-radius: 999px;
-    white-space: nowrap;
-    background: var(--tone-bg);
-    color: var(--tone-ink);
-}
 .hg-bio { margin: 0; font-size: 14.5px; line-height: 1.7; color: #2a3f41; }
 .hg-insta {
     display: inline-block;
@@ -119,11 +107,8 @@
     text-decoration: none;
 }
 
-/* ── Dépliant ── */
+/* ── En-tête + bouton « + » ── */
 .hg-head { display: flex; align-items: flex-start; justify-content: space-between; gap: 10px; }
-.hg-dep .hg-bio-wrap { margin-top: 12px; padding-top: 12px; border-top: 1px solid #eef2f2; }
-.hg-line { display: flex; flex-wrap: wrap; align-items: center; gap: 6px 10px; margin-top: 8px; }
-.hg-line .hg-meta { margin: 0; }
 .hg-plus {
     flex: none;
     width: 40px;
@@ -142,7 +127,7 @@
 .hg-plus span { font-size: 26px; font-weight: 500; line-height: 1; transform: translateY(-1px); transition: transform 0.25s ease; }
 .hg-plus:hover { background: #c03f0c; }
 .hg-plus:focus-visible { outline: 3px solid rgba(217, 72, 15, 0.35); outline-offset: 2px; }
-.hg-dep.is-open .hg-plus span { transform: translateY(-1px) rotate(45deg); }
+.hg-card.is-open .hg-plus span { transform: translateY(-1px) rotate(45deg); }
 
 /* ── Carte d'identité ── */
 .hg-id-photo { position: relative; border-top: 5px solid var(--tone); }
@@ -186,17 +171,6 @@
     overflow: hidden;
 }
 .hg-id.is-open .hg-clamp { -webkit-line-clamp: unset; display: block; }
-.hg-more {
-    margin-top: 6px;
-    padding: 8px 0;
-    border: 0;
-    background: none;
-    color: #d9480f;
-    font: inherit;
-    font-size: 14px;
-    font-weight: 700;
-    cursor: pointer;
-}
 
 @media (prefers-reduced-motion: reduce) {
     .hg-card, .hg-plus, .hg-plus span { transition: none; }

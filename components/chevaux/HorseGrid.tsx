@@ -19,8 +19,6 @@ export type Horse = {
     instagram?: string;
 };
 
-export type CardVariant = "depliant" | "identite";
-
 // Niveau → famille de couleur (bande, pastille, filtre)
 type Tone = "g03" | "g45" | "g67" | "pbronze" | "pargent" | "por" | "tous" | "na";
 
@@ -53,14 +51,6 @@ const FILTERS: Record<"cheval" | "poney", { tone: Tone | "all"; label: string }[
     ],
 };
 
-function LevelPill({ level }: { level?: string }) {
-    return (
-        <span className={`hg-pill hg-t-${toneOf(level)}`}>
-            {level ?? "Niveau à préciser"}
-        </span>
-    );
-}
-
 function InstagramLink({ href }: { href: string }) {
     return (
         <a className="hg-insta" href={href} target="_blank" rel="noopener noreferrer">
@@ -87,49 +77,7 @@ function Photo({ horse }: { horse: Horse }) {
     );
 }
 
-// ── Piste « Dépliant » ──────────────────────────────────────────────────────
-function CardDepliant({ horse }: { horse: Horse }) {
-    const [open, setOpen] = useState(false);
-    const meta = [horse.breed, horse.color, horse.year && `né en ${horse.year}`, horse.height]
-        .filter(Boolean)
-        .join(" · ");
-    return (
-        <article className={`hg-card hg-dep${open ? " is-open" : ""}`}>
-            <Photo horse={horse} />
-            <div className="hg-body">
-                <div className="hg-head">
-                    <div>
-                        <h3 className="hg-name">{horse.name}</h3>
-                        {horse.nickname && <p className="hg-nick">« {horse.nickname} »</p>}
-                    </div>
-                    {horse.bio && (
-                        <button
-                            type="button"
-                            className="hg-plus"
-                            aria-expanded={open}
-                            aria-label={`${open ? "Masquer" : "Lire"} l'histoire de ${horse.name}`}
-                            onClick={() => setOpen(!open)}
-                        >
-                            <span aria-hidden>+</span>
-                        </button>
-                    )}
-                </div>
-                <div className="hg-line">
-                    <LevelPill level={horse.level} />
-                    {meta && <span className="hg-meta">{meta}</span>}
-                </div>
-                {horse.bio && (
-                    <div className="hg-bio-wrap" hidden={!open}>
-                        <p className="hg-bio">{horse.bio}</p>
-                        {horse.instagram && <InstagramLink href={horse.instagram} />}
-                    </div>
-                )}
-            </div>
-        </article>
-    );
-}
-
-// ── Piste « Carte d'identité » ─────────────────────────────────────────────
+// ── Fiche « carte d'identité » ─────────────────────────────────────────────
 function CardIdentite({ horse }: { horse: Horse }) {
     const [open, setOpen] = useState(false);
     const fields: [string, string | undefined][] = [
@@ -146,9 +94,24 @@ function CardIdentite({ horse }: { horse: Horse }) {
                 <span className="hg-id-level">{horse.level ?? "Niveau à préciser"}</span>
             </div>
             <div className="hg-body">
-                <p className="hg-id-kicker">Fiche signalétique</p>
-                <h3 className="hg-name">{horse.name}</h3>
-                {horse.nickname && <p className="hg-nick">« {horse.nickname} »</p>}
+                <div className="hg-head">
+                    <div>
+                        <p className="hg-id-kicker">Fiche signalétique</p>
+                        <h3 className="hg-name">{horse.name}</h3>
+                        {horse.nickname && <p className="hg-nick">« {horse.nickname} »</p>}
+                    </div>
+                    {horse.bio && (
+                        <button
+                            type="button"
+                            className="hg-plus"
+                            aria-expanded={open}
+                            aria-label={`${open ? "Réduire" : "Lire"} l'histoire de ${horse.name}`}
+                            onClick={() => setOpen(!open)}
+                        >
+                            <span aria-hidden>+</span>
+                        </button>
+                    )}
+                </div>
                 {shown.length > 0 && (
                     <dl className="hg-id-fields">
                         {shown.map(([k, v]) => (
@@ -163,14 +126,6 @@ function CardIdentite({ horse }: { horse: Horse }) {
                     <>
                         <p className="hg-bio hg-clamp">{horse.bio}</p>
                         {open && horse.instagram && <InstagramLink href={horse.instagram} />}
-                        <button
-                            type="button"
-                            className="hg-more"
-                            aria-expanded={open}
-                            onClick={() => setOpen(!open)}
-                        >
-                            {open ? "Réduire" : "Lire la suite"}
-                        </button>
                     </>
                 )}
             </div>
@@ -181,18 +136,15 @@ function CardIdentite({ horse }: { horse: Horse }) {
 export function HorseGrid({
     horses,
     kind,
-    variant,
 }: {
     horses: Horse[];
     kind: "cheval" | "poney";
-    variant: CardVariant;
 }) {
     const [filter, setFilter] = useState<Tone | "all">("all");
     const filters = FILTERS[kind].filter(
         (f) => f.tone === "all" || horses.some((h) => toneOf(h.level) === f.tone),
     );
     const list = filter === "all" ? horses : horses.filter((h) => toneOf(h.level) === filter);
-    const Card = variant === "identite" ? CardIdentite : CardDepliant;
 
     return (
         <div>
@@ -216,7 +168,7 @@ export function HorseGrid({
             </div>
             <div className="hg-grid">
                 {list.map((h) => (
-                    <Card key={h.name} horse={h} />
+                    <CardIdentite key={h.name} horse={h} />
                 ))}
             </div>
         </div>

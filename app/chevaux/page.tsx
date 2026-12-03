@@ -13,14 +13,14 @@ export const metadata: Metadata = {
 
 import { teal, tealDark } from "@/lib/theme";
 import { PageHero } from "@/components/PageHero";
-import { HorseGrid, type CardVariant } from "@/components/chevaux/HorseGrid";
+import { HorseGrid } from "@/components/chevaux/HorseGrid";
 
 // ─── DATA ─────────────────────────────────────────────────────────────────────
 
 const chevaux = [
     {
         name: "Adock Dipo",
-        img: "/images/chevaux/adock.png",
+        img: "/images/chevaux/adock.jpg",
         year: "2010",
         level: "Galop 6 & 7",
         breed: "Selle Français",
@@ -29,7 +29,7 @@ const chevaux = [
     },
     {
         name: "Agatha Ardenaise",
-        img: "/images/chevaux/agatha.png",
+        img: "/images/chevaux/agatha.jpg",
         year: "2010",
         level: "Galop 4 & 5",
         breed: "Anglo Arabe de Complément",
@@ -56,7 +56,7 @@ const chevaux = [
     },
     {
         name: "Atchoum Dipo",
-        img: "/images/chevaux/atchoul.png",
+        img: "/images/chevaux/atchoul.jpg",
         level: "Galop 4 & 5",
         breed: "Selle Français",
         color: "Bai",
@@ -64,7 +64,7 @@ const chevaux = [
     },
     {
         name: "Athena's Girl Perves",
-        img: "/images/chevaux/athenas.png",
+        img: "/images/chevaux/athenas.jpg",
         year: "2010",
         level: "Galop 6 & 7",
         breed: "Selle Français",
@@ -82,7 +82,7 @@ const chevaux = [
     },
     {
         name: "Baltique du Talus",
-        img: "/images/chevaux/baltique.png",
+        img: "/images/chevaux/baltique.jpg",
         year: "2011",
         level: "Galop 6 & 7",
         breed: "Selle Français",
@@ -91,14 +91,14 @@ const chevaux = [
     },
     {
         name: "Bingo",
-        img: "/images/chevaux/Bingo.png",
+        img: "/images/chevaux/Bingo.jpg",
         level: "Galop 6 & 7",
         color: "Bai",
         bio: "Bingo est un cheval qui participe actuellement à l'équipe compétition club. C'est un cheval très attachant au box et très bien dressé à cheval. Cependant il peut être un peu peureux surtout le long de la terrasse.",
     },
     {
         name: "Black B",
-        img: "/images/chevaux/blackb.png",
+        img: "/images/chevaux/blackb.jpg",
         year: "2016",
         breed: "ONC",
         color: "Noir",
@@ -106,7 +106,7 @@ const chevaux = [
     },
     {
         name: "Blanquito",
-        img: "/images/chevaux/blanquito.png",
+        img: "/images/chevaux/blanquito.jpg",
         color: "Palomino",
         bio: "Blanquito est un petit cheval à la robe d'un cheval de Barbie, mais attention, il est très gourmand et fainéant.",
     },
@@ -129,7 +129,7 @@ const chevaux = [
     },
     {
         name: "Canabis",
-        img: "/images/chevaux/Cannabis.png",
+        img: "/images/chevaux/Cannabis.jpg",
         year: "2005",
         breed: "ONC",
         color: "Gris",
@@ -137,7 +137,7 @@ const chevaux = [
     },
     {
         name: "Comtesse du Taillis",
-        img: "/images/chevaux/comtesse.png",
+        img: "/images/chevaux/comtesse.jpg",
         year: "2012",
         level: "Galop 6 & 7",
         breed: "Selle Français",
@@ -146,14 +146,14 @@ const chevaux = [
     },
     {
         name: "Eames Boy du Taillis Z",
-        img: "/images/chevaux/eams.png",
+        img: "/images/chevaux/eams.jpg",
         level: "Galop 6 & 7",
         color: "Bai",
         bio: "Eames est un grand et gentil cheval, apprécié pour son caractère posé et sa générosité. Arrivé à la SHEVA en 2024, il a suivi une année de formation dans nos écuries afin de développer ses qualités. Il montre de très bonnes allures ainsi que de belles aptitudes à l'obstacle. Grâce à ses progrès constants, Eames rejoint désormais le piquet compétition amateur.",
     },
     {
         name: "Epona Ardenaise",
-        img: "/images/chevaux/epona.png",
+        img: "/images/chevaux/epona.jpg",
         year: "2014",
         breed: "Selle Français",
         color: "Alezan",
@@ -161,7 +161,7 @@ const chevaux = [
     },
     {
         name: "Foster d'Orangerie",
-        img: "/images/chevaux/Foster.png",
+        img: "/images/chevaux/Foster.jpg",
         nickname: "Fosti ou Le F",
         level: "Galop 6 & 7",
         year: "2015",
@@ -171,7 +171,7 @@ const chevaux = [
     },
     {
         name: "Gaulois Lardennais",
-        img: "/images/chevaux/Gaulois.png",
+        img: "/images/chevaux/Gaulois.jpg",
         year: "2016",
         breed: "Poney Français de Selle",
         color: "Bai",
@@ -179,7 +179,7 @@ const chevaux = [
     },
     {
         name: "Gemme Ardennaise",
-        img: "/images/chevaux/Gemme.png",
+        img: "/images/chevaux/Gemme.jpg",
         year: "2016",
         level: "Galop 6 & 7",
         breed: "OC",
@@ -188,7 +188,7 @@ const chevaux = [
     },
     {
         name: "Génial Ardennais",
-        img: "/images/chevaux/Genial.png",
+        img: "/images/chevaux/Genial.jpg",
         year: "2016",
         level: "Galop 6 & 7",
         breed: "OC",
@@ -197,20 +197,20 @@ const chevaux = [
     },
     {
         name: "Hacker du Geneley",
-        img: "/images/chevaux/hacker.png",
+        img: "/images/chevaux/hacker.jpg",
         level: "Galop 6 & 7",
         color: "Bai",
         bio: "Hacker est un cheval qui aime beaucoup avoir l'attention de son cavalier pour avoir un maximum de gratouilles et de carottes. C'est un cheval qui montre de très bonnes allures en dressage, discipline dans laquelle il a pu performer avec la monitrice qui l'a formé.",
     },
     {
         name: "Igdrazil",
-        img: "/images/chevaux/igdrazil.png",
+        img: "/images/chevaux/igdrazil.jpg",
         color: "Pie Alezan",
         bio: "Igdrazil est le seul cheval pie de notre cavalerie, ce qui le rend immédiatement reconnaissable. Avec son gabarit imposant, il impressionne autant par sa prestance que par sa douceur. Très calme et bien dressé, il convient parfaitement aux cavaliers de niveau intermédiaire. Malgré une certaine appréhension de l'eau, Igdrazil reste un partenaire fiable et agréable, idéal pour progresser en confiance.",
     },
     {
         name: "Inaya Guilloterie",
-        img: "/images/chevaux/inaya.png",
+        img: "/images/chevaux/inaya.jpg",
         year: "2020",
         level: "Galop 5 à 7",
         breed: "Selle Français",
@@ -219,7 +219,7 @@ const chevaux = [
     },
     {
         name: "Kiss Mylord de la Hem",
-        img: "/images/chevaux/kiss.png",
+        img: "/images/chevaux/kiss.jpg",
         year: "2020",
         level: "Galop 6 & 7",
         breed: "Selle Français",
@@ -228,7 +228,7 @@ const chevaux = [
     },
     {
         name: "Luzi Vera WS",
-        img: "/images/chevaux/Luzi.png",
+        img: "/images/chevaux/Luzi.jpg",
         year: "2016",
         level: "Galop 6 & 7",
         breed: "KWPN",
@@ -237,7 +237,7 @@ const chevaux = [
     },
     {
         name: "Mojito de la Mouline",
-        img: "/images/chevaux/mojito.png",
+        img: "/images/chevaux/mojito.jpg",
         year: "2022",
         level: "En formation",
         breed: "Selle Français",
@@ -263,7 +263,7 @@ const chevaux = [
     },
     {
         name: "Tarzan des Islots",
-        img: "/images/chevaux/tarzan.png",
+        img: "/images/chevaux/tarzan.jpg",
         year: "2007",
         breed: "Selle Français",
         color: "Bai",
@@ -271,7 +271,7 @@ const chevaux = [
     },
     {
         name: "Ukaline des Remonts",
-        img: "/images/chevaux/ukaline.png",
+        img: "/images/chevaux/ukaline.jpg",
         year: "2008",
         breed: "Poney Français de Selle",
         color: "Bai",
@@ -279,7 +279,7 @@ const chevaux = [
     },
     {
         name: "Une Surprise d'Ay",
-        img: "/images/chevaux/unesurprise.png",
+        img: "/images/chevaux/unesurprise.jpg",
         year: "2008",
         breed: "ONC",
         color: "Grise",
@@ -287,7 +287,7 @@ const chevaux = [
     },
     {
         name: "Urcéole du Hamel",
-        img: "/images/chevaux/urceol.png",
+        img: "/images/chevaux/urceol.jpg",
         nickname: "Urcibabe",
         year: "2008",
         breed: "Selle Français",
@@ -305,7 +305,7 @@ const chevaux = [
     },
     {
         name: "Vuiderbo Nils",
-        img: "/images/chevaux/vuiderbo.png",
+        img: "/images/chevaux/vuiderbo.jpg",
         year: "2009",
         breed: "OC",
         color: "Gris",
@@ -325,7 +325,7 @@ const poneys = [
     },
     //{
     //    name: "Creeks",
-    //    img: "/images/poneys/creeks.png",
+    //    img: "/images/poneys/creeks.jpg",
     //    nickname: "Le Papi",
     //    level: "Débutants",
     //    age: "21 ans",
@@ -344,7 +344,7 @@ const poneys = [
     },
     {
         name: "Ihes d’Etxe",
-        img: "/images/poneys/ihes.jpg",
+        img: "/images/poneys/ihes-web.jpg",
         year: "2018",
         level: "Tous niveaux",
         height: "",
@@ -353,7 +353,7 @@ const poneys = [
     },
     {
         name: "Iroquois",
-        img: "/images/poneys/iroquois.png",
+        img: "/images/poneys/iroquois.jpg",
         year: "2018",
         level: "Tous niveaux",
         height: "1,25m",
@@ -362,7 +362,7 @@ const poneys = [
     },
     //{
     //    name: "Jenna",
-    //    img: "/images/poneys/jenna.png",
+    //    img: "/images/poneys/jenna.jpg",
     //    year: "2005",
     //    level: "Débutants - Galop Argent",
     //    height: "1,20m",
@@ -395,7 +395,7 @@ const poneys = [
     },
     {
         name: "Kairos",
-        img: "/images/poneys/kairos.jpg",
+        img: "/images/poneys/kairos-web.jpg",
         year: "2020",
         level: "Tous niveaux",
         height: "",
@@ -404,7 +404,7 @@ const poneys = [
     },
     {
         name: "Meen",
-        img: "/images/chevaux/meen.png",
+        img: "/images/chevaux/meen.jpg",
         nickname: "Meenou",
         year: "2019",
         level: "Galop Or",
@@ -414,7 +414,7 @@ const poneys = [
     },
     {
         name: "Michael",
-        img: "/images/poneys/mickael.png",
+        img: "/images/poneys/mickael.jpg",
         nickname: "Mimichou",
         year: "2019",
         level: "Galop Bronze et +",
@@ -431,7 +431,7 @@ const poneys = [
     },
     {
         name: "Perle",
-        img: "/images/poneys/perle.png",
+        img: "/images/poneys/perle.jpg",
         nickname: "Miss parfaite",
         year: "2011",
         level: "Tous niveaux",
@@ -441,7 +441,7 @@ const poneys = [
     },
     //{
     //    name: "Poupette",
-    //    img: "/images/poneys/poupette.png",
+    //    img: "/images/poneys/poupette.jpg",
     //    nickname: "L'Escargot",
     //    year: "2005",
     //    level: "Débutants - Galop Argent",
@@ -451,7 +451,7 @@ const poneys = [
     //},
     {
         name: "Tintin",
-        img: "/images/poneys/tintin.png",
+        img: "/images/poneys/tintin.jpg",
         nickname: "Tintinus",
         year: "2009",
         level: "Tous niveaux",
@@ -481,7 +481,7 @@ const poneys = [
     },
     {
         name: "Van Het Ravenshof",
-        img: "/images/poneys/whisper.png",
+        img: "/images/poneys/whisper.jpg",
         year: "2018",
         level: "Galop Argent et +",
         height: "1,30m",
@@ -491,10 +491,6 @@ const poneys = [
 ];
 
 // ─── TYPES ────────────────────────────────────────────────────────────────────
-
-// Style des fiches : "depliant" ou "identite"
-const CARD_VARIANT: CardVariant =
-    process.env.NEXT_PUBLIC_HORSE_CARD === "identite" ? "identite" : "depliant";
 
 // ─── SUB-COMPONENTS ───────────────────────────────────────────────────────────
 
@@ -684,7 +680,6 @@ export default function ChevauxPage() {
                         <HorseGrid
                             horses={chevaux}
                             kind="cheval"
-                            variant={CARD_VARIANT}
                         />
                     </div>
                 </section>
@@ -720,7 +715,6 @@ export default function ChevauxPage() {
                         <HorseGrid
                             horses={poneys}
                             kind="poney"
-                            variant={CARD_VARIANT}
                         />
                     </div>
                 </section>
