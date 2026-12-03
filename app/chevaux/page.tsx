@@ -2,7 +2,6 @@ import { Nav } from "@/components/Nav";
 import { Footer } from "@/components/Footer";
 import { PhotoGallery } from "@/components/PhotoGallery";
 import Link from "next/link";
-import Image from "next/image";
 import type { Metadata } from "next";
 import { assetPath } from "@/lib/assetPath";
 
@@ -14,13 +13,14 @@ export const metadata: Metadata = {
 
 import { teal, tealDark } from "@/lib/theme";
 import { PageHero } from "@/components/PageHero";
+import { HorseGrid } from "@/components/chevaux/HorseGrid";
 
 // ─── DATA ─────────────────────────────────────────────────────────────────────
 
 const chevaux = [
     {
         name: "Adock Dipo",
-        img: "/images/chevaux/adock.png",
+        img: "/images/chevaux/adock.jpg",
         year: "2010",
         level: "Galop 6 & 7",
         breed: "Selle Français",
@@ -29,7 +29,7 @@ const chevaux = [
     },
     {
         name: "Agatha Ardenaise",
-        img: "/images/chevaux/agatha.png",
+        img: "/images/chevaux/agatha.jpg",
         year: "2010",
         level: "Galop 4 & 5",
         breed: "Anglo Arabe de Complément",
@@ -56,7 +56,7 @@ const chevaux = [
     },
     {
         name: "Atchoum Dipo",
-        img: "/images/chevaux/atchoul.png",
+        img: "/images/chevaux/atchoul.jpg",
         level: "Galop 4 & 5",
         breed: "Selle Français",
         color: "Bai",
@@ -64,7 +64,7 @@ const chevaux = [
     },
     {
         name: "Athena's Girl Perves",
-        img: "/images/chevaux/athenas.png",
+        img: "/images/chevaux/athenas.jpg",
         year: "2010",
         level: "Galop 6 & 7",
         breed: "Selle Français",
@@ -82,7 +82,7 @@ const chevaux = [
     },
     {
         name: "Baltique du Talus",
-        img: "/images/chevaux/baltique.png",
+        img: "/images/chevaux/baltique.jpg",
         year: "2011",
         level: "Galop 6 & 7",
         breed: "Selle Français",
@@ -91,14 +91,14 @@ const chevaux = [
     },
     {
         name: "Bingo",
-        img: "/images/chevaux/Bingo.png",
+        img: "/images/chevaux/Bingo.jpg",
         level: "Galop 6 & 7",
         color: "Bai",
         bio: "Bingo est un cheval qui participe actuellement à l'équipe compétition club. C'est un cheval très attachant au box et très bien dressé à cheval. Cependant il peut être un peu peureux surtout le long de la terrasse.",
     },
     {
         name: "Black B",
-        img: "/images/chevaux/blackb.png",
+        img: "/images/chevaux/blackb.jpg",
         year: "2016",
         breed: "ONC",
         color: "Noir",
@@ -106,7 +106,7 @@ const chevaux = [
     },
     {
         name: "Blanquito",
-        img: "/images/chevaux/blanquito.png",
+        img: "/images/chevaux/blanquito.jpg",
         color: "Palomino",
         bio: "Blanquito est un petit cheval à la robe d'un cheval de Barbie, mais attention, il est très gourmand et fainéant.",
     },
@@ -129,7 +129,7 @@ const chevaux = [
     },
     {
         name: "Canabis",
-        img: "/images/chevaux/Cannabis.png",
+        img: "/images/chevaux/Cannabis.jpg",
         year: "2005",
         breed: "ONC",
         color: "Gris",
@@ -137,7 +137,7 @@ const chevaux = [
     },
     {
         name: "Comtesse du Taillis",
-        img: "/images/chevaux/comtesse.png",
+        img: "/images/chevaux/comtesse.jpg",
         year: "2012",
         level: "Galop 6 & 7",
         breed: "Selle Français",
@@ -146,14 +146,14 @@ const chevaux = [
     },
     {
         name: "Eames Boy du Taillis Z",
-        img: "/images/chevaux/eams.png",
+        img: "/images/chevaux/eams.jpg",
         level: "Galop 6 & 7",
         color: "Bai",
         bio: "Eames est un grand et gentil cheval, apprécié pour son caractère posé et sa générosité. Arrivé à la SHEVA en 2024, il a suivi une année de formation dans nos écuries afin de développer ses qualités. Il montre de très bonnes allures ainsi que de belles aptitudes à l'obstacle. Grâce à ses progrès constants, Eames rejoint désormais le piquet compétition amateur.",
     },
     {
         name: "Epona Ardenaise",
-        img: "/images/chevaux/epona.png",
+        img: "/images/chevaux/epona.jpg",
         year: "2014",
         breed: "Selle Français",
         color: "Alezan",
@@ -161,7 +161,7 @@ const chevaux = [
     },
     {
         name: "Foster d'Orangerie",
-        img: "/images/chevaux/Foster.png",
+        img: "/images/chevaux/Foster.jpg",
         nickname: "Fosti ou Le F",
         level: "Galop 6 & 7",
         year: "2015",
@@ -171,7 +171,7 @@ const chevaux = [
     },
     {
         name: "Gaulois Lardennais",
-        img: "/images/chevaux/Gaulois.png",
+        img: "/images/chevaux/Gaulois.jpg",
         year: "2016",
         breed: "Poney Français de Selle",
         color: "Bai",
@@ -179,7 +179,7 @@ const chevaux = [
     },
     {
         name: "Gemme Ardennaise",
-        img: "/images/chevaux/Gemme.png",
+        img: "/images/chevaux/Gemme.jpg",
         year: "2016",
         level: "Galop 6 & 7",
         breed: "OC",
@@ -188,7 +188,7 @@ const chevaux = [
     },
     {
         name: "Génial Ardennais",
-        img: "/images/chevaux/Genial.png",
+        img: "/images/chevaux/Genial.jpg",
         year: "2016",
         level: "Galop 6 & 7",
         breed: "OC",
@@ -197,20 +197,20 @@ const chevaux = [
     },
     {
         name: "Hacker du Geneley",
-        img: "/images/chevaux/hacker.png",
+        img: "/images/chevaux/hacker.jpg",
         level: "Galop 6 & 7",
         color: "Bai",
         bio: "Hacker est un cheval qui aime beaucoup avoir l'attention de son cavalier pour avoir un maximum de gratouilles et de carottes. C'est un cheval qui montre de très bonnes allures en dressage, discipline dans laquelle il a pu performer avec la monitrice qui l'a formé.",
     },
     {
         name: "Igdrazil",
-        img: "/images/chevaux/igdrazil.png",
+        img: "/images/chevaux/igdrazil.jpg",
         color: "Pie Alezan",
         bio: "Igdrazil est le seul cheval pie de notre cavalerie, ce qui le rend immédiatement reconnaissable. Avec son gabarit imposant, il impressionne autant par sa prestance que par sa douceur. Très calme et bien dressé, il convient parfaitement aux cavaliers de niveau intermédiaire. Malgré une certaine appréhension de l'eau, Igdrazil reste un partenaire fiable et agréable, idéal pour progresser en confiance.",
     },
     {
         name: "Inaya Guilloterie",
-        img: "/images/chevaux/inaya.png",
+        img: "/images/chevaux/inaya.jpg",
         year: "2020",
         level: "Galop 5 à 7",
         breed: "Selle Français",
@@ -219,7 +219,7 @@ const chevaux = [
     },
     {
         name: "Kiss Mylord de la Hem",
-        img: "/images/chevaux/kiss.png",
+        img: "/images/chevaux/kiss.jpg",
         year: "2020",
         level: "Galop 6 & 7",
         breed: "Selle Français",
@@ -228,7 +228,7 @@ const chevaux = [
     },
     {
         name: "Luzi Vera WS",
-        img: "/images/chevaux/Luzi.png",
+        img: "/images/chevaux/Luzi.jpg",
         year: "2016",
         level: "Galop 6 & 7",
         breed: "KWPN",
@@ -237,7 +237,7 @@ const chevaux = [
     },
     {
         name: "Mojito de la Mouline",
-        img: "/images/chevaux/mojito.png",
+        img: "/images/chevaux/mojito.jpg",
         year: "2022",
         level: "En formation",
         breed: "Selle Français",
@@ -263,7 +263,7 @@ const chevaux = [
     },
     {
         name: "Tarzan des Islots",
-        img: "/images/chevaux/tarzan.png",
+        img: "/images/chevaux/tarzan.jpg",
         year: "2007",
         breed: "Selle Français",
         color: "Bai",
@@ -271,7 +271,7 @@ const chevaux = [
     },
     {
         name: "Ukaline des Remonts",
-        img: "/images/chevaux/ukaline.png",
+        img: "/images/chevaux/ukaline.jpg",
         year: "2008",
         breed: "Poney Français de Selle",
         color: "Bai",
@@ -279,7 +279,7 @@ const chevaux = [
     },
     {
         name: "Une Surprise d'Ay",
-        img: "/images/chevaux/unesurprise.png",
+        img: "/images/chevaux/unesurprise.jpg",
         year: "2008",
         breed: "ONC",
         color: "Grise",
@@ -287,7 +287,7 @@ const chevaux = [
     },
     {
         name: "Urcéole du Hamel",
-        img: "/images/chevaux/urceol.png",
+        img: "/images/chevaux/urceol.jpg",
         nickname: "Urcibabe",
         year: "2008",
         breed: "Selle Français",
@@ -305,7 +305,7 @@ const chevaux = [
     },
     {
         name: "Vuiderbo Nils",
-        img: "/images/chevaux/vuiderbo.png",
+        img: "/images/chevaux/vuiderbo.jpg",
         year: "2009",
         breed: "OC",
         color: "Gris",
@@ -325,7 +325,7 @@ const poneys = [
     },
     //{
     //    name: "Creeks",
-    //    img: "/images/poneys/creeks.png",
+    //    img: "/images/poneys/creeks.jpg",
     //    nickname: "Le Papi",
     //    level: "Débutants",
     //    age: "21 ans",
@@ -344,7 +344,7 @@ const poneys = [
     },
     {
         name: "Ihes d’Etxe",
-        img: "/images/poneys/ihes.jpg",
+        img: "/images/poneys/ihes-web.jpg",
         year: "2018",
         level: "Tous niveaux",
         height: "",
@@ -353,7 +353,7 @@ const poneys = [
     },
     {
         name: "Iroquois",
-        img: "/images/poneys/iroquois.png",
+        img: "/images/poneys/iroquois.jpg",
         year: "2018",
         level: "Tous niveaux",
         height: "1,25m",
@@ -362,7 +362,7 @@ const poneys = [
     },
     //{
     //    name: "Jenna",
-    //    img: "/images/poneys/jenna.png",
+    //    img: "/images/poneys/jenna.jpg",
     //    year: "2005",
     //    level: "Débutants - Galop Argent",
     //    height: "1,20m",
@@ -395,7 +395,7 @@ const poneys = [
     },
     {
         name: "Kairos",
-        img: "/images/poneys/kairos.jpg",
+        img: "/images/poneys/kairos-web.jpg",
         year: "2020",
         level: "Tous niveaux",
         height: "",
@@ -404,7 +404,7 @@ const poneys = [
     },
     {
         name: "Meen",
-        img: "/images/chevaux/meen.png",
+        img: "/images/chevaux/meen.jpg",
         nickname: "Meenou",
         year: "2019",
         level: "Galop Or",
@@ -414,7 +414,7 @@ const poneys = [
     },
     {
         name: "Michael",
-        img: "/images/poneys/mickael.png",
+        img: "/images/poneys/mickael.jpg",
         nickname: "Mimichou",
         year: "2019",
         level: "Galop Bronze et +",
@@ -431,7 +431,7 @@ const poneys = [
     },
     {
         name: "Perle",
-        img: "/images/poneys/perle.png",
+        img: "/images/poneys/perle.jpg",
         nickname: "Miss parfaite",
         year: "2011",
         level: "Tous niveaux",
@@ -441,7 +441,7 @@ const poneys = [
     },
     //{
     //    name: "Poupette",
-    //    img: "/images/poneys/poupette.png",
+    //    img: "/images/poneys/poupette.jpg",
     //    nickname: "L'Escargot",
     //    year: "2005",
     //    level: "Débutants - Galop Argent",
@@ -451,7 +451,7 @@ const poneys = [
     //},
     {
         name: "Tintin",
-        img: "/images/poneys/tintin.png",
+        img: "/images/poneys/tintin.jpg",
         nickname: "Tintinus",
         year: "2009",
         level: "Tous niveaux",
@@ -481,7 +481,7 @@ const poneys = [
     },
     {
         name: "Van Het Ravenshof",
-        img: "/images/poneys/whisper.png",
+        img: "/images/poneys/whisper.jpg",
         year: "2018",
         level: "Galop Argent et +",
         height: "1,30m",
@@ -492,321 +492,7 @@ const poneys = [
 
 // ─── TYPES ────────────────────────────────────────────────────────────────────
 
-type Horse = {
-    name: string;
-    img?: string;
-    nickname?: string;
-    year?: string;
-    age?: string;
-    level?: string;
-    breed?: string;
-    color?: string;
-    height?: string;
-    bio?: string;
-    instagram?: string;
-};
-
 // ─── SUB-COMPONENTS ───────────────────────────────────────────────────────────
-
-function Chip({ children }: { children: React.ReactNode }) {
-    return (
-        <span
-            style={{
-                display: "inline-flex",
-                alignItems: "center",
-                padding: "2px 9px",
-                borderRadius: 20,
-                background: `rgba(94,180,174,0.1)`,
-                color: tealDark,
-                fontSize: 11,
-                fontWeight: 600,
-                border: `1px solid rgba(94,180,174,0.18)`,
-                whiteSpace: "nowrap",
-            }}
-        >
-            {children}
-        </span>
-    );
-}
-
-function HorseCard({ horse }: { horse: Horse }) {
-    return (
-        <div
-            className="horse-card-wrap"
-            style={{
-                position: "relative",
-                borderRadius: 16,
-                overflow: "hidden",
-                boxShadow: "0 1px 6px rgba(0,0,0,0.08)",
-                aspectRatio: "16/9",
-                background: "#e8eded",
-            }}
-        >
-            {/* ── Photo (full card) ── */}
-            {horse.img ? (
-                <Image
-                    src={assetPath(horse.img)}
-                    alt={horse.name}
-                    fill
-                    style={{ objectFit: "cover", objectPosition: "center top" }}
-                />
-            ) : (
-                <div
-                    style={{
-                        height: "100%",
-                        display: "flex",
-                        alignItems: "center",
-                        justifyContent: "center",
-                        fontSize: 64,
-                    }}
-                >
-                    🐴
-                </div>
-            )}
-
-            {/* ── Gradient footer — always visible ── */}
-            <div
-                style={{
-                    position: "absolute",
-                    inset: 0,
-                    background:
-                        "linear-gradient(to top, rgba(10,20,30,0.82) 0%, rgba(10,20,30,0.3) 40%, transparent 65%)",
-                    pointerEvents: "none",
-                }}
-            />
-
-            {/* ── Name + chips — always visible at bottom ── */}
-            <div
-                style={{
-                    position: "absolute",
-                    bottom: 0,
-                    left: 0,
-                    right: 0,
-                    padding: "14px 14px 16px",
-                }}
-            >
-                <h3
-                    style={{
-                        fontSize: 14,
-                        fontWeight: 700,
-                        color: "white",
-                        margin: "0 0 2px",
-                        lineHeight: 1.3,
-                    }}
-                >
-                    {horse.name}
-                </h3>
-                {horse.nickname && (
-                    <p
-                        style={{
-                            fontSize: 11,
-                            color: "rgba(94,180,174,0.9)",
-                            fontWeight: 600,
-                            margin: "0 0 8px",
-                        }}
-                    >
-                        « {horse.nickname} »
-                    </p>
-                )}
-                <div style={{ display: "flex", flexWrap: "wrap", gap: 4 }}>
-                    {horse.level && (
-                        <span
-                            style={{
-                                fontSize: 10,
-                                fontWeight: 600,
-                                padding: "2px 7px",
-                                borderRadius: 20,
-                                background: "rgba(94,180,174,0.25)",
-                                border: "1px solid rgba(94,180,174,0.4)",
-                                color: "rgba(255,255,255,0.9)",
-                                whiteSpace: "nowrap",
-                            }}
-                        >
-                            🏆 {horse.level}
-                        </span>
-                    )}
-                    {horse.color && (
-                        <span
-                            style={{
-                                fontSize: 10,
-                                fontWeight: 600,
-                                padding: "2px 7px",
-                                borderRadius: 20,
-                                background: "rgba(255,255,255,0.15)",
-                                border: "1px solid rgba(255,255,255,0.25)",
-                                color: "rgba(255,255,255,0.85)",
-                                whiteSpace: "nowrap",
-                            }}
-                        >
-                            🌈 {horse.color}
-                        </span>
-                    )}
-                </div>
-            </div>
-
-            {/* ── Bio overlay — appears on hover ── */}
-            <div
-                className="horse-bio-overlay"
-                style={{
-                    position: "absolute",
-                    inset: 0,
-                    background:
-                        "linear-gradient(160deg, rgba(10,25,35,0.96) 0%, rgba(10,40,50,0.94) 100%)",
-                    padding: "20px 16px",
-                    display: "flex",
-                    flexDirection: "column",
-                    gap: 12,
-                    overflowY: "auto",
-                }}
-            >
-                <div>
-                    <h3
-                        style={{
-                            fontSize: 15,
-                            fontWeight: 700,
-                            color: "white",
-                            margin: "0 0 3px",
-                        }}
-                    >
-                        {horse.name}
-                    </h3>
-                    {horse.nickname && (
-                        <p
-                            style={{
-                                fontSize: 12,
-                                color: teal,
-                                fontWeight: 600,
-                                margin: 0,
-                            }}
-                        >
-                            « {horse.nickname} »
-                        </p>
-                    )}
-                </div>
-
-                {/* All specs */}
-                <div style={{ display: "flex", flexWrap: "wrap", gap: 4 }}>
-                    {(horse.year || horse.age) && (
-                        <span
-                            style={{
-                                fontSize: 10,
-                                fontWeight: 600,
-                                padding: "2px 8px",
-                                borderRadius: 20,
-                                background: "rgba(94,180,174,0.2)",
-                                border: "1px solid rgba(94,180,174,0.35)",
-                                color: "rgba(255,255,255,0.85)",
-                            }}
-                        >
-                            🎂 {horse.year ?? horse.age}
-                        </span>
-                    )}
-                    {horse.level && (
-                        <span
-                            style={{
-                                fontSize: 10,
-                                fontWeight: 600,
-                                padding: "2px 8px",
-                                borderRadius: 20,
-                                background: "rgba(94,180,174,0.2)",
-                                border: "1px solid rgba(94,180,174,0.35)",
-                                color: "rgba(255,255,255,0.85)",
-                            }}
-                        >
-                            🏆 {horse.level}
-                        </span>
-                    )}
-                    {horse.height && (
-                        <span
-                            style={{
-                                fontSize: 10,
-                                fontWeight: 600,
-                                padding: "2px 8px",
-                                borderRadius: 20,
-                                background: "rgba(94,180,174,0.2)",
-                                border: "1px solid rgba(94,180,174,0.35)",
-                                color: "rgba(255,255,255,0.85)",
-                            }}
-                        >
-                            📏 {horse.height}
-                        </span>
-                    )}
-                    {horse.breed && (
-                        <span
-                            style={{
-                                fontSize: 10,
-                                fontWeight: 600,
-                                padding: "2px 8px",
-                                borderRadius: 20,
-                                background: "rgba(94,180,174,0.2)",
-                                border: "1px solid rgba(94,180,174,0.35)",
-                                color: "rgba(255,255,255,0.85)",
-                            }}
-                        >
-                            🐎 {horse.breed}
-                        </span>
-                    )}
-                    {horse.color && (
-                        <span
-                            style={{
-                                fontSize: 10,
-                                fontWeight: 600,
-                                padding: "2px 8px",
-                                borderRadius: 20,
-                                background: "rgba(94,180,174,0.2)",
-                                border: "1px solid rgba(94,180,174,0.35)",
-                                color: "rgba(255,255,255,0.85)",
-                            }}
-                        >
-                            🌈 {horse.color}
-                        </span>
-                    )}
-                </div>
-
-                {horse.bio && (
-                    <p
-                        style={{
-                            fontSize: 12.5,
-                            color: "rgba(255,255,255,0.82)",
-                            lineHeight: 1.65,
-                            margin: 0,
-                        }}
-                    >
-                        {horse.bio}
-                    </p>
-                )}
-
-                {horse.instagram && (
-                    <a
-                        href={horse.instagram}
-                        target="_blank"
-                        rel="noopener noreferrer"
-                        style={{
-                            display: "inline-flex",
-                            alignItems: "center",
-                            gap: 5,
-                            fontSize: 12,
-                            color: teal,
-                            fontWeight: 600,
-                            textDecoration: "none",
-                            marginTop: "auto",
-                        }}
-                    >
-                        <svg
-                            width="12"
-                            height="12"
-                            fill="currentColor"
-                            viewBox="0 0 24 24"
-                        >
-                            <path d="M12 2.163c3.204 0 3.584.012 4.85.07 3.252.148 4.771 1.691 4.919 4.919.058 1.265.069 1.645.069 4.849 0 3.205-.012 3.584-.069 4.849-.149 3.225-1.664 4.771-4.919 4.919-1.266.058-1.644.07-4.85.07-3.204 0-3.584-.012-4.849-.07-3.26-.149-4.771-1.699-4.919-4.92-.058-1.265-.07-1.644-.07-4.849 0-3.204.013-3.583.07-4.849.149-3.227 1.664-4.771 4.919-4.919 1.266-.057 1.645-.069 4.849-.069zm0-2.163c-3.259 0-3.667.014-4.947.072-4.358.2-6.78 2.618-6.98 6.98-.059 1.281-.073 1.689-.073 4.948 0 3.259.014 3.668.072 4.948.2 4.358 2.618 6.78 6.98 6.98 1.281.058 1.689.072 4.948.072 3.259 0 3.668-.014 4.948-.072 4.354-.2 6.782-2.618 6.979-6.98.059-1.28.073-1.689.073-4.948 0-3.259-.014-3.667-.072-4.947-.196-4.354-2.617-6.78-6.979-6.98-1.281-.059-1.69-.073-4.949-.073zm0 5.838c-3.403 0-6.162 2.759-6.162 6.162s2.759 6.163 6.162 6.163 6.162-2.759 6.162-6.163c0-3.403-2.759-6.162-6.162-6.162zm0 10.162c-2.209 0-4-1.79-4-4 0-2.209 1.791-4 4-4s4 1.791 4 4c0 2.21-1.791 4-4 4zm6.406-11.845c-.796 0-1.441.645-1.441 1.44s.645 1.44 1.441 1.44c.795 0 1.439-.645 1.439-1.44s-.644-1.44-1.439-1.44z" />
-                        </svg>
-                        Suivre sur Instagram
-                    </a>
-                )}
-            </div>
-        </div>
-    );
-}
 
 function SectionHeader({ label, title }: { label: string; title: string }) {
     return (
@@ -991,11 +677,10 @@ export default function ChevauxPage() {
                             confirmé. Chaque cheval a sa personnalité et ses
                             spécialités.
                         </p>
-                        <div className="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-3 xl:grid-cols-3 gap-5">
-                            {chevaux.map((h) => (
-                                <HorseCard key={h.name} horse={h} />
-                            ))}
-                        </div>
+                        <HorseGrid
+                            horses={chevaux}
+                            kind="cheval"
+                        />
                     </div>
                 </section>
 
@@ -1027,11 +712,10 @@ export default function ChevauxPage() {
                             différentes catégories, parfaitement adaptés à
                             l'apprentissage des jeunes cavaliers de 3 à 12 ans.
                         </p>
-                        <div className="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-3 xl:grid-cols-3 gap-5">
-                            {poneys.map((p) => (
-                                <HorseCard key={p.name} horse={p} />
-                            ))}
-                        </div>
+                        <HorseGrid
+                            horses={poneys}
+                            kind="poney"
+                        />
                     </div>
                 </section>
 

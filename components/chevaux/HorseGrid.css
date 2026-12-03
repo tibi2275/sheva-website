@@ -1,0 +1,177 @@
+/* Fiches chevaux & poneys — components/chevaux/HorseGrid.tsx */
+
+/* Couleurs de niveau (bande, pastille) */
+.hg-t-g03 { --tone: #3f9b6a; --tone-bg: #e4f3ea; --tone-ink: #1f6a43; }
+.hg-t-g45 { --tone: #5eb4ae; --tone-bg: #e1f2f0; --tone-ink: #22666a; }
+.hg-t-g67 { --tone: #0f2a2c; --tone-bg: #0f2a2c; --tone-ink: #ffffff; }
+.hg-t-tous { --tone: #5eb4ae; --tone-bg: #e1f2f0; --tone-ink: #22666a; }
+.hg-t-pbronze { --tone: #b8733a; --tone-bg: #f8eadc; --tone-ink: #8a4f1d; }
+.hg-t-pargent { --tone: #7d8d96; --tone-bg: #eceff1; --tone-ink: #45545c; }
+.hg-t-por { --tone: #d19a12; --tone-bg: #fbf0d2; --tone-ink: #8a6200; }
+.hg-t-na { --tone: #c9d6d5; --tone-bg: #eef2f2; --tone-ink: #4f6466; }
+
+/* Filtres */
+.hg-filters {
+    display: flex;
+    gap: 8px;
+    overflow-x: auto;
+    scrollbar-width: none;
+    padding: 2px 2px 4px;
+    margin: 0 auto 24px;
+    justify-content: center;
+}
+.hg-filters::-webkit-scrollbar { display: none; }
+.hg-chip {
+    flex: none;
+    display: inline-flex;
+    align-items: center;
+    gap: 8px;
+    min-height: 42px;
+    padding: 0 16px;
+    border-radius: 999px;
+    border: 1.5px solid #dce7e6;
+    background: #fff;
+    color: #0f2a2c;
+    font-family: inherit;
+    font-size: 14px;
+    font-weight: 600;
+    line-height: 1;
+    cursor: pointer;
+    transition: background 0.15s ease, border-color 0.15s ease;
+}
+.hg-chip:hover { border-color: #5eb4ae; }
+.hg-chip.is-on { background: #0f2a2c; border-color: #0f2a2c; color: #fff; }
+.hg-count {
+    font-size: 12px;
+    font-weight: 700;
+    padding: 2px 7px;
+    border-radius: 999px;
+    background: rgba(94, 180, 174, 0.16);
+    color: #2e6e73;
+}
+.hg-chip.is-on .hg-count { background: rgba(255, 255, 255, 0.16); color: #fff; }
+
+/* Grille */
+.hg-grid {
+    display: grid;
+    grid-template-columns: repeat(3, minmax(0, 1fr));
+    gap: 24px;
+    align-items: start;
+}
+@media (max-width: 1023px) { .hg-grid { grid-template-columns: repeat(2, minmax(0, 1fr)); gap: 18px; } }
+@media (max-width: 639px) {
+    .hg-grid { grid-template-columns: minmax(0, 1fr); gap: 16px; }
+    .hg-filters { justify-content: flex-start; margin: 0 -16px 20px; padding: 2px 16px 4px; }
+}
+
+/* Carte commune */
+.hg-card {
+    background: #fff;
+    border-radius: 20px;
+    overflow: hidden;
+    border: 1px solid #e3ecec;
+    box-shadow: 0 1px 3px rgba(15, 42, 44, 0.05);
+    transition: box-shadow 0.25s ease, transform 0.25s ease;
+}
+@media (hover: hover) {
+    .hg-card:hover { box-shadow: 0 12px 30px rgba(15, 42, 44, 0.1); transform: translateY(-2px); }
+}
+.hg-photo { position: relative; aspect-ratio: 16 / 9; background: #e8eeee; }
+.hg-photo-empty {
+    position: absolute;
+    inset: 0;
+    display: grid;
+    place-items: center;
+    color: #7d8f90;
+    font-size: 13px;
+}
+.hg-body { padding: 16px 18px 18px; }
+.hg-name {
+    margin: 0;
+    font-family: var(--font-archivo), "Archivo", system-ui, sans-serif;
+    font-stretch: 105%;
+    font-weight: 800;
+    font-size: 20px;
+    line-height: 1.15;
+    letter-spacing: -0.01em;
+    color: #0f2a2c;
+}
+.hg-nick { margin: 2px 0 0; font-size: 13px; font-weight: 600; color: #2e6e73; }
+.hg-bio { margin: 0; font-size: 14.5px; line-height: 1.7; color: #2a3f41; }
+.hg-insta {
+    display: inline-block;
+    margin-top: 10px;
+    font-size: 13.5px;
+    font-weight: 700;
+    color: #2e6e73;
+    text-decoration: none;
+}
+
+/* ── En-tête + bouton « + » ── */
+.hg-head { display: flex; align-items: flex-start; justify-content: space-between; gap: 10px; }
+.hg-plus {
+    flex: none;
+    width: 40px;
+    height: 40px;
+    margin: -2px -4px 0 0;
+    border: 0;
+    border-radius: 50%;
+    background: #d9480f;
+    color: #fff;
+    display: grid;
+    place-items: center;
+    cursor: pointer;
+    box-shadow: 0 4px 12px rgba(217, 72, 15, 0.28);
+    transition: transform 0.25s ease, background 0.15s ease;
+}
+.hg-plus span { font-size: 26px; font-weight: 500; line-height: 1; transform: translateY(-1px); transition: transform 0.25s ease; }
+.hg-plus:hover { background: #c03f0c; }
+.hg-plus:focus-visible { outline: 3px solid rgba(217, 72, 15, 0.35); outline-offset: 2px; }
+.hg-card.is-open .hg-plus span { transform: translateY(-1px) rotate(45deg); }
+
+/* ── Carte d'identité ── */
+.hg-id-photo { position: relative; border-top: 5px solid var(--tone); }
+.hg-id-level {
+    position: absolute;
+    left: 12px;
+    bottom: 12px;
+    font-size: 12px;
+    font-weight: 700;
+    padding: 5px 11px;
+    border-radius: 999px;
+    background: var(--tone-bg);
+    color: var(--tone-ink);
+    box-shadow: 0 2px 8px rgba(0, 0, 0, 0.18);
+}
+.hg-id-kicker {
+    margin: 0 0 2px;
+    font-size: 11px;
+    font-weight: 700;
+    letter-spacing: 0.08em;
+    text-transform: uppercase;
+    color: #5eb4ae;
+}
+.hg-id-fields {
+    display: grid;
+    grid-template-columns: repeat(2, minmax(0, 1fr));
+    gap: 0 14px;
+    margin: 10px 0 0;
+    padding: 2px 0;
+    border-top: 1px dashed #d5e2e1;
+    border-bottom: 1px dashed #d5e2e1;
+}
+.hg-id-fields div { padding: 7px 0; }
+.hg-id-fields dt { font-size: 11.5px; color: #6b7f80; }
+.hg-id-fields dd { margin: 1px 0 0; font-size: 14px; font-weight: 600; color: #0f2a2c; }
+.hg-id .hg-bio { margin-top: 12px; }
+.hg-clamp {
+    display: -webkit-box;
+    -webkit-line-clamp: 3;
+    -webkit-box-orient: vertical;
+    overflow: hidden;
+}
+.hg-id.is-open .hg-clamp { -webkit-line-clamp: unset; display: block; }
+
+@media (prefers-reduced-motion: reduce) {
+    .hg-card, .hg-plus, .hg-plus span { transition: none; }
+}
