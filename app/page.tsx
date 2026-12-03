@@ -7,7 +7,7 @@ import Image from "next/image";
 import { assetPath } from "@/lib/assetPath";
 import { Nav } from "@/components/Nav";
 import { Footer } from "@/components/Footer";
-// import { AnnouncementModal } from "@/components/AnnouncementModal";
+import { AnnouncementModal } from "@/components/AnnouncementModal";
 import { HomeHero } from "@/components/home/HomeHero";
 import { HomeShortcuts } from "@/components/home/HomeShortcuts";
 import { HomeNews } from "@/components/home/HomeNews";
@@ -50,7 +50,7 @@ function Labels() {
 export default function HomePage() {
     return (
         <>
-            {/* <AnnouncementModal /> */}
+            <AnnouncementModal />
             <Nav transparent />
             <main className="hm-root" style={{ background: "#fff", color: "#0F2A2C" }}>
                 <HomeHero />
