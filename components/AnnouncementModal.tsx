@@ -41,6 +41,8 @@ export type Announcement = {
     title: string;
     body: React.ReactNode;
     ctas?: CtaItem[];
+    /** Date limite d'affichage (incluse), format "AAAA-MM-JJ" : le modal ne s'affiche plus après ce jour */
+    expiresAt?: string;
 };
 
 // ─────────────────────────────────────────────────────────────────────────────
@@ -210,8 +212,8 @@ const linkStyle: React.CSSProperties = {
     textDecoration: "none",
 };
 
-// ★ MODIFIEZ ICI pour changer l'annonce
-export const currentAnnouncement: Announcement = {
+// Annonce précédente (challenge), conservée pour réutilisation
+export const challengeAnnouncement: Announcement = {
     id: "challenge_2026_2027", // changez cette valeur pour forcer l'annonce à réapparaître
     emoji: "🏆",
     image: "/images/Images-illustrations/challenge.JPG",
@@ -323,6 +325,114 @@ export const currentAnnouncement: Announcement = {
     ],
 };
 
+const PLANNING_NOEL_PDF = "/PDF_docs/Reprises_Vacances_Noel_2026-2027.pdf";
+
+// ★ MODIFIEZ ICI pour changer l'annonce
+export const currentAnnouncement: Announcement = {
+    id: "vacances_noel_2026_2027", // changez cette valeur pour forcer l'annonce à réapparaître
+    emoji: "🎄",
+    image: "/images/Images-illustrations/shevaneige.jpg",
+    imagePosition: "center",
+    label: "Vacances de Noël",
+    title: "Le planning des vacances de Noël est en ligne ! 🎄",
+    expiresAt: "2026-12-15",
+    body: (
+        <>
+            <span>
+                Du <strong>lundi 21 décembre 2026</strong> au{" "}
+                <strong>dimanche 3 janvier 2027</strong>, le club passe en
+                planning spécial vacances : les reprises habituelles sont
+                remplacées par des reprises de vacances, poneys et chevaux,
+                sur les deux semaines.
+            </span>
+
+            {/* Les deux semaines */}
+            <span
+                style={{
+                    display: "grid",
+                    gridTemplateColumns: "1fr 1fr",
+                    gap: 8,
+                    margin: "18px 0",
+                }}
+            >
+                {[
+                    { w: "Semaine 1", d: "21 → 27 déc." },
+                    { w: "Semaine 2", d: "28 déc. → 3 janv." },
+                ].map((x) => (
+                    <span
+                        key={x.w}
+                        style={{
+                            display: "flex",
+                            flexDirection: "column",
+                            alignItems: "center",
+                            padding: "10px 4px",
+                            borderRadius: 12,
+                            background:
+                                "linear-gradient(135deg, #f0fdfa 0%, #fff7ed 100%)",
+                            border: "1px solid #e2e8f0",
+                            lineHeight: 1.2,
+                        }}
+                    >
+                        <span
+                            style={{
+                                fontSize: 10,
+                                fontWeight: 700,
+                                letterSpacing: "0.4px",
+                                textTransform: "uppercase",
+                                color: "rgb(45,120,128)",
+                            }}
+                        >
+                            {x.w}
+                        </span>
+                        <span
+                            style={{
+                                marginTop: 3,
+                                fontSize: 15,
+                                fontWeight: 800,
+                                color: "#ff6b35",
+                            }}
+                        >
+                            {x.d}
+                        </span>
+                    </span>
+                ))}
+            </span>
+
+            <span>
+                📝 <strong>Pensez à vous inscrire</strong>{" "}
+                aux reprises de
+                vacances depuis votre espace personnel, avec vos bons vacances
+                ou à l&apos;unité.{" "}
+                <a
+                    href={assetPath("/PDF_docs/Notice_inscr_reprises_vac.pdf")}
+                    target="_blank"
+                    rel="noopener noreferrer"
+                    style={linkStyle}
+                >
+                    Voir la notice d&apos;inscription
+                </a>
+                .
+            </span>
+            <br />
+            <br />
+            <span>
+                Toute l&apos;équipe SHEVA vous souhaite de très belles fêtes ✨
+            </span>
+        </>
+    ),
+    ctas: [
+        {
+            label: "📋 Voir le planning (PDF)",
+            href: PLANNING_NOEL_PDF,
+            external: true,
+        },
+        {
+            label: "📅 Calendrier des vacances",
+            href: "/planning#calendrier",
+        },
+    ],
+};
+
 // ─────────────────────────────────────────────────────────────────────────────
 
 interface Props {
@@ -341,8 +451,9 @@ function CtaButton({
     onClose: () => void;
     onSimulateur: () => void;
 }) {
-    const href = cta.href ?? "#";
-    const isExternal = cta.external || href.startsWith("http");
+    const isExternal = cta.external || (cta.href ?? "").startsWith("http");
+    // Fichiers du site (ex: /PDF_docs/…) ouverts dans un nouvel onglet : préfixe basePath
+    const href = isExternal ? assetPath(cta.href ?? "#") : (cta.href ?? "#");
 
     const primaryStyle: React.CSSProperties = {
         display: "block",
@@ -450,11 +561,16 @@ export function AnnouncementModal({
 
     useEffect(() => {
         const key = `sheva-annonce-${announcement.id}`;
+        // Annonce expirée : on ne l'affiche plus après la date limite (incluse)
+        if (announcement.expiresAt) {
+            const [y, m, d] = announcement.expiresAt.split("-").map(Number);
+            if (new Date() >= new Date(y, m - 1, d + 1)) return;
+        }
         if (!localStorage.getItem(key)) {
             const t = setTimeout(() => setVisible(true), 700);
             return () => clearTimeout(t);
         }
-    }, [announcement.id]);
+    }, [announcement.id, announcement.expiresAt]);
 
     const close = (permanent = true) => {
         setClosing(true);

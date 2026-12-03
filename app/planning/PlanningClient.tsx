@@ -18,6 +18,7 @@ import {
 import {
     teal,
     tealDark,
+    orange,
     SAISON,
     SAISON_DEBUT,
     SAISON_FIN,
@@ -25,7 +26,14 @@ import {
 import { PageHero } from "@/components/PageHero";
 
 // Vacances scolaires
-const VACANCES = [
+// `pdf` (facultatif) : planning des reprises de vacances, affiché sous les dates
+const VACANCES: {
+    nom: string;
+    detail?: string;
+    dates: string;
+    type: string;
+    pdf?: string;
+}[] = [
     { nom: "Reprise des cours", dates: "Le 24 août 2026", type: "normal" },
     {
         nom: "Vacances de Toussaint",
@@ -38,6 +46,7 @@ const VACANCES = [
         detail: "reprises de vacances",
         dates: "Du 21 décembre 2026 au 3 janvier 2027",
         type: "vacances",
+        pdf: "/PDF_docs/Reprises_Vacances_Noel_2026-2027.pdf",
     },
     {
         nom: "Vacances d'hiver",
@@ -519,9 +528,9 @@ export default function PlanningClient() {
                                                 {v.dates}
                                             </div>
 
-                                            {/*v.pdf && (
+                                            {v.pdf && (
                                                 <a
-                                                    href={v.pdf}
+                                                    href={assetPath(v.pdf)}
                                                     target="_blank"
                                                     rel="noopener noreferrer"
                                                     style={{
@@ -533,9 +542,9 @@ export default function PlanningClient() {
                                                         marginTop: 4,
                                                     }}
                                                 >
-                                                    📋 Consulter le planning →
+                                                    📋 Voir le planning des reprises (PDF) →
                                                 </a>
-                                            )*/}
+                                            )}
                                         </div>
                                     ))}
                                 </div>
