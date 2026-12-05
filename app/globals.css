@@ -467,7 +467,7 @@ body {
     border-radius: 999px;
     border: none;
     background: transparent;
-    color: rgb(15, 23, 42);
+    color: #0f2a2c;
     cursor: pointer;
     -webkit-tap-highlight-color: transparent;
     transition: background 0.2s ease, color 0.2s ease, transform 0.15s ease;
@@ -476,8 +476,8 @@ body {
     transform: scale(0.92);
 }
 .mnav-item.is-active {
-    background: rgba(69, 144, 150, 0.16);
-    color: rgb(45, 120, 128);
+    background: rgba(217, 72, 15, 0.12);
+    color: #d9480f;
 }
 .mnav-item:focus-visible {
     outline: 2px solid rgb(69, 144, 150);
