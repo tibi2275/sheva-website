@@ -2,18 +2,22 @@ import { Nav } from "@/components/Nav";
 import { Footer } from "@/components/Footer";
 import { PhotoGallery } from "@/components/PhotoGallery";
 import Link from "next/link";
+import Image from "next/image";
 import type { Metadata } from "next";
+import type { ReactNode } from "react";
 import { assetPath } from "@/lib/assetPath";
+import { PageHero } from "@/components/PageHero";
+import { HorseGrid } from "@/components/chevaux/HorseGrid";
+import { Reveal } from "@/components/home/Reveal";
+import "@/components/home/home.css";
+import "@/components/centre/centre.css";
+import "@/components/chevaux/chevaux.css";
 
 export const metadata: Metadata = {
     title: "Nos Chevaux & Poneys | SHEVA - Pôle équestre Paris Val-de-Marne",
     description:
         "Découvrez les chevaux et poneys de la SHEVA, sélectionnés pour leur qualité, leur gentillesse et leur polyvalence. Des montures adaptées à tous les niveaux pour apprendre et progresser.",
 };
-
-import { teal, tealDark } from "@/lib/theme";
-import { PageHero } from "@/components/PageHero";
-import { HorseGrid } from "@/components/chevaux/HorseGrid";
 
 // ─── DATA ─────────────────────────────────────────────────────────────────────
 
@@ -490,934 +494,330 @@ const poneys = [
     },
 ];
 
-// ─── TYPES ────────────────────────────────────────────────────────────────────
 
-// ─── SUB-COMPONENTS ───────────────────────────────────────────────────────────
+const STATS = [
+    { value: "50+", label: "Équidés au total" },
+    { value: "35", label: "Chevaux de selle" },
+    { value: "17", label: "Poneys" },
+    { value: "100%", label: "Bien-être garanti" },
+];
 
-function SectionHeader({ label, title }: { label: string; title: string }) {
+const SOINS = [
+    ["Alimentation équilibrée", "Foin de qualité, granulés adaptés, compléments si nécessaire"],
+    ["Soins quotidiens", "Pansage, vérification des membres, soins des pieds"],
+    ["Surveillance médicale", "Contrôles réguliers, vaccinations, vermifuges"],
+    ["Exercice adapté", "Travail progressif selon l'âge et les capacités. Pas de surmenage !"],
+];
+
+const VACANCES_PRE = [
+    ["Un espace important", "Pour que nos chevaux se dépensent sans se marcher dessus"],
+    ["Repos garanti", "Ces vacances méritées permettent de retrouver des chevaux au moral d'acier à la rentrée"],
+    ["Reprise en douceur", "La reprise se fait progressivement pour réhabituer cavaliers et chevaux au travail"],
+];
+
+const ENGAGEMENTS = [
+    { title: "Logement adapté", desc: "Boxes spacieux avec litière confortable changée toutes les semaines" },
+    { title: "Accès aux paddocks", desc: "Sorties régulières en liberté" },
+    { title: "Éclairage confortable", desc: "Un éclairage conçu spécialement pour le confort des chevaux" },
+    { title: "Charge adaptée", desc: "Les charges des chevaux sont adaptées à leurs âges et capacités. Pas de surmenage à la SHEVA." },
+];
+
+const MISSIONS = [
+    "Trouver les meilleures personnes capables d'assurer une belle retraite à nos chevaux et poneys. Nous avons à cœur d'identifier le meilleur endroit pour eux, que ce soit chez un de nos cavaliers ou non. Dans tous les cas, nous suivrons nos retraités et nous nous assurerons qu'ils coulent des jours heureux.",
+    "Contribuer au bien-être des équidés de la SHEVA en activité ; nous avons à cœur de mener des actions pour améliorer leur confort de vie.",
+];
+
+const AIDER = [
+    ["Adhérant à L'Après SHEVA", "Par cotisation annuelle (calendaire) de 20€ — voir ci-dessous les modalités d'adhésion"],
+    ["Nous rencontrant sur nos stands", "Vente de gâteaux, boissons et autres lors des évènements du club"],
+    ["Commandant nos goodies", "Prochainement disponibles"],
+];
+
+// ─── PETITS COMPOSANTS ────────────────────────────────────────────────────────
+
+function Head({ title, lead, children }: { title: string; lead?: ReactNode; children?: ReactNode }) {
     return (
-        <div style={{ marginBottom: 40 }}>
-            <p
-                style={{
-                    fontSize: 11,
-                    fontWeight: 700,
-                    letterSpacing: "0.12em",
-                    textTransform: "uppercase",
-                    color: teal,
-                    marginBottom: 8,
-                    textAlign: "center",
-                    justifyContent: "center",
-                }}
-            >
-                {label}
-            </p>
-            <h2
-                style={{
-                    fontSize: 28,
-                    fontWeight: 700,
-                    color: "rgb(15,23,42)",
-                    justifyContent: "center",
-                    textAlign: "center",
-                }}
-            >
-                {title}
-            </h2>
-        </div>
+        <Reveal>
+            <div className="ct-head">
+                <div>
+                    <h2 className="hm-h2 hm-display">{title}</h2>
+                    {lead && <p className="ct-lead">{lead}</p>}
+                </div>
+                {children}
+            </div>
+        </Reveal>
+    );
+}
+
+function DefList({ items, light = false }: { items: string[][]; light?: boolean }) {
+    return (
+        <ul className={`cv-list${light ? " cv-list-light" : ""}`}>
+            {items.map(([t, d]) => (
+                <li key={t}>
+                    <strong>{t}</strong>
+                    <span>{d}</span>
+                </li>
+            ))}
+        </ul>
     );
 }
 
 // ─── PAGE ─────────────────────────────────────────────────────────────────────
 
-const sectionStyle: React.CSSProperties = { padding: "80px 0" };
-const containerStyle: React.CSSProperties = {
-    maxWidth: 1200,
-    margin: "0 auto",
-    padding: "0 24px",
-};
-
 export default function ChevauxPage() {
-    const quickLinks = [
-        { href: "#chevaux", label: "🐴 Chevaux" },
-        { href: "#poneys", label: "🦄 Poneys" },
-        { href: "#bien-etre", label: "💚 Bien-être" },
-        { href: "#apres-sheva", label: "🌿 L'Après SHEVA" },
-    ];
-
     return (
         <>
             <Nav transparent />
-            <main>
-                {/* ── HERO ──────────────────────────────────────────────── */}
+            <main className="cv-page">
+                {/* ── HERO ── */}
                 <PageHero
                     crumbs={[{ label: "Chevaux & Poneys" }]}
                     title="Nos Chevaux & Poneys"
                     subtitle="Découvrez notre cavalerie d'exception, sélectionnée avec soin pour leur caractère, leurs qualités pédagogiques et leur bien-être."
                     image="/images/Images-illustrations/chevaux-hero.jpeg"
-                    links={quickLinks}
+                    links={[
+                        { href: "#chevaux", label: "Chevaux" },
+                        { href: "#poneys", label: "Poneys" },
+                        { href: "#bien-etre", label: "Bien-être" },
+                        { href: "#apres-sheva", label: "L'Après SHEVA" },
+                    ]}
                 />
 
-                {/* ── STATS OVERVIEW ─────────────────────────────────────── */}
-                <section
-                    style={{
-                        background: "white",
-                        borderBottom: "1px solid #f0f0f0",
-                    }}
-                >
-                    <div style={containerStyle}>
-                        <div style={{ padding: "40px 0 32px" }}>
-                            <p
-                                style={{
-                                    fontSize: 15,
-                                    color: "#4b5563",
-                                    lineHeight: 1.75,
-                                    maxWidth: 780,
-                                    marginBottom: 32,
-                                    margin: "0 auto 32px",
-                                }}
-                            >
-                                La cavalerie de la SHEVA comprend des{" "}
-                                <strong>chevaux et des poneys</strong> pour tout
-                                type de cavaliers, des plus faciles pour les
-                                débutants aux plus performants pour les
-                                cavaliers émérites. Tous nos équidés sont{" "}
-                                <strong>soigneusement sélectionnés</strong> pour
-                                leur dressage et leur bon caractère,
-                                garantissant une expérience sécurisée et
-                                enrichissante.
-                            </p>
-                            <p
-                                style={{
-                                    fontSize: 15,
-                                    color: "#4b5563",
-                                    lineHeight: 1.75,
-                                    maxWidth: 780,
-                                    marginBottom: 40,
-                                    margin: "0 auto 40px",
-                                }}
-                            >
-                                Les chevaux de la SHEVA sont{" "}
-                                <strong>répartis par piquet</strong>. Les
-                                cavaliers les plus confirmés montent les chevaux
-                                les plus jeunes et nécessitant encore de la
-                                formation. Au fur et à mesure de leur
-                                apprentissage les chevaux descendent de piquet
-                                vers les niveaux débutants. Cela assure{" "}
-                                <strong>une bonne formation des chevaux</strong>{" "}
-                                et une adéquation avec le niveau de chacun.
-                            </p>
-
-                            {/* Stats */}
-                            <div className="grid grid-cols-2 lg:grid-cols-4 gap-4">
-                                {[
-                                    { num: "50+", label: "Équidés au total" },
-                                    { num: "35", label: "Chevaux de selle" },
-                                    { num: "17", label: "Poneys" },
-                                    { num: "100%", label: "Bien-être garanti" },
-                                ].map((s) => (
-                                    <div
-                                        key={s.label}
-                                        style={{
-                                            textAlign: "center",
-                                            padding: "24px 16px",
-                                            borderRadius: 16,
-                                            background: `linear-gradient(135deg, rgba(94,180,174,0.08), rgba(94,180,174,0.04))`,
-                                            border: `1px solid rgba(94,180,174,0.2)`,
-                                        }}
-                                    >
-                                        <div
-                                            style={{
-                                                fontSize: 32,
-                                                fontWeight: 800,
-                                                color: teal,
-                                                lineHeight: 1,
-                                            }}
-                                        >
-                                            {s.num}
-                                        </div>
-                                        <div
-                                            style={{
-                                                fontSize: 13,
-                                                color: "#6b7280",
-                                                marginTop: 6,
-                                                fontWeight: 500,
-                                            }}
-                                        >
-                                            {s.label}
-                                        </div>
+                {/* ── CHIFFRES ── */}
+                <section className="ct-stats-sec">
+                    <div className="hm-wrap">
+                        <Reveal>
+                            <div className="ct-stats">
+                                {STATS.map((s) => (
+                                    <div key={s.label} className="ct-stat">
+                                        <div className="ct-stat-v hm-display">{s.value}</div>
+                                        <div className="ct-stat-l">{s.label}</div>
                                     </div>
                                 ))}
                             </div>
+                        </Reveal>
+                    </div>
+                </section>
+
+                {/* ── INTRO ── */}
+                <section className="ct-sec cv-intro-sec">
+                    <div className="hm-wrap">
+                        <div className="cv-intro">
+                            <Reveal>
+                                <h2 className="hm-h2 hm-display">Une cavalerie pour chaque cavalier</h2>
+                                <p className="cv-intro-p">
+                                    La cavalerie de la SHEVA comprend des <strong>chevaux et des poneys</strong> pour tout type de cavaliers, des plus faciles pour les débutants aux plus performants pour les cavaliers émérites. Tous nos équidés sont <strong>soigneusement sélectionnés</strong> pour leur dressage et leur bon caractère, garantissant une expérience sécurisée et enrichissante.
+                                </p>
+                            </Reveal>
+                            <Reveal delay={120}>
+                                <div className="cv-piquet">
+                                    <p className="cv-kicker">Répartis par piquet</p>
+                                    <p className="cv-piquet-p">
+                                        Les cavaliers les plus confirmés montent les chevaux les plus jeunes et nécessitant encore de la formation. Au fur et à mesure de leur apprentissage, les chevaux descendent de piquet vers les niveaux débutants.
+                                    </p>
+                                    <div className="cv-piquet-scale" aria-hidden>
+                                        <span>Confirmés</span>
+                                        <span className="cv-piquet-arrow" />
+                                        <span>Débutants</span>
+                                    </div>
+                                    <p className="cv-piquet-foot">
+                                        Cela assure <strong>une bonne formation des chevaux</strong> et une adéquation avec le niveau de chacun.
+                                    </p>
+                                </div>
+                            </Reveal>
                         </div>
                     </div>
                 </section>
 
-                {/* ── NOS CHEVAUX ────────────────────────────────────────── */}
-                <section
-                    id="chevaux"
-                    style={{ ...sectionStyle, background: "#fafbfb" }}
-                >
-                    <div style={containerStyle}>
-                        <SectionHeader
-                            label="Notre cavalerie"
-                            title="🐴 Nos Chevaux"
+                {/* ── CHEVAUX ── */}
+                <section id="chevaux" className="ct-sec ct-sec-mist">
+                    <div className="hm-wrap">
+                        <Head
+                            title="Nos chevaux"
+                            lead="Nos chevaux de selle sont adaptés à tous les niveaux, du cavalier débutant au compétiteur confirmé. Chaque cheval a sa personnalité et ses spécialités."
                         />
-                        <p
-                            style={{
-                                fontSize: 15,
-                                color: "#4b5563",
-                                lineHeight: 1.7,
-                                marginBottom: 40,
-                                maxWidth: 680,
-                                textAlign: "center",
-                                margin: "0 auto 40px",
-                            }}
-                        >
-                            Nos chevaux de selle sont adaptés à tous les
-                            niveaux, du cavalier débutant au compétiteur
-                            confirmé. Chaque cheval a sa personnalité et ses
-                            spécialités.
-                        </p>
-                        <HorseGrid
-                            horses={chevaux}
-                            kind="cheval"
-                        />
+                        <HorseGrid horses={chevaux} kind="cheval" />
                     </div>
                 </section>
 
-                {/* ── PHOTO GALLERY ───────────────────────────────────────── */}
+                {/* ── GALERIE ── */}
                 <PhotoGallery />
 
-                {/* ── NOS PONEYS ──────────────────────────────────────────── */}
-                <section
-                    id="poneys"
-                    style={{ ...sectionStyle, background: "white" }}
-                >
-                    <div style={containerStyle}>
-                        <SectionHeader
-                            label="Pour les jeunes cavaliers"
-                            title="🦄 Nos Poneys"
+                {/* ── PONEYS ── */}
+                <section id="poneys" className="ct-sec">
+                    <div className="hm-wrap">
+                        <Head
+                            title="Nos poneys"
+                            lead="Notre cavalerie compte 17 poneys répartis en différentes catégories, parfaitement adaptés à l'apprentissage des jeunes cavaliers de 3 à 12 ans."
                         />
-                        <p
-                            style={{
-                                fontSize: 15,
-                                color: "#4b5563",
-                                lineHeight: 1.7,
-                                marginBottom: 40,
-                                maxWidth: 680,
-                                textAlign: "center",
-                                margin: "0 auto 40px",
-                            }}
-                        >
-                            Notre cavalerie compte 17 poneys répartis en
-                            différentes catégories, parfaitement adaptés à
-                            l'apprentissage des jeunes cavaliers de 3 à 12 ans.
-                        </p>
-                        <HorseGrid
-                            horses={poneys}
-                            kind="poney"
-                        />
+                        <HorseGrid horses={poneys} kind="poney" />
                     </div>
                 </section>
 
-                {/* ── BIEN-ÊTRE ───────────────────────────────────────────── */}
-                <section
-                    id="bien-etre"
-                    style={{ ...sectionStyle, background: "#fafbfb" }}
-                >
-                    <div style={containerStyle}>
-                        <SectionHeader
-                            label="Notre engagement"
-                            title="Bien-être de nos Équidés"
-                        />
+                {/* ── BIEN-ÊTRE ── */}
+                <section id="bien-etre" className="ct-sec ct-sec-mist">
+                    <div className="hm-wrap">
+                        <Head title="Le bien-être de nos équidés" lead="Un engagement au quotidien de toute l'équipe, et un vrai repos chaque été." />
 
-                        <div
-                            className="grid grid-cols-1 md:grid-cols-2 gap-6"
-                            style={{ marginBottom: 48 }}
-                        >
-                            {/* Soins quotidiens */}
-                            <div
-                                style={{
-                                    background: "white",
-                                    borderRadius: 16,
-                                    border: "1px solid #f0f0f0",
-                                    padding: "28px 28px 28px",
-                                    boxShadow: "0 1px 4px rgba(0,0,0,0.04)",
-                                    justifyContent: "center",
-                                }}
-                            >
-                                <h3
-                                    style={{
-                                        fontSize: 17,
-                                        fontWeight: 700,
-                                        color: "rgb(15,23,42)",
-                                        marginBottom: 16,
-                                        textAlign: "center",
-                                    }}
-                                >
-                                    Soins Quotidiens
-                                </h3>
-                                <p
-                                    style={{
-                                        fontSize: 14,
-                                        color: "#4b5563",
-                                        lineHeight: 1.7,
-                                        marginBottom: 16,
-                                    }}
-                                >
-                                    Chaque jour, nos équidés bénéficient de{" "}
-                                    <strong>soins attentifs</strong> prodigués
-                                    par notre équipe expérimentée :
-                                </p>
-                                <ul
-                                    style={{
-                                        listStyle: "none",
-                                        padding: 0,
-                                        margin: 0,
-                                        display: "flex",
-                                        flexDirection: "column",
-                                        gap: 10,
-                                    }}
-                                >
-                                    {[
-                                        [
-                                            "Alimentation équilibrée",
-                                            "Foin de qualité, granulés adaptés, compléments si nécessaire",
-                                        ],
-                                        [
-                                            "Soins quotidiens",
-                                            "Pansage, vérification des membres, soins des pieds",
-                                        ],
-                                        [
-                                            "Surveillance médicale",
-                                            "Contrôles réguliers, vaccinations, vermifuges",
-                                        ],
-                                        [
-                                            "Exercice adapté",
-                                            "Travail progressif selon l'âge et les capacités. Pas de surmenage !",
-                                        ],
-                                    ].map(([title, desc]) => (
-                                        <li
-                                            key={title}
-                                            style={{
-                                                display: "flex",
-                                                gap: 12,
-                                                alignItems: "flex-start",
-                                                fontSize: 13,
-                                                color: "#4b5563",
-                                            }}
-                                        >
-                                            <span
-                                                style={{
-                                                    width: 6,
-                                                    height: 6,
-                                                    borderRadius: "50%",
-                                                    background: teal,
-                                                    flexShrink: 0,
-                                                    marginTop: 5,
-                                                }}
-                                            />
-                                            <span>
-                                                <strong>{title}</strong> —{" "}
-                                                {desc}
-                                            </span>
-                                        </li>
-                                    ))}
-                                </ul>
-                            </div>
-
-                            {/* Vacances */}
-                            <div
-                                style={{
-                                    background: "white",
-                                    borderRadius: 16,
-                                    border: "1px solid #f0f0f0",
-                                    padding: "28px",
-                                    boxShadow: "0 1px 4px rgba(0,0,0,0.04)",
-                                }}
-                            >
-                                <h3
-                                    style={{
-                                        fontSize: 17,
-                                        fontWeight: 700,
-                                        color: "rgb(15,23,42)",
-                                        marginBottom: 16,
-                                        textAlign: "center",
-                                    }}
-                                >
-                                    Des Vacances Tous les Ans
-                                </h3>
-                                <p
-                                    style={{
-                                        fontSize: 14,
-                                        color: "#4b5563",
-                                        lineHeight: 1.7,
-                                        marginBottom: 16,
-                                    }}
-                                >
-                                    Tous les ans,{" "}
-                                    <strong>
-                                        l'ensemble de nos chevaux et poneys
-                                    </strong>{" "}
-                                    prennent des vacances. De la fin des cours
-                                    en juillet à la reprise fin août,{" "}
-                                    <strong>tous partent au pré</strong> !
-                                </p>
-                                <ul
-                                    style={{
-                                        listStyle: "none",
-                                        padding: 0,
-                                        margin: 0,
-                                        display: "flex",
-                                        flexDirection: "column",
-                                        gap: 10,
-                                    }}
-                                >
-                                    {[
-                                        [
-                                            "Un espace important",
-                                            "Pour que nos chevaux se dépensent sans se marcher dessus",
-                                        ],
-                                        [
-                                            "Repos garanti",
-                                            "Ces vacances méritées permettent de retrouver des chevaux au moral d'acier à la rentrée",
-                                        ],
-                                        [
-                                            "Reprise en douceur",
-                                            "La reprise se fait progressivement pour réhabituer cavaliers et chevaux au travail",
-                                        ],
-                                    ].map(([title, desc]) => (
-                                        <li
-                                            key={title}
-                                            style={{
-                                                display: "flex",
-                                                gap: 12,
-                                                alignItems: "flex-start",
-                                                fontSize: 13,
-                                                color: "#4b5563",
-                                            }}
-                                        >
-                                            <span
-                                                style={{
-                                                    width: 6,
-                                                    height: 6,
-                                                    borderRadius: "50%",
-                                                    background: teal,
-                                                    flexShrink: 0,
-                                                    marginTop: 5,
-                                                }}
-                                            />
-                                            <span>
-                                                <strong>{title}</strong> —{" "}
-                                                {desc}
-                                            </span>
-                                        </li>
-                                    ))}
-                                </ul>
-                            </div>
+                        <div className="cv-grid-2">
+                            <Reveal delay={80}>
+                                <article className="cv-photo-card">
+                                    <div className="cv-photo">
+                                        <Image
+                                            src={assetPath("/images/Images-illustrations/ecuries-illustration.avif")}
+                                            alt="Les écuries de la SHEVA"
+                                            fill
+                                            sizes="(max-width: 767px) 100vw, 560px"
+                                            style={{ objectFit: "cover" }}
+                                        />
+                                    </div>
+                                    <div className="cv-photo-body">
+                                        <h3 className="hm-display">Soins quotidiens</h3>
+                                        <p>
+                                            Chaque jour, nos équidés bénéficient de <strong>soins attentifs</strong> prodigués par notre équipe expérimentée :
+                                        </p>
+                                        <DefList items={SOINS} />
+                                    </div>
+                                </article>
+                            </Reveal>
+                            <Reveal delay={140}>
+                                <article className="cv-photo-card">
+                                    <div className="cv-photo">
+                                        <Image
+                                            src={assetPath("/images/Images-illustrations/paddocks.jpeg")}
+                                            alt="Chevaux au pré"
+                                            fill
+                                            sizes="(max-width: 767px) 100vw, 560px"
+                                            style={{ objectFit: "cover" }}
+                                        />
+                                        <span className="cv-photo-tag">Juillet → fin août</span>
+                                    </div>
+                                    <div className="cv-photo-body">
+                                        <h3 className="hm-display">Des vacances tous les ans</h3>
+                                        <p>
+                                            Tous les ans, <strong>l&apos;ensemble de nos chevaux et poneys</strong> prennent des vacances. De la fin des cours en juillet à la reprise fin août, <strong>tous partent au pré</strong> !
+                                        </p>
+                                        <DefList items={VACANCES_PRE} />
+                                    </div>
+                                </article>
+                            </Reveal>
                         </div>
 
-                        {/* Notre engagement bien-être */}
-                        <div
-                            style={{
-                                background: "white",
-                                borderRadius: 20,
-                                border: "1px solid #f0f0f0",
-                                padding: "32px",
-                                boxShadow: "0 1px 4px rgba(0,0,0,0.04)",
-                            }}
+                        <Reveal delay={100}>
+                            <h3 className="cv-sub hm-display">Notre engagement bien-être</h3>
+                        </Reveal>
+                        <div className="cv-engage">
+                            {ENGAGEMENTS.map((e, i) => (
+                                <Reveal key={e.title} delay={100 + i * 40}>
+                                    <div className="cv-engage-i">
+                                        <span className="cv-engage-n hm-display">{String(i + 1).padStart(2, "0")}</span>
+                                        <p className="cv-engage-t">{e.title}</p>
+                                        <p className="cv-engage-d">{e.desc}</p>
+                                    </div>
+                                </Reveal>
+                            ))}
+                        </div>
+                    </div>
+                </section>
+
+                {/* ── L'APRÈS SHEVA ── */}
+                <section id="apres-sheva" className="ct-sec ct-asso">
+                    <div className="hm-wrap">
+                        <Head
+                            title="L'Après SHEVA"
+                            lead={
+                                <>
+                                    L&apos;Après Sheva est une association créée par des <strong>cavaliers du centre équestre</strong>, dont toutes les actions sont menées en concertation avec l&apos;équipe enseignante et le bureau de la SHEVA.
+                                </>
+                            }
                         >
-                            <h3
-                                style={{
-                                    fontSize: 17,
-                                    fontWeight: 700,
-                                    color: "rgb(15,23,42)",
-                                    marginBottom: 24,
-                                    textAlign: "center",
-                                }}
-                            >
-                                Notre Engagement Bien-Être
-                            </h3>
-                            <div className="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-4 gap-5">
-                                {[
-                                    {
-                                        icon: "🏡",
-                                        title: "Logement adapté",
-                                        desc: "Boxes spacieux avec litière confortable changée toutes les semaines",
-                                    },
-                                    {
-                                        icon: "🌿",
-                                        title: "Accès aux paddocks",
-                                        desc: "Sorties régulières en liberté",
-                                    },
-                                    {
-                                        icon: "☀️",
-                                        title: "Éclairage confortable",
-                                        desc: "Un éclairage conçu spécialement pour le confort des chevaux",
-                                    },
-                                    {
-                                        icon: "🐎",
-                                        title: "Charge adaptée",
-                                        desc: "Les charges des chevaux sont adaptées à leurs âges et capacités. Pas de surmenage à la SHEVA.",
-                                    },
-                                ].map((f) => (
-                                    <div
-                                        key={f.title}
-                                        style={{
-                                            display: "flex",
-                                            flexDirection: "column",
-                                            gap: 10,
-                                        }}
-                                    >
-                                        <span style={{ fontSize: 32 }}>
-                                            {f.icon}
-                                        </span>
-                                        <div>
-                                            <p
-                                                style={{
-                                                    fontSize: 14,
-                                                    fontWeight: 700,
-                                                    color: "rgb(15,23,42)",
-                                                    marginBottom: 4,
-                                                }}
-                                            >
-                                                {f.title}
-                                            </p>
-                                            <p
-                                                style={{
-                                                    fontSize: 13,
-                                                    color: "#6b7280",
-                                                    lineHeight: 1.6,
-                                                    margin: 0,
-                                                }}
-                                            >
-                                                {f.desc}
-                                            </p>
-                                        </div>
+                            <Link href="/apres-sheva" className="hm-btn ct-btn-white">
+                                Découvrir nos retraités <span className="hm-arrow">→</span>
+                            </Link>
+                        </Head>
+
+                        <Reveal delay={80}>
+                            <p className="cv-kicker cv-kicker-light">Ses deux missions</p>
+                            <div className="cv-missions">
+                                {MISSIONS.map((m, i) => (
+                                    <div key={i} className="cv-mission">
+                                        <span className="cv-mission-n hm-display">{i + 1}</span>
+                                        <p>{m}</p>
                                     </div>
                                 ))}
                             </div>
+                        </Reveal>
+
+                        <div className="cv-grid-2">
+                            <Reveal delay={100}>
+                                <div className="cv-dark-card">
+                                    <h3 className="hm-display">Nos actions</h3>
+                                    <p>
+                                        <strong>Grâce aux cotisations perçues, à nos sponsors et actions variées</strong>, nous pouvons financer pour nos chevaux :
+                                    </p>
+                                    <DefList
+                                        light
+                                        items={[
+                                            ["Des cadeaux", "Pour nos équidés retraités"],
+                                            ["Le déplacement vers le pré", "En cas de besoin, nous pouvons participer au déplacement"],
+                                            ["La pension du pré", "En cas d'urgence"],
+                                        ]}
+                                    />
+                                    <p className="cv-mt">
+                                        <strong>Dans un second temps</strong>, des achats pour nos compagnons comme :
+                                    </p>
+                                    <div className="cv-pills">
+                                        {["Boules d'aliments", "Séances d'ostéopathie", "Séances de massages"].map((x) => (
+                                            <span key={x}>{x}</span>
+                                        ))}
+                                    </div>
+                                </div>
+                            </Reveal>
+                            <Reveal delay={140}>
+                                <div className="cv-dark-card">
+                                    <h3 className="hm-display">Comment nous aider ?</h3>
+                                    <p>
+                                        Vous pouvez <strong>contribuer au financement de nos actions</strong> en :
+                                    </p>
+                                    <DefList light items={AIDER} />
+                                </div>
+                            </Reveal>
                         </div>
-                    </div>
-                </section>
 
-                {/* ── L'APRÈS SHEVA ──────────────────────────────────────── */}
-                <section
-                    id="apres-sheva"
-                    style={{ ...sectionStyle, background: "white" }}
-                >
-                    <div style={containerStyle}>
-                        <SectionHeader
-                            label="Association"
-                            title="L'Après SHEVA"
-                        />
-
-                        <p
-                            style={{
-                                fontSize: 15,
-                                color: "#4b5563",
-                                lineHeight: 1.7,
-                                marginBottom: 40,
-                                maxWidth: 680,
-                                textAlign: "center",
-                                margin: "0 auto 40px",
-                            }}
-                        >
-                            L'Après Sheva est une association créée par des{" "}
-                            <strong>cavaliers du centre équestre</strong>, dont
-                            toutes les actions sont menées en concertation avec
-                            l'équipe enseignante et le bureau de la SHEVA.
-                        </p>
-                        <p
-                            style={{
-                                fontSize: 15,
-                                color: "#4b5563",
-                                lineHeight: 1.75,
-                                maxWidth: 850,
-                                marginBottom: 12,
-                                margin: "0 auto 40px",
-                            }}
-                        >
-                            Ses deux missions principales sont :
-                        </p>
-                        <ul
-                            style={{
-                                listStyle: "none",
-                                padding: 0,
-                                margin: "0 auto 40px",
-                                display: "flex",
-                                flexDirection: "column",
-                                gap: 12,
-                                maxWidth: 850,
-                            }}
-                        >
-                            {[
-                                "Trouver les meilleures personnes capables d'assurer une belle retraite à nos chevaux et poneys. Nous avons à cœur d'identifier le meilleur endroit pour eux, que ce soit chez un de nos cavaliers ou non. Dans tous les cas, nous suivrons nos retraités et nous nous assurerons qu'ils coulent des jours heureux.",
-                                "Contribuer au bien-être des équidés de la SHEVA en activité ; nous avons à cœur de mener des actions pour améliorer leur confort de vie.",
-                            ].map((text, i) => (
-                                <li
-                                    key={i}
-                                    style={{
-                                        display: "flex",
-                                        gap: 12,
-                                        alignItems: "flex-start",
-                                        fontSize: 14,
-                                        color: "#4b5563",
-                                        lineHeight: 1.7,
-                                    }}
-                                >
-                                    <span
-                                        style={{
-                                            width: 22,
-                                            height: 22,
-                                            borderRadius: "50%",
-                                            background: `rgba(94,180,174,0.15)`,
-                                            border: `1px solid rgba(94,180,174,0.3)`,
-                                            color: tealDark,
-                                            display: "flex",
-                                            alignItems: "center",
-                                            justifyContent: "center",
-                                            fontSize: 11,
-                                            fontWeight: 700,
-                                            flexShrink: 0,
-                                            marginTop: 2,
-                                        }}
+                        <Reveal delay={100}>
+                            <div className="cv-cta">
+                                <div>
+                                    <h3 className="hm-display">Vous souhaitez adhérer à L&apos;Après SHEVA&nbsp;?</h3>
+                                    <p>
+                                        Un GRAND merci à tous de contribuer au bien-être des chevaux et poneys de la SHEVA ! Vous pouvez rencontrer les membres du bureau les samedis matin ou lors des évènements du club.
+                                    </p>
+                                </div>
+                                <div className="cv-cta-actions">
+                                    <a
+                                        href={assetPath("/PDF_docs/Bull Adhesion ApresSHEVA 2026.pdf")}
+                                        target="_blank"
+                                        rel="noopener noreferrer"
+                                        className="hm-btn ct-btn-white"
                                     >
-                                        {i + 1}
-                                    </span>
-                                    {text}
-                                </li>
-                            ))}
-                        </ul>
-
-                        <div
-                            className="grid grid-cols-1 md:grid-cols-2 gap-6"
-                            style={{ marginBottom: 48 }}
-                        >
-                            {/* Nos actions */}
-                            <div
-                                style={{
-                                    background: "#fafbfb",
-                                    borderRadius: 16,
-                                    border: "1px solid #f0f0f0",
-                                    padding: "28px",
-                                }}
-                            >
-                                <h3
-                                    style={{
-                                        fontSize: 16,
-                                        fontWeight: 700,
-                                        color: "rgb(15,23,42)",
-                                        marginBottom: 16,
-                                        textAlign: "center",
-                                    }}
-                                >
-                                    Nos Actions
-                                </h3>
-                                <p
-                                    style={{
-                                        fontSize: 14,
-                                        color: "#4b5563",
-                                        lineHeight: 1.7,
-                                        marginBottom: 14,
-                                    }}
-                                >
-                                    <strong>
-                                        Grâce aux cotisations perçues, à nos
-                                        sponsors et actions variées
-                                    </strong>
-                                    , nous pouvons financer pour nos chevaux :
-                                </p>
-                                <ul
-                                    style={{
-                                        listStyle: "none",
-                                        padding: 0,
-                                        margin: "0 0 16px",
-                                        display: "flex",
-                                        flexDirection: "column",
-                                        gap: 8,
-                                    }}
-                                >
-                                    {[
-                                        "Des cadeaux — Pour nos équidés retraités",
-                                        "Le déplacement vers le pré — En cas de besoin, nous pouvons participer au déplacement",
-                                        "La pension du pré — En cas d'urgence",
-                                    ].map((item) => (
-                                        <li
-                                            key={item}
-                                            style={{
-                                                display: "flex",
-                                                gap: 8,
-                                                fontSize: 13,
-                                                color: "#4b5563",
-                                                lineHeight: 1.6,
-                                            }}
-                                        >
-                                            <span
-                                                style={{
-                                                    color: teal,
-                                                    flexShrink: 0,
-                                                }}
-                                            >
-                                                ›
-                                            </span>
-                                            {item}
-                                        </li>
-                                    ))}
-                                </ul>
-                                <p
-                                    style={{
-                                        fontSize: 13,
-                                        color: "#4b5563",
-                                        marginBottom: 10,
-                                    }}
-                                >
-                                    <strong>Dans un second temps</strong>, des
-                                    achats pour nos compagnons comme :
-                                </p>
-                                <ul
-                                    style={{
-                                        listStyle: "none",
-                                        padding: 0,
-                                        margin: 0,
-                                        display: "flex",
-                                        flexDirection: "column",
-                                        gap: 6,
-                                    }}
-                                >
-                                    {[
-                                        "Boules d'aliments",
-                                        "Séances d'ostéopathie",
-                                        "Séances de massages",
-                                    ].map((item) => (
-                                        <li
-                                            key={item}
-                                            style={{
-                                                display: "flex",
-                                                gap: 8,
-                                                fontSize: 13,
-                                                color: "#4b5563",
-                                            }}
-                                        >
-                                            <span
-                                                style={{
-                                                    color: teal,
-                                                    flexShrink: 0,
-                                                }}
-                                            >
-                                                ›
-                                            </span>
-                                            {item}
-                                        </li>
-                                    ))}
-                                </ul>
+                                        Bulletin d&apos;adhésion <span className="cv-pdf">PDF</span>
+                                    </a>
+                                    <a href="mailto:apres.sheva@gmail.com" className="hm-btn hm-btn-glass">
+                                        Nous écrire
+                                    </a>
+                                    <a
+                                        href="https://www.instagram.com/l.apres.sheva"
+                                        target="_blank"
+                                        rel="noopener noreferrer"
+                                        className="hm-btn hm-btn-glass"
+                                    >
+                                        <svg width="16" height="16" fill="currentColor" viewBox="0 0 24 24" aria-hidden>
+                                            <path d="M12 2.163c3.204 0 3.584.012 4.85.07 3.252.148 4.771 1.691 4.919 4.919.058 1.265.069 1.645.069 4.849 0 3.205-.012 3.584-.069 4.849-.149 3.225-1.664 4.771-4.919 4.919-1.266.058-1.644.07-4.85.07-3.204 0-3.584-.012-4.849-.07-3.26-.149-4.771-1.699-4.919-4.92-.058-1.265-.07-1.644-.07-4.849 0-3.204.013-3.583.07-4.849.149-3.227 1.664-4.771 4.919-4.919 1.266-.057 1.645-.069 4.849-.069zm0-2.163c-3.259 0-3.667.014-4.947.072-4.358.2-6.78 2.618-6.98 6.98-.059 1.281-.073 1.689-.073 4.948 0 3.259.014 3.668.072 4.948.2 4.358 2.618 6.78 6.98 6.98 1.281.058 1.689.072 4.948.072 3.259 0 3.668-.014 4.948-.072 4.354-.2 6.782-2.618 6.979-6.98.059-1.28.073-1.689.073-4.948 0-3.259-.014-3.667-.072-4.947-.196-4.354-2.617-6.78-6.979-6.98-1.281-.059-1.69-.073-4.949-.073zm0 5.838c-3.403 0-6.162 2.759-6.162 6.162s2.759 6.163 6.162 6.163 6.162-2.759 6.162-6.163c0-3.403-2.759-6.162-6.162-6.162zm0 10.162c-2.209 0-4-1.79-4-4 0-2.209 1.791-4 4-4s4 1.791 4 4c0 2.21-1.791 4-4 4zm6.406-11.845c-.796 0-1.441.645-1.441 1.44s.645 1.44 1.441 1.44c.795 0 1.439-.645 1.439-1.44s-.644-1.44-1.439-1.44z" />
+                                        </svg>
+                                        Instagram
+                                    </a>
+                                </div>
                             </div>
-
-                            {/* Comment aider */}
-                            <div
-                                style={{
-                                    background: "#fafbfb",
-                                    borderRadius: 16,
-                                    border: "1px solid #f0f0f0",
-                                    padding: "28px",
-                                }}
-                            >
-                                <h3
-                                    style={{
-                                        fontSize: 16,
-                                        fontWeight: 700,
-                                        color: "rgb(15,23,42)",
-                                        marginBottom: 16,
-                                        textAlign: "center",
-                                    }}
-                                >
-                                    Comment Nous Aider ?
-                                </h3>
-                                <p
-                                    style={{
-                                        fontSize: 14,
-                                        color: "#4b5563",
-                                        lineHeight: 1.7,
-                                        marginBottom: 14,
-                                    }}
-                                >
-                                    Vous pouvez{" "}
-                                    <strong>
-                                        contribuer au financement de nos actions
-                                    </strong>{" "}
-                                    en :
-                                </p>
-                                <ul
-                                    style={{
-                                        listStyle: "none",
-                                        padding: 0,
-                                        margin: 0,
-                                        display: "flex",
-                                        flexDirection: "column",
-                                        gap: 10,
-                                    }}
-                                >
-                                    {[
-                                        [
-                                            "Adhérant à L'Après SHEVA",
-                                            "Par cotisation annuelle (calendaire) de 20€ — voir ci-dessous les modalités d'adhésion",
-                                        ],
-                                        [
-                                            "Nous rencontrant sur nos stands",
-                                            "Vente de gâteaux, boissons et autres lors des évènements du club",
-                                        ],
-                                        [
-                                            "Commandant nos goodies",
-                                            "Prochainement disponibles",
-                                        ],
-                                    ].map(([title, desc]) => (
-                                        <li
-                                            key={title}
-                                            style={{
-                                                display: "flex",
-                                                gap: 10,
-                                                alignItems: "flex-start",
-                                                fontSize: 13,
-                                                color: "#4b5563",
-                                                lineHeight: 1.65,
-                                            }}
-                                        >
-                                            <span
-                                                style={{
-                                                    color: teal,
-                                                    flexShrink: 0,
-                                                    marginTop: 1,
-                                                }}
-                                            >
-                                                ›
-                                            </span>
-                                            <span>
-                                                <strong>{title}</strong> —{" "}
-                                                {desc}
-                                            </span>
-                                        </li>
-                                    ))}
-                                </ul>
-                            </div>
-                        </div>
-
-                        {/* CTA adhésion */}
-                        <div
-                            style={{
-                                borderRadius: 20,
-                                padding: "36px 40px",
-                                background: `linear-gradient(135deg, rgba(94,180,174,0.1), rgba(94,180,174,0.05))`,
-                                border: `1px solid rgba(94,180,174,0.25)`,
-                                textAlign: "center",
-                            }}
-                        >
-                            <h3
-                                style={{
-                                    fontSize: 20,
-                                    fontWeight: 700,
-                                    color: "rgb(15,23,42)",
-                                    marginBottom: 10,
-                                }}
-                            >
-                                Vous souhaitez adhérer à L'Après SHEVA ?
-                            </h3>
-                            <p
-                                style={{
-                                    fontSize: 14,
-                                    color: "#4b5563",
-                                    lineHeight: 1.7,
-                                    marginBottom: 24,
-                                    maxWidth: 600,
-                                    margin: "0 auto 24px",
-                                }}
-                            >
-                                Un GRAND merci à tous de contribuer au bien-être
-                                des chevaux et poneys de la SHEVA !<br />
-                                Vous pouvez rencontrer les membres du bureau les
-                                samedis matin ou lors des évènements du club.
-                            </p>
-                            <div
-                                style={{
-                                    display: "flex",
-                                    flexWrap: "wrap",
-                                    gap: 12,
-                                    justifyContent: "center",
-                                    marginBottom: 24,
-                                }}
-                            >
-                                <a
-                                    href={assetPath(
-                                        "/PDF_docs/Bull Adhesion ApresSHEVA 2026.pdf",
-                                    )}
-                                    target="_blank"
-                                    rel="noopener noreferrer"
-                                    style={{
-                                        padding: "12px 28px",
-                                        borderRadius: 10,
-                                        background: `linear-gradient(135deg, ${teal}, ${tealDark})`,
-                                        color: "white",
-                                        fontWeight: 700,
-                                        fontSize: 14,
-                                        textDecoration: "none",
-                                    }}
-                                >
-                                    Complétez le bulletin d'adhésion
-                                </a>
-                                <a
-                                    href="mailto:apres.sheva@gmail.com"
-                                    style={{
-                                        padding: "12px 28px",
-                                        borderRadius: 10,
-                                        background: "white",
-                                        border: `1px solid rgba(94,180,174,0.35)`,
-                                        color: tealDark,
-                                        fontWeight: 700,
-                                        fontSize: 14,
-                                        textDecoration: "none",
-                                    }}
-                                >
-                                    Contactez-nous
-                                </a>
-                                <Link
-                                    href="/apres-sheva"
-                                    style={{
-                                        padding: "12px 28px",
-                                        borderRadius: 10,
-                                        background: "white",
-                                        border: `1px solid rgba(94,180,174,0.35)`,
-                                        color: tealDark,
-                                        fontWeight: 700,
-                                        fontSize: 14,
-                                        textDecoration: "none",
-                                    }}
-                                >
-                                    Découvrir nos retraités
-                                </Link>
-                            </div>
-                            <a
-                                href="https://www.instagram.com/l.apres.sheva"
-                                target="_blank"
-                                rel="noopener noreferrer"
-                                style={{
-                                    display: "inline-flex",
-                                    alignItems: "center",
-                                    gap: 6,
-                                    fontSize: 13,
-                                    color: tealDark,
-                                    fontWeight: 600,
-                                    textDecoration: "none",
-                                }}
-                            >
-                                <svg
-                                    width="14"
-                                    height="14"
-                                    fill="currentColor"
-                                    viewBox="0 0 24 24"
-                                >
-                                    <path d="M12 2.163c3.204 0 3.584.012 4.85.07 3.252.148 4.771 1.691 4.919 4.919.058 1.265.069 1.645.069 4.849 0 3.205-.012 3.584-.069 4.849-.149 3.225-1.664 4.771-4.919 4.919-1.266.058-1.644.07-4.85.07-3.204 0-3.584-.012-4.849-.07-3.26-.149-4.771-1.699-4.919-4.92-.058-1.265-.07-1.644-.07-4.849 0-3.204.013-3.583.07-4.849.149-3.227 1.664-4.771 4.919-4.919 1.266-.057 1.645-.069 4.849-.069zm0-2.163c-3.259 0-3.667.014-4.947.072-4.358.2-6.78 2.618-6.98 6.98-.059 1.281-.073 1.689-.073 4.948 0 3.259.014 3.668.072 4.948.2 4.358 2.618 6.78 6.98 6.98 1.281.058 1.689.072 4.948.072 3.259 0 3.668-.014 4.948-.072 4.354-.2 6.782-2.618 6.979-6.98.059-1.28.073-1.689.073-4.948 0-3.259-.014-3.667-.072-4.947-.196-4.354-2.617-6.78-6.979-6.98-1.281-.059-1.69-.073-4.949-.073zm0 5.838c-3.403 0-6.162 2.759-6.162 6.162s2.759 6.163 6.162 6.163 6.162-2.759 6.162-6.163c0-3.403-2.759-6.162-6.162-6.162zm0 10.162c-2.209 0-4-1.79-4-4 0-2.209 1.791-4 4-4s4 1.791 4 4c0 2.21-1.791 4-4 4zm6.406-11.845c-.796 0-1.441.645-1.441 1.44s.645 1.44 1.441 1.44c.795 0 1.439-.645 1.439-1.44s-.644-1.44-1.439-1.44z" />
-                                </svg>
-                                Suivre L'Après SHEVA sur Instagram
-                            </a>
-                        </div>
+                        </Reveal>
                     </div>
                 </section>
             </main>

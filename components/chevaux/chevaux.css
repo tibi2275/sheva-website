@@ -1,0 +1,88 @@
+/* Page Chevaux & poneys — app/chevaux/page.tsx (les fiches sont dans HorseGrid.css) */
+
+.cv-kicker { margin: 0 0 10px; font-size: 11.5px; font-weight: 700; letter-spacing: 0.08em; text-transform: uppercase; color: #2e6e73; }
+.cv-kicker-light { color: #5eb4ae; }
+.cv-sub { margin: 56px 0 18px; font-size: 24px; color: #0f2a2c; }
+.cv-mt { margin-top: 18px !important; }
+.cv-pdf { display: inline-block; padding: 3px 7px; border-radius: 999px; background: #d9480f; color: #fff; font-size: 10.5px; font-weight: 800; letter-spacing: 0.04em; line-height: 1.2; }
+.cv-grid-2 { display: grid; grid-template-columns: repeat(2, minmax(0, 1fr)); gap: 20px; }
+.cv-grid-2 > div { height: 100%; }
+
+.cv-list { list-style: none; margin: 0; padding: 0; display: grid; gap: 10px; }
+.cv-list li { position: relative; display: flex; flex-direction: column; padding-left: 18px; font-size: 14.5px; line-height: 1.55; color: #3d5759; }
+.cv-list li::before { content: ""; position: absolute; left: 0; top: 8px; width: 7px; height: 7px; border-radius: 50%; background: #5eb4ae; }
+.cv-list strong { color: #0f2a2c; font-size: 15px; }
+.cv-list-light li { color: rgba(255, 255, 255, 0.78); }
+.cv-list-light strong { color: #fff; }
+.cv-list-light li::before { background: #d9480f; }
+
+/* ── Intro ── */
+.cv-intro-sec { padding-top: 72px; }
+.cv-intro { display: grid; grid-template-columns: minmax(0, 1.15fr) minmax(0, 1fr); gap: 48px; align-items: center; }
+.cv-intro-p { margin: 18px 0 0; font-size: 17px; line-height: 1.7; color: #3d5759; }
+.cv-intro-p strong { color: #0f2a2c; }
+.cv-piquet { padding: 28px; border-radius: 24px; background: #0f2a2c; color: #fff; }
+.cv-piquet .cv-kicker { color: #5eb4ae; }
+.cv-piquet-p { margin: 0; font-size: 15.5px; line-height: 1.65; color: rgba(255, 255, 255, 0.86); }
+.cv-piquet-scale { display: flex; align-items: center; gap: 12px; margin: 20px 0; font-size: 12.5px; font-weight: 700; letter-spacing: 0.04em; text-transform: uppercase; color: #fff; }
+.cv-piquet-arrow { position: relative; flex: 1; height: 3px; border-radius: 3px; background: linear-gradient(90deg, #5eb4ae, #d9480f); }
+.cv-piquet-arrow::after { content: ""; position: absolute; right: -2px; top: 50%; width: 9px; height: 9px; border-top: 3px solid #d9480f; border-right: 3px solid #d9480f; transform: translateY(-50%) rotate(45deg); }
+.cv-piquet-foot { margin: 0; font-size: 14.5px; line-height: 1.6; color: rgba(255, 255, 255, 0.78); }
+.cv-piquet-foot strong { color: #fff; }
+
+/* ── Bien-être ── */
+.cv-photo-card { height: 100%; display: flex; flex-direction: column; background: #fff; border: 1px solid #e3ecec; border-radius: 24px; overflow: hidden; }
+.cv-photo { position: relative; aspect-ratio: 16 / 9; background: #dce7e6; }
+.cv-photo-tag { position: absolute; left: 16px; bottom: 16px; padding: 6px 12px; border-radius: 999px; background: #d9480f; color: #fff; font-size: 12.5px; font-weight: 700; }
+.cv-photo-body { padding: 24px; }
+.cv-photo-body h3 { margin: 0 0 8px; font-size: 22px; color: #0f2a2c; }
+.cv-photo-body > p { margin: 0 0 16px; font-size: 15px; line-height: 1.6; color: #3d5759; }
+.cv-photo-body > p strong { color: #0f2a2c; }
+
+.cv-engage { display: grid; grid-template-columns: repeat(4, minmax(0, 1fr)); gap: 16px; }
+.cv-engage > div { height: 100%; }
+.cv-engage-i { height: 100%; padding: 20px; border-radius: 20px; background: #fff; border: 1px solid #e3ecec; }
+.cv-engage-n { display: block; font-size: 28px; line-height: 1; color: #d9480f; }
+.cv-engage-t { margin: 12px 0 6px; font-size: 16px; font-weight: 700; color: #0f2a2c; }
+.cv-engage-d { margin: 0; font-size: 14px; line-height: 1.6; color: #3d5759; }
+
+/* ── L'Après SHEVA ── */
+.cv-missions { display: grid; grid-template-columns: repeat(2, minmax(0, 1fr)); gap: 16px; margin-bottom: 20px; }
+.cv-mission { display: grid; grid-template-columns: 44px minmax(0, 1fr); gap: 14px; align-items: start; padding: 20px; border-radius: 20px; background: rgba(255, 255, 255, 0.08); }
+.cv-mission-n { display: grid; place-items: center; width: 44px; height: 44px; border-radius: 50%; background: #d9480f; color: #fff; font-size: 20px; }
+.cv-mission p { margin: 0; font-size: 15px; line-height: 1.6; color: rgba(255, 255, 255, 0.88); }
+.cv-dark-card { height: 100%; padding: 26px; border-radius: 22px; background: rgba(255, 255, 255, 0.06); border: 1px solid rgba(255, 255, 255, 0.12); }
+.cv-dark-card h3 { margin: 0 0 10px; font-size: 22px; color: #fff; }
+.cv-dark-card > p { margin: 0 0 16px; font-size: 15px; line-height: 1.6; color: rgba(255, 255, 255, 0.82); }
+.cv-dark-card > p strong { color: #fff; }
+.cv-pills { display: flex; flex-wrap: wrap; gap: 8px; }
+.cv-pills span { padding: 7px 13px; border-radius: 999px; background: rgba(94, 180, 174, 0.18); color: #bfe5e1; font-size: 13.5px; font-weight: 600; }
+.cv-cta { display: flex; align-items: center; justify-content: space-between; gap: 24px; flex-wrap: wrap; margin-top: 28px; padding: 32px 36px; border-radius: 26px; background: #d9480f; color: #fff; }
+.cv-cta > div:first-child { flex: 1 1 380px; }
+.cv-cta h3 { margin: 0; font-size: clamp(22px, 2.6vw, 30px); line-height: 1.1; }
+.cv-cta p { margin: 8px 0 0; max-width: 560px; font-size: 15px; line-height: 1.55; color: rgba(255, 255, 255, 0.92); }
+.cv-cta-actions { display: flex; flex-wrap: wrap; gap: 10px; }
+.cv-cta-actions svg { margin-right: 2px; }
+
+/* ── Responsive ── */
+@media (max-width: 1023px) {
+    .cv-intro { grid-template-columns: minmax(0, 1fr); gap: 28px; }
+    .cv-engage { grid-template-columns: repeat(2, minmax(0, 1fr)); }
+}
+@media (max-width: 767px) {
+    .cv-intro-sec { padding-top: 56px; }
+    .cv-intro-p { font-size: 16px; }
+    .cv-piquet { padding: 22px; }
+    .cv-grid-2, .cv-missions { grid-template-columns: minmax(0, 1fr); }
+    .cv-photo-body, .cv-dark-card { padding: 20px; }
+    .cv-sub { margin-top: 44px; font-size: 21px; }
+    .cv-engage { gap: 12px; }
+    .cv-engage-i { padding: 16px; }
+    .cv-engage-n { font-size: 24px; }
+    .cv-cta { padding: 24px 20px; }
+    .cv-cta-actions { width: 100%; }
+    .cv-cta-actions .hm-btn { flex: 1 1 100%; justify-content: center; }
+}
+@media (max-width: 420px) {
+    .cv-engage { grid-template-columns: minmax(0, 1fr); }
+}
