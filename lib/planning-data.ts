@@ -112,7 +112,7 @@ export const PLANNING_HEBDO: JourPlanning[] = [
 // ─── REPRISES PAR NIVEAU (dérivé de PLANNING_HEBDO) ──────────────────────────
 export const REPRISES_BY_LEVEL: Record<
     string,
-    { id: string; day: string; time: string }[]
+    { id: string; day: string; time: string; lieu: "pm" | "gm"; duree: number }[]
 > = {};
 for (const { jour, creneaux } of PLANNING_HEBDO) {
     for (const c of creneaux) {
@@ -123,15 +123,46 @@ for (const { jour, creneaux } of PLANNING_HEBDO) {
                 id: `${lvl}_${dayShort}_${c.heure}`,
                 day: jour,
                 time: c.heure,
+                lieu: c.lieu,
+                duree: c.duree ?? 60,
             });
         }
     }
 }
 
+// ─── PONEY OU CHEVAL ? ────────────────────────────────────────────────────────
+// ≤ 6 ans : Baby · 7-9 ans : poney · ≥ 13 ans : cheval
+// 10-12 ans : selon la morphologie (au-delà d'une de ces limites → cheval)
+export const MORPHO_CHEVAL = { height: 150, weight: 45 };
+
+export function getMount(
+    age: number,
+    height?: number,
+    weight?: number,
+): "baby" | "poney" | "cheval" | null {
+    if (!age) return null;
+    if (age <= 6) return "baby";
+    if (age <= 9) return "poney";
+    if (age >= 13) return "cheval";
+    if (height && weight)
+        return height > MORPHO_CHEVAL.height || weight > MORPHO_CHEVAL.weight
+            ? "cheval"
+            : "poney";
+    return null;
+}
+
 // ─── TARIFICATION ─────────────────────────────────────────────────────────────
 export const FORFAITS_PRICING: Record<
     string,
-    { name: string; price: number; desc: string; icon: string }
+    {
+        name: string;
+        price: number;
+        desc: string;
+        icon: string;
+        /** Prix forfait 1er / 2nd semestre (null = non proposé) */
+        s1?: number | null;
+        s2?: number | null;
+    }
 > = {
     baby: {
         name: "Baby",
@@ -142,24 +173,32 @@ export const FORFAITS_PRICING: Record<
     poney_debutant: {
         name: "Poney Débutant",
         price: 671,
+        s1: 396,
+        s2: 376,
         desc: "Bases avec les poneys",
         icon: "🐴",
     },
     poney: {
         name: "Poney",
         price: 895,
+        s1: 503,
+        s2: 526,
         desc: "Perfectionnement poney",
         icon: "🏇",
     },
     cheval_under16: {
         name: "Cheval -16 ans",
         price: 1042,
+        s1: 586,
+        s2: 612,
         desc: "Cheval pour les jeunes",
         icon: "🐎",
     },
     cheval_over16: {
         name: "Cheval +16 ans",
         price: 1108,
+        s1: 623,
+        s2: 651,
         desc: "Cheval adultes",
         icon: "🏆",
     },
