@@ -2,7 +2,6 @@ import { Nav } from "@/components/Nav";
 import { Footer } from "@/components/Footer";
 import { PhotoGallery } from "@/components/PhotoGallery";
 import { DownloadPopup } from "@/components/DownloadPopup";
-import Link from "next/link";
 import Image from "next/image";
 import type { Metadata } from "next";
 import { assetPath } from "@/lib/assetPath";
@@ -13,8 +12,11 @@ export const metadata: Metadata = {
         "Découvrez la SHEVA, centre équestre installé au parc interdépartemental des sports de Choisy à Créteil. Infrastructures récentes, cadre verdoyant, pédagogie de qualité.",
 };
 
-import { teal, tealDark, orange } from "@/lib/theme";
 import { PageHero } from "@/components/PageHero";
+import { Reveal } from "@/components/home/Reveal";
+import { PersonCard } from "@/components/centre/PersonCard";
+import "@/components/home/home.css";
+import "@/components/centre/centre.css";
 
 // ─── DATA ─────────────────────────────────────────────────────────────────────
 
@@ -25,29 +27,30 @@ const stats = [
     { value: "20 min", label: "De Châtelet (RER D)" },
 ];
 
+// Valeurs : `tone` = couleur de la tuile (ink, teal, white, orange, mist)
 const values = [
     {
-        icon: "🐴",
+        tone: "ink",
         title: "Respect du cheval",
         desc: "Bien-être et épanouissement de nos équidés",
     },
     {
-        icon: "📚",
+        tone: "teal",
         title: "Pédagogie",
         desc: "Transmission des savoirs dans la bienveillance",
     },
     {
-        icon: "🤝",
+        tone: "orange",
         title: "Convivialité",
         desc: "Esprit familial et entraide entre cavaliers",
     },
     {
-        icon: "⭐",
+        tone: "white",
         title: "Excellence",
         desc: "Recherche constante de la qualité d'enseignement",
     },
     {
-        icon: "🎯",
+        tone: "mist",
         title: "Accessibilité",
         desc: "Équitation ouverte à tous les niveaux et budgets",
     },
@@ -92,11 +95,25 @@ const installations = [
     },
 ];
 
-const equipment = [
-    { icon: "🚗", label: "Parking gratuit" },
-    { icon: "♿", label: "Accès PMR" },
-    { icon: "✌️", label: "Terrasse" },
-    { icon: "🚻", label: "Sanitaires" },
+const equipment = ["Parking gratuit", "Accès PMR", "Terrasse", "Sanitaires"];
+
+// Frise de la section « Notre histoire »
+const timeline = [
+    {
+        year: "1949",
+        title: "Une association ouverte à tous",
+        desc: "Née à l'École Vétérinaire d'Alfort, la SHEVA devient association loi 1901 et accueille enfants et adultes.",
+    },
+    {
+        year: "2023",
+        title: "Installation au parc de Choisy",
+        desc: "4,5 hectares d'installations modernes au Parc Interdépartemental des Sports Paris Val-de-Marne.",
+    },
+    {
+        year: "Auj.",
+        title: "670 licenciés",
+        desc: "Plus de 50 chevaux et poneys et une équipe de 6 enseignants diplômés d'État.",
+    },
 ];
 
 const orgItems = [
@@ -278,178 +295,13 @@ const caMembers = [
     },
 ];
 
-// ─── SUB-COMPONENTS ───────────────────────────────────────────────────────────
-
-function SectionHeader({ label, title }: { label: string; title: string }) {
-    return (
-        <div style={{ marginBottom: 40 }}>
-            <p
-                style={{
-                    fontSize: 11,
-                    fontWeight: 700,
-                    letterSpacing: "0.12em",
-                    textTransform: "uppercase",
-                    color: teal,
-                    marginBottom: 8,
-                    textAlign: "center",
-                }}
-            >
-                {label}
-            </p>
-            <h2
-                style={{
-                    fontSize: 28,
-                    fontWeight: 700,
-                    color: "rgb(15,23,42)",
-                    textAlign: "center",
-                }}
-            >
-                {title}
-            </h2>
-        </div>
-    );
-}
-
-function Pill({ label }: { label: string }) {
-    return (
-        <span
-            style={{
-                display: "inline-block",
-                padding: "3px 10px",
-                borderRadius: 20,
-                background: `rgba(94,180,174,0.1)`,
-                color: tealDark,
-                fontSize: 12,
-                fontWeight: 600,
-                border: `1px solid rgba(94,180,174,0.25)`,
-            }}
-        >
-            {label}
-        </span>
-    );
-}
-
-function PersonCard({
-    img,
-    name,
-    role,
-    specs,
-    bio,
-    emoji,
-}: {
-    img?: string;
-    name: string;
-    role: string;
-    specs?: string[];
-    bio: string;
-    emoji?: string;
-}) {
-    return (
-        <div
-            style={{
-                background: "white",
-                borderRadius: 16,
-                overflow: "hidden",
-                border: "1px solid #f0f0f0",
-                boxShadow: "0 1px 4px rgba(0,0,0,0.06)",
-                display: "flex",
-                flexDirection: "column",
-            }}
-        >
-            {/* Photo */}
-            <div
-                style={{
-                    position: "relative",
-                    height: 200,
-                    background: "#f4f6f8",
-                    flexShrink: 0,
-                }}
-            >
-                {img ? (
-                    <Image
-                        src={assetPath(img)}
-                        alt={name}
-                        fill
-                        style={{
-                            objectFit: "contain",
-                            objectPosition: "center top",
-                        }}
-                    />
-                ) : (
-                    <div
-                        style={{
-                            height: "100%",
-                            display: "flex",
-                            alignItems: "center",
-                            justifyContent: "center",
-                            fontSize: 64,
-                        }}
-                    >
-                        {emoji || "🙎"}
-                    </div>
-                )}
-            </div>
-            {/* Content */}
-            <div style={{ padding: "16px 20px 20px", flex: 1 }}>
-                <h3
-                    style={{
-                        fontSize: 16,
-                        fontWeight: 700,
-                        color: "rgb(15,23,42)",
-                        marginBottom: 4,
-                    }}
-                >
-                    {name}
-                </h3>
-                <p
-                    style={{
-                        fontSize: 13,
-                        color: teal,
-                        fontWeight: 600,
-                        marginBottom: specs?.length ? 10 : 12,
-                    }}
-                >
-                    {role}
-                </p>
-                {specs && (
-                    <div
-                        style={{
-                            display: "flex",
-                            flexWrap: "wrap",
-                            gap: 6,
-                            marginBottom: 12,
-                        }}
-                    >
-                        {specs.map((s) => (
-                            <Pill key={s} label={s} />
-                        ))}
-                    </div>
-                )}
-                <div
-                    style={{ fontSize: 13, color: "#6b7280", lineHeight: 1.65 }}
-                    dangerouslySetInnerHTML={{ __html: bio }}
-                />
-            </div>
-        </div>
-    );
-}
-
 // ─── PAGE ─────────────────────────────────────────────────────────────────────
 
 export default function CentrePage() {
-    const containerStyle = {
-        maxWidth: 1280,
-        margin: "0 auto",
-        padding: "0 24px",
-    };
-    const sectionStyle = { padding: "72px 0" };
-
     return (
         <>
             <Nav transparent />
-
-            <main>
-                {/* ── HERO ──────────────────────────────────────────────── */}
+            <main className="hm-root" style={{ background: "#fff", color: "#0F2A2C" }}>
                 <PageHero
                     crumbs={[{ label: "Le centre équestre" }]}
                     title="Le Centre Équestre SHEVA"
@@ -457,771 +309,239 @@ export default function CentrePage() {
                     image="/images/Images-illustrations/carriere-illustration.avif"
                     links={[
                         { label: "Notre histoire", href: "#histoire" },
-                        { label: "L'association", href: "#association" },
                         { label: "Installations", href: "#installations" },
+                        { label: "L'association", href: "#association" },
                         { label: "L'équipe", href: "#equipe" },
                     ]}
                 />
 
-                {/* ── STATS ─────────────────────────────────────────────── */}
-                <section
-                    style={{
-                        background: "white",
-                        borderBottom: "1px solid #f0f0f0",
-                    }}
-                >
-                    <div style={{ maxWidth: 1280, margin: "0 auto" }}>
-                        <div
-                            style={{
-                                display: "grid",
-                                gridTemplateColumns: "repeat(4, 1fr)",
-                            }}
-                            className="stats-grid-centre"
-                        >
-                            {stats.map((s) => (
-                                <div
-                                    key={s.label}
-                                    style={{
-                                        padding: "24px 16px",
-                                        textAlign: "center",
-                                        borderRight: "1px solid #f0f0f0",
-                                    }}
-                                >
-                                    <div
-                                        style={{
-                                            fontSize: 32,
-                                            fontWeight: 700,
-                                            color: teal,
-                                        }}
-                                    >
-                                        {s.value}
+                {/* ── CHIFFRES ──────────────────────────────────────────── */}
+                <section className="ct-stats-sec">
+                    <div className="hm-wrap">
+                        <Reveal>
+                            <div className="ct-stats">
+                                {stats.map((s) => (
+                                    <div key={s.label} className="ct-stat">
+                                        <div className="ct-stat-v hm-display">{s.value}</div>
+                                        <div className="ct-stat-l">{s.label}</div>
                                     </div>
-                                    <div
-                                        style={{
-                                            fontSize: 13,
-                                            color: "#6b7280",
-                                            marginTop: 4,
-                                        }}
-                                    >
-                                        {s.label}
-                                    </div>
-                                </div>
-                            ))}
-                        </div>
+                                ))}
+                            </div>
+                        </Reveal>
                     </div>
                 </section>
 
-                {/* ── HISTOIRE & VALEURS ────────────────────────────────── */}
-                <section
-                    id="histoire"
-                    style={{ ...sectionStyle, background: "#fafbfb" }}
-                >
-                    <div style={containerStyle}>
-                        <SectionHeader
-                            label="Depuis 1949"
-                            title="Notre Histoire et Nos Valeurs"
-                        />
-                        <div className="centre-two-col">
-                            {/* Histoire */}
-                            <div
-                                style={{
-                                    background: "white",
-                                    borderRadius: 16,
-                                    padding: "28px 32px",
-                                    border: "1px solid #f0f0f0",
-                                    boxShadow: "0 1px 4px rgba(0,0,0,0.06)",
-                                }}
-                            >
-                                <h3
-                                    style={{
-                                        fontSize: 18,
-                                        fontWeight: 700,
-                                        color: "rgb(15,23,42)",
-                                        marginBottom: 16,
-                                        textAlign: "center",
-                                    }}
-                                >
-                                    Notre Histoire
-                                </h3>
-                                <div
-                                    style={{
-                                        fontSize: 14,
-                                        color: "#4b5563",
-                                        lineHeight: 1.75,
-                                        display: "flex",
-                                        flexDirection: "column",
-                                        gap: 12,
-                                    }}
-                                >
+                {/* ── HISTOIRE ──────────────────────────────────────────── */}
+                <section id="histoire" className="ct-sec">
+                    <div className="hm-wrap">
+                        <Reveal>
+                            <div className="ct-story">
+                                <div className="ct-story-text">
+                                    <h2 className="hm-h2 hm-display" style={{ marginBottom: 28 }}>
+                                        75 ans de passion
+                                    </h2>
                                     <p>
-                                        La{" "}
-                                        <strong style={{ color: tealDark }}>
-                                            SHEVA
-                                        </strong>{" "}
-                                        puise ses racines à l'
-                                        <strong style={{ color: tealDark }}>
-                                            École Vétérinaire d'Alfort
-                                        </strong>
-                                        , où l'équitation était autrefois une
-                                        matière essentielle pour la formation
-                                        des étudiants. Devenue{" "}
-                                        <strong style={{ color: tealDark }}>
-                                            association loi 1901 en 1949
-                                        </strong>
-                                        , elle s'est ouverte à tous les
-                                        cavaliers, enfants comme adultes, dans
-                                        une{" "}
-                                        <strong style={{ color: tealDark }}>
-                                            ambiance conviviale et familiale,
-                                        </strong>{" "}
-                                        fondée sur{" "}
-                                        <strong style={{ color: tealDark }}>
-                                            le partage, la bienveillance et le
-                                            respect du cheval.
-                                        </strong>
-                                        .
+                                        La <strong>SHEVA</strong> puise ses racines à l&apos;<strong>École Vétérinaire d&apos;Alfort</strong>, où l&apos;équitation était autrefois une matière essentielle pour la formation des étudiants. Devenue <strong>association loi 1901 en 1949</strong>, elle s&apos;est ouverte à tous les cavaliers, enfants comme adultes, dans une ambiance conviviale et familiale, fondée sur le partage, la bienveillance et le respect du cheval.
                                     </p>
                                     <p>
-                                        En{" "}
-                                        <strong style={{ color: tealDark }}>
-                                            2023
-                                        </strong>
-                                        , la SHEVA a franchi une nouvelle étape
-                                        en s'installant sur{" "}
-                                        <strong style={{ color: tealDark }}>
-                                            4,5 hectares d'installations
-                                            modernes
-                                        </strong>{" "}
-                                        au{" "}
-                                        <strong style={{ color: tealDark }}>
-                                            Parc Interdépartemental des Sports
-                                            Paris Val-de-Marne
-                                        </strong>
-                                        . Ces infrastructures spacieuses et
-                                        performantes permettent de proposer une
-                                        équitation de qualité, tout en
-                                        préservant l'esprit et l'héritage de
-                                        l'École :{" "}
-                                        <strong style={{ color: tealDark }}>
-                                            passion, rigueur et transmission des
-                                            savoirs
-                                        </strong>{" "}
-                                        restent au cœur du club.
+                                        En <strong>2023</strong>, la SHEVA a franchi une nouvelle étape en s&apos;installant sur <strong>4,5 hectares d&apos;installations modernes</strong> au Parc Interdépartemental des Sports Paris Val-de-Marne. Ces infrastructures spacieuses et performantes permettent de proposer une équitation de qualité, tout en préservant l&apos;esprit de l&apos;École : <strong>passion, rigueur et transmission des savoirs</strong>.
                                     </p>
                                     <p>
-                                        Aujourd'hui, la SHEVA combine{" "}
-                                        <strong style={{ color: tealDark }}>
-                                            histoire et modernité
-                                        </strong>
-                                        , offrant à chaque cavalier un cadre{" "}
-                                        <strong style={{ color: tealDark }}>
-                                            sûr et chaleureux
-                                        </strong>{" "}
-                                        pour progresser, découvrir, et partager
-                                        la passion du cheval dans un
-                                        environnement{" "}
-                                        <strong style={{ color: tealDark }}>
-                                            convivial et familial
-                                        </strong>
-                                        .
+                                        Aujourd&apos;hui, la SHEVA combine histoire et modernité, offrant à chaque cavalier un cadre sûr et chaleureux pour progresser, découvrir et partager la passion du cheval.
                                     </p>
                                 </div>
-                            </div>
-                            {/* Valeurs */}
-                            <div
-                                style={{
-                                    background: "white",
-                                    borderRadius: 16,
-                                    padding: "28px 32px",
-                                    border: "1px solid #f0f0f0",
-                                    boxShadow: "0 1px 4px rgba(0,0,0,0.06)",
-                                }}
-                            >
-                                <h3
-                                    style={{
-                                        fontSize: 18,
-                                        fontWeight: 700,
-                                        color: "rgb(15,23,42)",
-                                        marginBottom: 16,
-                                        textAlign: "center",
-                                    }}
-                                >
-                                    Nos Valeurs
-                                </h3>
-                                <div
-                                    style={{
-                                        display: "flex",
-                                        flexDirection: "column",
-                                        gap: 14,
-                                    }}
-                                >
-                                    {values.map((v) => (
-                                        <div
-                                            key={v.title}
-                                            style={{
-                                                display: "flex",
-                                                gap: 12,
-                                                alignItems: "flex-start",
-                                            }}
-                                        >
-                                            <span
-                                                style={{
-                                                    fontSize: 20,
-                                                    flexShrink: 0,
-                                                    marginTop: 1,
-                                                }}
-                                            >
-                                                {v.icon}
-                                            </span>
-                                            <div>
-                                                <span
-                                                    style={{
-                                                        fontSize: 14,
-                                                        fontWeight: 700,
-                                                        color: "rgb(15,23,42)",
-                                                    }}
-                                                >
-                                                    {v.title}
-                                                </span>
-                                                <span
-                                                    style={{
-                                                        fontSize: 14,
-                                                        color: "#6b7280",
-                                                    }}
-                                                >
-                                                    {" "}
-                                                    — {v.desc}
-                                                </span>
+                                <ol className="ct-timeline">
+                                    {timeline.map((t) => (
+                                        <li key={t.year} className="ct-tl">
+                                            <span className="ct-tl-year hm-display">{t.year}</span>
+                                            <div className="ct-tl-body">
+                                                <h3 className="ct-tl-title hm-display">{t.title}</h3>
+                                                <p className="ct-tl-desc">{t.desc}</p>
                                             </div>
-                                        </div>
+                                        </li>
                                     ))}
-                                </div>
+                                </ol>
                             </div>
-                        </div>
-                    </div>
-                </section>
+                        </Reveal>
 
-                {/* ── ASSOCIATION ───────────────────────────────────────── */}
-                <section
-                    id="association"
-                    style={{ ...sectionStyle, background: "white" }}
-                >
-                    <div style={containerStyle}>
-                        <SectionHeader
-                            label="Loi 1901"
-                            title="Le Fonctionnement Associatif"
-                        />
-                        <p
-                            style={{
-                                fontSize: 15,
-                                color: "#4b5563",
-                                lineHeight: 1.7,
-                                marginBottom: 40,
-                                maxWidth: 680,
-                                textAlign: "center",
-                                margin: "0 auto 40px",
-                            }}
-                        >
-                            La SHEVA fonctionne sous le statut d'
-                            <strong style={{ color: tealDark }}>
-                                association loi 1901
-                            </strong>
-                            , garantissant une gestion transparente et
-                            démocratique. Chaque cavalier de la SHEVA est
-                            adhérent à l'association ce qui lui permet d'être
-                            activement impliqué dans la vie du club. Notre
-                            organisation repose sur :
-                        </p>
-                        <div className="org-grid">
-                            {orgItems.map((o) => (
-                                <div
-                                    key={o.title}
-                                    style={{
-                                        background: "#fafbfb",
-                                        padding: "20px 24px",
-                                        border: "1px solid #f0f0f0",
-                                        borderLeft: `3px solid ${teal}`,
-                                        borderRadius: "0 14px 14px 0",
-                                    }}
-                                >
-                                    <h4
-                                        style={{
-                                            fontSize: 14,
-                                            fontWeight: 700,
-                                            color: "rgb(15,23,42)",
-                                            marginBottom: 10,
-                                        }}
-                                    >
-                                        {o.title}
-                                    </h4>
-                                    <ul
-                                        style={{
-                                            listStyle: "none",
-                                            padding: 0,
-                                            display: "flex",
-                                            flexDirection: "column",
-                                            gap: 6,
-                                        }}
-                                    >
-                                        {o.items.map((item) => (
-                                            <li
-                                                key={item}
-                                                style={{
-                                                    fontSize: 13,
-                                                    color: "#6b7280",
-                                                    display: "flex",
-                                                    gap: 8,
-                                                    alignItems: "flex-start",
-                                                }}
-                                            >
-                                                <span
-                                                    style={{
-                                                        color: teal,
-                                                        flexShrink: 0,
-                                                        marginTop: 2,
-                                                    }}
-                                                >
-                                                    ›
-                                                </span>
-                                                {item}
-                                            </li>
-                                        ))}
-                                    </ul>
-                                </div>
-                            ))}
-                        </div>
-
-                        {/* Liens Utiles */}
-                        <div style={{ marginTop: 40 }}>
-                            <h3
-                                style={{
-                                    fontSize: 15,
-                                    fontWeight: 700,
-                                    color: "rgb(15,23,42)",
-                                    marginBottom: 16,
-                                    textAlign: "center",
-                                }}
-                            >
-                                Liens Utiles
-                            </h3>
-                            <div
-                                style={{
-                                    display: "flex",
-                                    flexWrap: "wrap",
-                                    gap: 12,
-                                    justifyContent: "center",
-                                }}
-                            >
-                                <a
-                                    href="#board"
-                                    style={{
-                                        padding: "10px 20px",
-                                        borderRadius: 10,
-                                        background: "white",
-                                        border: `1px solid rgba(94,180,174,0.35)`,
-                                        color: tealDark,
-                                        fontWeight: 700,
-                                        fontSize: 13,
-                                        textDecoration: "none",
-                                    }}
-                                >
-                                    Voir les membres
-                                </a>
-                                <a
-                                    href="mailto:ca@sheva.fr"
-                                    style={{
-                                        padding: "10px 20px",
-                                        borderRadius: 10,
-                                        background: "white",
-                                        border: `1px solid rgba(94,180,174,0.35)`,
-                                        color: tealDark,
-                                        fontWeight: 700,
-                                        fontSize: 13,
-                                        textDecoration: "none",
-                                    }}
-                                >
-                                    Contacter le Conseil d'Administration
-                                </a>
-                                <DownloadPopup />
+                        {/* Valeurs */}
+                        <Reveal delay={100}>
+                            <h2 className="hm-h2 hm-display" style={{ margin: "80px 0 28px", fontSize: "clamp(28px, 3.4vw, 40px)" }}>
+                                Nos valeurs
+                            </h2>
+                            <div className="ct-values">
+                                {values.map((v) => (
+                                    <div key={v.title} className={`ct-value ct-v-${v.tone}`}>
+                                        <h3 className="ct-value-t hm-display">{v.title}</h3>
+                                        <p className="ct-value-d">{v.desc}</p>
+                                    </div>
+                                ))}
                             </div>
-                        </div>
-
-                        {/* Bénévoles */}
-                        <div
-                            style={{
-                                marginTop: 32,
-                                background: `rgba(94,180,174,0.06)`,
-                                borderRadius: 16,
-                                padding: "28px 32px",
-                                border: `1px solid rgba(94,180,174,0.2)`,
-                                textAlign: "center",
-                            }}
-                        >
-                            <h3
-                                style={{
-                                    fontSize: 16,
-                                    fontWeight: 700,
-                                    color: "rgb(15,23,42)",
-                                    marginBottom: 10,
-                                    textAlign: "center",
-                                }}
-                            >
-                                Nos Bénévoles
-                            </h3>
-                            <p
-                                style={{
-                                    fontSize: 14,
-                                    color: "#4b5563",
-                                    lineHeight: 1.7,
-                                    marginBottom: 20,
-                                    textAlign: "center",
-                                }}
-                            >
-                                La SHEVA, c'est aussi une équipe de bénévoles
-                                passionnés qui contribuent au bon fonctionnement
-                                de l'association : organisation d'événements,
-                                entretien des installations, animation des
-                                concours internes...{" "}
-                                <strong>Rejoignez-nous !</strong>
-                            </p>
-                            <a
-                                href="mailto:ca@sheva.fr"
-                                style={{
-                                    display: "inline-block",
-                                    padding: "10px 20px",
-                                    borderRadius: 10,
-                                    background: `linear-gradient(135deg, ${teal}, ${tealDark})`,
-                                    color: "white",
-                                    fontWeight: 700,
-                                    fontSize: 13,
-                                    textDecoration: "none",
-                                    justifyContent: "center",
-                                }}
-                            >
-                                Devenir bénévole →
-                            </a>
-                        </div>
+                        </Reveal>
                     </div>
                 </section>
 
                 {/* ── INSTALLATIONS ─────────────────────────────────────── */}
-                <section
-                    id="installations"
-                    style={{ ...sectionStyle, background: "#fafbfb" }}
-                >
-                    <div style={containerStyle}>
-                        <SectionHeader
-                            label="4,5 hectares"
-                            title="Nos Installations"
-                        />
-                        <p
-                            style={{
-                                fontSize: 15,
-                                color: "#4b5563",
-                                lineHeight: 1.7,
-                                marginBottom: 40,
-                                maxWidth: 680,
-                                textAlign: "center",
-                                margin: "0 auto 40px",
-                            }}
-                        >
-                            Situées au cœur du Parc Interdépartemental des
-                            Sports de Créteil, nos installations modernes et
-                            sécurisées offrent un cadre idéal pour la pratique
-                            équestre.
-                        </p>
-                        <div className="installations-grid-new">
-                            {installations.map((inst) => (
-                                <div
-                                    key={inst.title}
-                                    style={{
-                                        background: "white",
-                                        borderRadius: 16,
-                                        overflow: "hidden",
-                                        border: "1px solid #f0f0f0",
-                                        boxShadow: "0 1px 4px rgba(0,0,0,0.06)",
-                                    }}
-                                >
-                                    <div
-                                        style={{
-                                            position: "relative",
-                                            height: 200,
-                                        }}
-                                    >
-                                        <Image
-                                            src={assetPath(inst.img)}
-                                            alt={inst.title}
-                                            fill
-                                            style={{ objectFit: "cover" }}
-                                        />
-                                    </div>
-                                    <div style={{ padding: "16px 20px 20px" }}>
-                                        <h3
-                                            style={{
-                                                fontSize: 16,
-                                                fontWeight: 700,
-                                                color: "rgb(15,23,42)",
-                                                marginBottom: 10,
-                                            }}
-                                        >
-                                            {inst.title}
-                                        </h3>
-                                        <div
-                                            style={{
-                                                display: "flex",
-                                                flexWrap: "wrap",
-                                                gap: 6,
-                                                marginBottom: 12,
-                                            }}
-                                        >
-                                            {inst.specs.map((s) => (
-                                                <Pill key={s} label={s} />
-                                            ))}
-                                        </div>
-                                        <p
-                                            style={{
-                                                fontSize: 13,
-                                                color: "#6b7280",
-                                                lineHeight: 1.65,
-                                            }}
-                                        >
-                                            {inst.desc}
-                                        </p>
-                                    </div>
+                <section id="installations" className="ct-sec ct-sec-mist">
+                    <div className="hm-wrap">
+                        <Reveal>
+                            <div className="ct-head">
+                                <div>
+                                    <h2 className="hm-h2 hm-display">Nos installations</h2>
+                                    <p className="ct-lead">
+                                        Manège olympique, grande carrière, écuries et paddocks : tout pour monter par tous les temps et offrir à nos chevaux le meilleur confort.
+                                    </p>
                                 </div>
-                            ))}
-                        </div>
-
-                        {/* Équipements */}
-                        <div
-                            style={{
-                                marginTop: 40,
-                                background: "white",
-                                borderRadius: 16,
-                                padding: "24px 28px",
-                                border: "1px solid #f0f0f0",
-                                alignItems: "center",
-                                textAlign: "center",
-                            }}
-                        >
-                            <h3
-                                style={{
-                                    fontSize: 15,
-                                    fontWeight: 700,
-                                    color: "rgb(15,23,42)",
-                                    marginBottom: 16,
-                                }}
-                            >
-                                Équipements & Services
-                            </h3>
-                            <div
-                                style={{
-                                    display: "flex",
-                                    flexWrap: "wrap",
-                                    gap: 12,
-
-                                    justifyContent: "center",
-                                }}
-                            >
-                                {equipment.map((e) => (
-                                    <div
-                                        key={e.label}
-                                        style={{
-                                            display: "flex",
-                                            alignItems: "center",
-                                            gap: 8,
-                                            padding: "8px 16px",
-                                            borderRadius: 10,
-                                            background: "#f4f6f8",
-                                            fontSize: 13,
-                                            fontWeight: 600,
-                                            color: "#4b5563",
-                                        }}
-                                    >
-                                        <span style={{ fontSize: 18 }}>
-                                            {e.icon}
-                                        </span>{" "}
-                                        {e.label}
-                                    </div>
+                            </div>
+                        </Reveal>
+                        <Reveal delay={100}>
+                            <div className="ct-installs">
+                                {installations.map((it) => (
+                                    <article key={it.title} className="ct-install">
+                                        <div className="ct-install-photo">
+                                            <Image
+                                                src={assetPath(it.img)}
+                                                alt={it.title}
+                                                fill
+                                                sizes="(max-width: 767px) 82vw, (max-width: 1023px) 50vw, 420px"
+                                                style={{ objectFit: "cover" }}
+                                            />
+                                        </div>
+                                        <div className="ct-install-body">
+                                            <h3 className="ct-install-t hm-display">{it.title}</h3>
+                                            <div className="ct-specs">
+                                                {it.specs.map((sp) => (
+                                                    <span key={sp} className="ct-tag">{sp}</span>
+                                                ))}
+                                            </div>
+                                            <p className="ct-install-d">{it.desc}</p>
+                                        </div>
+                                    </article>
                                 ))}
                             </div>
-                        </div>
-
-                        {/* Location */}
-                        <div
-                            style={{
-                                marginTop: 24,
-                                background: `rgba(94,180,174,0.06)`,
-                                borderRadius: 16,
-                                padding: "28px 32px",
-                                border: `1px solid rgba(94,180,174,0.2)`,
-                                textAlign: "center",
-                            }}
-                        >
-                            <h3
-                                style={{
-                                    fontSize: 16,
-                                    fontWeight: 700,
-                                    color: "rgb(15,23,42)",
-                                    marginBottom: 10,
-                                }}
-                            >
-                                Louez nos installations
-                            </h3>
-                            <p
-                                style={{
-                                    fontSize: 14,
-                                    color: "#4b5563",
-                                    lineHeight: 1.7,
-                                    marginBottom: 20,
-                                }}
-                            >
-                                Nos installations sont disponibles à la location
-                                pour des événements équestres, séminaires ou
-                                autres activités. Carrière, manège ou club-house
-                                — nous proposons des formules adaptées à vos
-                                besoins.
-                            </p>
-                            <a
-                                href="mailto:sheva@sheva.fr"
-                                style={{
-                                    display: "inline-flex",
-                                    alignItems: "center",
-                                    padding: "10px 22px",
-                                    borderRadius: 10,
-                                    background: `linear-gradient(135deg, ${orange}, #f7931e)`,
-                                    color: "white",
-                                    fontWeight: 700,
-                                    fontSize: 13,
-                                    textDecoration: "none",
-                                }}
-                            >
-                                Nous contacter →
-                            </a>
-                        </div>
+                            <p className="ct-swipe-hint">Faites glisser pour voir les 6 espaces →</p>
+                            <div className="ct-equip">
+                                {equipment.map((e) => (
+                                    <span key={e}>{e}</span>
+                                ))}
+                            </div>
+                        </Reveal>
                     </div>
                 </section>
 
                 {/* ── GALERIE ───────────────────────────────────────────── */}
                 <PhotoGallery />
 
-                {/* ── ÉQUIPE ────────────────────────────────────────────── */}
-                <section
-                    id="equipe"
-                    style={{ ...sectionStyle, background: "white" }}
-                >
-                    <div style={containerStyle}>
-                        <SectionHeader
-                            label="Nos experts"
-                            title="Notre Équipe"
-                        />
-                        <p
-                            style={{
-                                fontSize: 15,
-                                color: "#4b5563",
-                                lineHeight: 1.7,
-                                marginBottom: 40,
-                                maxWidth: 720,
-                                textAlign: "center",
-                                margin: "0 auto 40px",
-                            }}
-                        >
-                            Pour que chaque cavalier trouve l'équitation qui lui
-                            correspond, notre équipe de 6 enseignants diplômés
-                            d'État propose un large choix d'activités : de
-                            l'éveil poney dès 3 ans à la compétition.
-                        </p>
+                {/* ── ASSOCIATION ───────────────────────────────────────── */}
+                <section id="association" className="ct-sec ct-asso">
+                    <div className="hm-wrap">
+                        <Reveal>
+                            <div className="ct-head">
+                                <div>
+                                    <h2 className="hm-h2 hm-display">Une association loi 1901</h2>
+                                    <p className="ct-lead">
+                                        Chaque cavalier de la SHEVA est adhérent de l&apos;association : une gestion transparente et démocratique, où chacun peut s&apos;impliquer dans la vie du club.
+                                    </p>
+                                </div>
+                            </div>
+                        </Reveal>
+                        <Reveal delay={100}>
+                            <div className="ct-org">
+                                {orgItems.map((o) => (
+                                    <div key={o.title} className="ct-org-card">
+                                        <h3 className="ct-org-t hm-display">{o.title}</h3>
+                                        <ul>
+                                            {o.items.map((item) => (
+                                                <li key={item}>{item}</li>
+                                            ))}
+                                        </ul>
+                                    </div>
+                                ))}
+                            </div>
+                            <div className="ct-join">
+                                <div className="ct-join-card">
+                                    <div>
+                                        <h3 className="hm-display">Devenez bénévole</h3>
+                                        <p>
+                                            Organisation d&apos;événements, entretien des installations, animation des concours internes… La SHEVA vit grâce à ses bénévoles. Rejoignez-nous !
+                                        </p>
+                                    </div>
+                                    <div className="ct-join-actions">
+                                        <a href="mailto:ca@sheva.fr" className="hm-btn ct-btn-white">
+                                            Écrire au CA
+                                        </a>
+                                        <a href="#board" className="hm-btn hm-btn-glass">
+                                            Voir les membres
+                                        </a>
+                                    </div>
+                                </div>
+                                <div className="ct-docs-card">
+                                    <h3 className="hm-display">Documents officiels</h3>
+                                    <p>Statuts, règlement intérieur, conditions de vente et procès-verbaux des assemblées générales.</p>
+                                    <DownloadPopup />
+                                    <a href="mailto:ca@sheva.fr" className="ct-mail">ca@sheva.fr</a>
+                                </div>
+                            </div>
+                        </Reveal>
+                    </div>
+                </section>
 
-                        <h3
-                            style={{
-                                fontSize: 17,
-                                fontWeight: 700,
-                                color: "rgb(15,23,42)",
-                                marginBottom: 20,
-                                paddingBottom: 10,
-                                borderBottom: "1px solid #f0f0f0",
-                                textAlign: "center",
-                            }}
-                        >
-                            L'Équipe Pédagogique
-                        </h3>
-                        <div className="team-grid-new">
+                {/* ── ÉQUIPE ────────────────────────────────────────────── */}
+                <section id="equipe" className="ct-sec">
+                    <div className="hm-wrap">
+                        <Reveal>
+                            <div className="ct-head">
+                                <div>
+                                    <h2 className="hm-h2 hm-display">L&apos;équipe</h2>
+                                    <p className="ct-lead">
+                                        6 enseignants diplômés d&apos;État pour que chaque cavalier trouve l&apos;équitation qui lui correspond, de l&apos;éveil poney dès 3 ans à la compétition.
+                                    </p>
+                                </div>
+                            </div>
+                        </Reveal>
+                        <h3 className="ct-sub hm-display">Les enseignants</h3>
+                        <div className="ct-people">
                             {teachers.map((t) => (
-                                <PersonCard key={t.name} {...t} />
+                                <PersonCard key={t.name} person={t} />
                             ))}
                         </div>
-
-                        <h3
-                            style={{
-                                fontSize: 17,
-                                fontWeight: 700,
-                                color: "rgb(15,23,42)",
-                                margin: "48px 0 20px",
-                                paddingBottom: 10,
-                                borderBottom: "1px solid #f0f0f0",
-                                textAlign: "center",
-                            }}
-                        >
-                            Les Soigneurs
-                        </h3>
-                        <div className="team-grid-new">
+                        <h3 className="ct-sub hm-display">Les soigneurs</h3>
+                        <div className="ct-people">
                             {groomers.map((g) => (
-                                <PersonCard key={g.name} {...g} />
+                                <PersonCard key={g.name} person={g} />
                             ))}
                         </div>
                     </div>
                 </section>
 
-                {/* ── CA ────────────────────────────────────────────────── */}
-                <section style={{ ...sectionStyle, background: "#fafbfb" }}>
-                    <div style={containerStyle}>
-                        <SectionHeader
-                            label="Gouvernance"
-                            title="Le Conseil d'Administration"
-                        />
-
-                        <h3
-                            id="board"
-                            style={{
-                                fontSize: 17,
-                                fontWeight: 700,
-                                color: "rgb(15,23,42)",
-                                marginBottom: 20,
-                                paddingBottom: 10,
-                                borderBottom: "1px solid #f0f0f0",
-                                textAlign: "center",
-                            }}
-                        >
-                            Le Bureau
-                        </h3>
-                        <div className="ca-grid-new">
+                {/* ── CONSEIL D'ADMINISTRATION ──────────────────────────── */}
+                <section id="board" className="ct-sec ct-sec-mist">
+                    <div className="hm-wrap">
+                        <Reveal>
+                            <div className="ct-head">
+                                <div>
+                                    <h2 className="hm-h2 hm-display">Le conseil d&apos;administration</h2>
+                                    <p className="ct-lead">
+                                        Des adhérents bénévoles, élus par l&apos;assemblée générale, qui font avancer le club.
+                                    </p>
+                                </div>
+                            </div>
+                        </Reveal>
+                        <h3 className="ct-sub hm-display">Le bureau</h3>
+                        <div className="ct-people">
                             {bureau.map((m) => (
-                                <PersonCard key={m.name} {...m} />
+                                <PersonCard key={m.name} person={m} />
                             ))}
                         </div>
-
-                        <h3
-                            style={{
-                                fontSize: 17,
-                                fontWeight: 700,
-                                color: "rgb(15,23,42)",
-                                margin: "48px 0 20px",
-                                paddingBottom: 10,
-                                borderBottom: "1px solid #f0f0f0",
-                                textAlign: "center",
-                            }}
-                        >
-                            Les Membres
-                        </h3>
-                        <div className="ca-grid-new">
+                        <h3 className="ct-sub hm-display">Les membres</h3>
+                        <div className="ct-people">
                             {caMembers.map((m) => (
-                                <PersonCard key={m.name} {...m} />
+                                <PersonCard key={m.name} person={m} />
                             ))}
                         </div>
                     </div>
                 </section>
             </main>
-
             <Footer />
         </>
     );
