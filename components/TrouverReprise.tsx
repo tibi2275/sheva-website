@@ -1,159 +1,63 @@
 "use client";
 
-import { useState, useEffect } from "react";
-import {
-    REPRISES_BY_LEVEL,
-    PONEY_LEVELS,
-    CHEVAL_LEVELS,
-} from "@/lib/planning-data";
-import { teal, tealDark, orange } from "@/lib/theme";
+import { useState } from "react";
+import Link from "next/link";
+import { REPRISES_BY_LEVEL, getMount } from "@/lib/planning-data";
+import { Sheet } from "@/components/sheet/Sheet";
+
+const ACCOUNT = "https://cloud6.kavalog.fr/SHEVA/";
+
+type Reprise = (typeof REPRISES_BY_LEVEL)[string][number];
+type Quiz = { question: string; okLabel: string; koLabel: string; okLevel: string | null; koLevel: string | null; okNext: number | null; koNext: number | null }[];
 
 // ─── QUIZ PONEY ───────────────────────────────────────────────────────────────
-const PONEY_QUIZ: {
-    question: string;
-    okLabel: string;
-    koLabel: string;
-    okLevel: string | null;
-    koLevel: string | null;
-    okNext: number | null;
-    koNext: number | null;
-}[] = [
-    {
-        question: "Est-ce que tu sais trotter seul(e), sans aide ?",
-        okLabel: "Oui",
-        koLabel: "Non / je débute",
-        okNext: 1,
-        koNext: null,
-        okLevel: null,
-        koLevel: "debutant",
-    },
-    {
-        question: "Est-ce que tu sais galoper quelques foulées ?",
-        okLabel: "Oui",
-        koLabel: "Pas encore",
-        okNext: 2,
-        koNext: null,
-        okLevel: null,
-        koLevel: "bronze",
-    },
-    {
-        question:
-            "Tu contrôles les 3 allures et tu as déjà sauté 1 ou 2 obstacles ?",
-        okLabel: "Oui",
-        koLabel: "Pas vraiment",
-        okNext: 3,
-        koNext: null,
-        okLevel: null,
-        koLevel: "bronze",
-    },
-    {
-        question:
-            "Tu es autonome sur les 3 allures et tu enchaînes 2-3 obstacles ?",
-        okLabel: "Oui",
-        koLabel: "Non, pas encore",
-        okNext: null,
-        koNext: null,
-        okLevel: "or",
-        koLevel: "argent",
-    },
+const PONEY_QUIZ: Quiz = [
+    { question: "Est-ce que tu sais trotter seul(e), sans aide ?", okLabel: "Oui", koLabel: "Non / je débute", okNext: 1, koNext: null, okLevel: null, koLevel: "debutant" },
+    { question: "Est-ce que tu sais galoper quelques foulées ?", okLabel: "Oui", koLabel: "Pas encore", okNext: 2, koNext: null, okLevel: null, koLevel: "bronze" },
+    { question: "Tu contrôles les 3 allures et tu as déjà sauté 1 ou 2 obstacles ?", okLabel: "Oui", koLabel: "Pas vraiment", okNext: 3, koNext: null, okLevel: null, koLevel: "bronze" },
+    { question: "Tu es autonome sur les 3 allures et tu enchaînes 2-3 obstacles ?", okLabel: "Oui", koLabel: "Non, pas encore", okNext: null, koNext: null, okLevel: "or", koLevel: "argent" },
 ];
 
 // ─── QUIZ CHEVAL ──────────────────────────────────────────────────────────────
-const CHEVAL_QUIZ: {
-    question: string;
-    okLabel: string;
-    koLabel: string;
-    okLevel: string | null;
-    koLevel: string | null;
-    okNext: number | null;
-    koNext: number | null;
-}[] = [
-    {
-        question: "Tu sais trotter enlevé et t'arrêter seul(e) ?",
-        okLabel: "Oui",
-        koLabel: "Non",
-        okNext: 1,
-        koNext: null,
-        okLevel: null,
-        koLevel: "debutant_cheval",
-    },
-    {
-        question: "Tu sais galoper et tu as déjà sauté un petit obstacle ?",
-        okLabel: "Oui",
-        koLabel: "Non",
-        okNext: 2,
-        koNext: null,
-        okLevel: null,
-        koLevel: "galop1",
-    },
-    {
-        question:
-            "Tu as une bonne position et tu es à l'aise pour diriger au pas et au trot ?",
-        okLabel: "Oui",
-        koLabel: "Non",
-        okNext: 3,
-        koNext: null,
-        okLevel: null,
-        koLevel: "galop2",
-    },
-    {
-        question:
-            "Tu es autonome et tu fais du travail latéral au pas et tu es à l'aise sur des obstacles isolés ?",
-        okLabel: "Oui",
-        koLabel: "Non",
-        okNext: 4,
-        koNext: null,
-        okLevel: null,
-        koLevel: "galop3",
-    },
-    {
-        question:
-            "Tu travailles l'incurvation et la cession à la jambe au pas et tu as déjà enchainé quelques obstacles ?",
-        okLabel: "Oui",
-        koLabel: "Non",
-        okNext: 5,
-        koNext: null,
-        okLevel: null,
-        koLevel: "galop4",
-    },
-    {
-        question:
-            "Tu fais de la cession à la jambe au trot et saute sans problème un parcours d'obstacles entier?",
-        okLabel: "Oui",
-        koLabel: "Non",
-        okNext: 6,
-        koNext: null,
-        okLevel: null,
-        koLevel: "galop5",
-    },
-    {
-        question:
-            "Tu travailles l'épaule en dedans, tu te détends de façon autonome et peut enchainer un parcours complet à 80cm ?",
-        okLabel: "Oui",
-        koLabel: "Non",
-        okNext: null,
-        koNext: null,
-        okLevel: "galop7",
-        koLevel: "galop6",
-    },
+const CHEVAL_QUIZ: Quiz = [
+    { question: "Tu sais trotter enlevé et t'arrêter seul(e) ?", okLabel: "Oui", koLabel: "Non", okNext: 1, koNext: null, okLevel: null, koLevel: "debutant_cheval" },
+    { question: "Tu sais galoper et tu as déjà sauté un petit obstacle ?", okLabel: "Oui", koLabel: "Non", okNext: 2, koNext: null, okLevel: null, koLevel: "galop1" },
+    { question: "Tu as une bonne position et tu es à l'aise pour diriger au pas et au trot ?", okLabel: "Oui", koLabel: "Non", okNext: 3, koNext: null, okLevel: null, koLevel: "galop2" },
+    { question: "Tu es autonome et tu fais du travail latéral au pas et tu es à l'aise sur des obstacles isolés ?", okLabel: "Oui", koLabel: "Non", okNext: 4, koNext: null, okLevel: null, koLevel: "galop3" },
+    { question: "Tu travailles l'incurvation et la cession à la jambe au pas et tu as déjà enchainé quelques obstacles ?", okLabel: "Oui", koLabel: "Non", okNext: 5, koNext: null, okLevel: null, koLevel: "galop4" },
+    { question: "Tu fais de la cession à la jambe au trot et saute sans problème un parcours d'obstacles entier?", okLabel: "Oui", koLabel: "Non", okNext: 6, koNext: null, okLevel: null, koLevel: "galop5" },
+    { question: "Tu travailles l'épaule en dedans, tu te détends de façon autonome et peut enchainer un parcours complet à 80cm ?", okLabel: "Oui", koLabel: "Non", okNext: null, koNext: null, okLevel: "galop7", koLevel: "galop6" },
+];
+
+const PONEY_LEVELS = [
+    { val: "baby_rep", label: "Baby", sub: "4-6 ans" },
+    { val: "debutant", label: "Débutant" },
+    { val: "bronze", label: "Galop Bronze" },
+    { val: "argent", label: "Galop Argent" },
+    { val: "or", label: "Galop Or" },
+];
+const CHEVAL_LEVELS = [
+    { val: "debutant_cheval", label: "Débutant", sub: "Galop 0" },
+    ...[1, 2, 3, 4, 5, 6, 7].map((n) => ({ val: `galop${n}`, label: `Galop ${n}` })),
 ];
 
 const LEVEL_LABELS: Record<string, string> = {
-    debutant: "🌟 Poney Débutant",
-    bronze: "🥉 Galop Bronze",
-    argent: "🥈 Galop Argent",
-    or: "🥇 Galop Or",
-    debutant_cheval: "🌟 Cheval Débutant (Galop 0)",
-    galop1: "1️⃣ Galop 1",
-    galop2: "2️⃣ Galop 2",
-    galop3: "3️⃣ Galop 3",
-    galop4: "4️⃣ Galop 4",
-    galop5: "5️⃣ Galop 5",
-    galop6: "6️⃣ Galop 6",
-    galop7: "7️⃣ Galop 7",
-    baby_rep: "🍼 Baby (4-6 ans)",
+    baby_rep: "Baby",
+    debutant: "Poney Débutant",
+    bronze: "Galop Bronze",
+    argent: "Galop Argent",
+    or: "Galop Or",
+    debutant_cheval: "Cheval Débutant",
+    galop1: "Galop 1",
+    galop2: "Galop 2",
+    galop3: "Galop 3",
+    galop4: "Galop 4",
+    galop5: "Galop 5",
+    galop6: "Galop 6",
+    galop7: "Galop 7",
 };
 
+type Mount = "poney" | "cheval" | "baby";
 type FinderStep =
     | { type: "knowLevel" }
     | { type: "knowMount" }
@@ -162,761 +66,332 @@ type FinderStep =
     | { type: "unknownMorpho"; age: number }
     | { type: "quizPoney"; qIndex: number }
     | { type: "quizCheval"; qIndex: number }
-    | { type: "result"; level: string; mount: "poney" | "cheval" | "baby" };
+    | { type: "result"; level: string; mount: Mount };
 
-export function TrouverReprise({
-    isOpen,
-    onClose,
-}: {
-    isOpen: boolean;
-    onClose: () => void;
-}) {
-    const [history, setHistory] = useState<FinderStep[]>([
-        { type: "knowLevel" },
-    ]);
+const STEP_TITLES: Record<FinderStep["type"], string> = {
+    knowLevel: "Trouver ma reprise",
+    knowMount: "Poney ou cheval ?",
+    knowMountLevel: "Mon niveau",
+    unknownAge: "Mon âge",
+    unknownMorpho: "Ma morphologie",
+    quizPoney: "Petit test à poney",
+    quizCheval: "Petit test à cheval",
+    result: "Ta reprise",
+};
+
+function groupByDay(list: Reprise[]) {
+    const days: { day: string; items: Reprise[] }[] = [];
+    for (const r of list) {
+        const d = days.find((x) => x.day === r.day);
+        if (d) d.items.push(r);
+        else days.push({ day: r.day, items: [r] });
+    }
+    return days;
+}
+
+const lieuLabel = (r: Reprise) => `${r.lieu === "gm" ? "Grand" : "Petit"} manège${r.duree !== 60 ? ` · ${r.duree === 90 ? "1h30" : `${r.duree} min`}` : ""}`;
+
+function Option({ badge, title, desc, accent, onClick }: { badge: string; title: string; desc?: string; accent?: boolean; onClick: () => void }) {
+    return (
+        <button type="button" className={`sh-option${accent ? " is-accent" : ""}`} onClick={onClick}>
+            <span className="sh-option-badge">{badge}</span>
+            <span>
+                <span className="sh-option-t">{title}</span>
+                {desc && <span className="sh-option-d">{desc}</span>}
+            </span>
+            <span className="sh-option-arrow" aria-hidden>
+                →
+            </span>
+        </button>
+    );
+}
+
+export function TrouverReprise({ isOpen, onClose }: { isOpen: boolean; onClose: () => void }) {
+    const [history, setHistory] = useState<FinderStep[]>([{ type: "knowLevel" }]);
+    const [ageInput, setAgeInput] = useState("");
+    const [heightInput, setHeightInput] = useState("");
+    const [weightInput, setWeightInput] = useState("");
     const step = history[history.length - 1];
 
     const push = (s: FinderStep) => setHistory((h) => [...h, s]);
     const back = () => setHistory((h) => (h.length > 1 ? h.slice(0, -1) : h));
     const reset = () => setHistory([{ type: "knowLevel" }]);
 
-    const [ageInput, setAgeInput] = useState("");
-    const [heightInput, setHeightInput] = useState("");
-    const [weightInput, setWeightInput] = useState("");
-
-    useEffect(() => {
-        const fn = (e: KeyboardEvent) => {
-            if (e.key === "Escape") onClose();
-        };
-        if (isOpen) window.addEventListener("keydown", fn);
-        return () => window.removeEventListener("keydown", fn);
-    }, [isOpen, onClose]);
-
-    useEffect(() => {
-        if (!isOpen) {
-            reset();
-            setAgeInput("");
-            setHeightInput("");
-            setWeightInput("");
-        }
-        // eslint-disable-next-line react-hooks/exhaustive-deps
-    }, [isOpen]);
+    // À la fermeture, on repart de zéro pour la prochaine ouverture
+    const close = () => {
+        reset();
+        setAgeInput("");
+        setHeightInput("");
+        setWeightInput("");
+        onClose();
+    };
 
     if (!isOpen) return null;
 
-    const getMountFromAge = (
-        age: number,
-        height?: number,
-        weight?: number,
-    ): "poney" | "cheval" | "baby" | null => {
-        if (age <= 6) return "baby";
-        if (age <= 9) return "poney";
-        if (age >= 13) return "cheval";
-        if (height !== undefined && weight !== undefined)
-            return height > 150 || weight > 60 ? "cheval" : "poney";
-        return null;
+    // Progression approximative
+    const progress =
+        step.type === "result"
+            ? 1
+            : step.type === "quizPoney"
+              ? 0.35 + (step.qIndex / PONEY_QUIZ.length) * 0.6
+              : step.type === "quizCheval"
+                ? 0.35 + (step.qIndex / CHEVAL_QUIZ.length) * 0.6
+                : Math.min(0.3, history.length * 0.1);
+
+    const answer = (quiz: Quiz, kind: "quizPoney" | "quizCheval", qIndex: number, ok: boolean) => {
+        const q = quiz[qIndex];
+        const level = ok ? q.okLevel : q.koLevel;
+        const next = ok ? q.okNext : q.koNext;
+        const mount = kind === "quizPoney" ? "poney" : "cheval";
+        if (level) push({ type: "result", level, mount });
+        else if (next !== null) push({ type: kind, qIndex: next });
     };
 
-    const btnBase: React.CSSProperties = {
-        padding: "12px 20px",
-        borderRadius: 12,
-        border: `2px solid rgba(94,180,174,0.35)`,
-        background: "rgba(94,180,174,0.06)",
-        color: tealDark,
-        fontWeight: 700,
-        fontSize: 14,
-        cursor: "pointer",
-        transition: "all 0.15s",
-        textAlign: "left",
-        width: "100%",
-    };
-    const orangeBtn: React.CSSProperties = {
-        ...btnBase,
-        border: `2px solid rgba(255,107,53,0.35)`,
-        background: "rgba(255,107,53,0.06)",
-        color: orange,
-    };
+    let body: React.ReactNode = null;
+    let footer: React.ReactNode = null;
 
-    const renderStep = () => {
-        if (step.type === "knowLevel")
-            return (
-                <div
-                    style={{
-                        display: "flex",
-                        flexDirection: "column",
-                        gap: 12,
-                    }}
-                >
-                    <p
-                        style={{
-                            fontSize: 14,
-                            color: "#6b7280",
-                            lineHeight: 1.6,
-                        }}
-                    >
-                        On va t&apos;aider à trouver la reprise qui te
-                        correspond. Est-ce que tu connais déjà ton niveau&nbsp;?
-                    </p>
-                    <button
-                        style={btnBase}
-                        onClick={() => push({ type: "knowMount" })}
-                    >
-                        ✅ Oui, je connais mon niveau
-                    </button>
-                    <button
-                        style={orangeBtn}
-                        onClick={() => push({ type: "unknownAge" })}
-                    >
-                        ❓ Non, je veux le découvrir
-                    </button>
+    if (step.type === "knowLevel") {
+        body = (
+            <div className="sh-step">
+                <div>
+                    <p className="sh-q">Tu connais déjà ton niveau&nbsp;?</p>
+                    <p className="sh-help">On t&apos;aide à trouver les reprises qui te correspondent dans le planning de la saison.</p>
                 </div>
-            );
-
-        if (step.type === "knowMount")
-            return (
-                <div
-                    style={{
-                        display: "flex",
-                        flexDirection: "column",
-                        gap: 12,
-                    }}
-                >
-                    <p
-                        style={{
-                            fontSize: 14,
-                            color: "#6b7280",
-                            lineHeight: 1.6,
-                        }}
-                    >
-                        Tu pratiques avec des poneys ou des chevaux&nbsp;?
-                    </p>
-                    <button
-                        style={btnBase}
-                        onClick={() =>
-                            push({ type: "knowMountLevel", mount: "poney" })
-                        }
-                    >
-                        🐴 Poney
-                    </button>
-                    <button
-                        style={btnBase}
-                        onClick={() =>
-                            push({ type: "knowMountLevel", mount: "cheval" })
-                        }
-                    >
-                        🐎 Cheval
-                    </button>
+                <div className="sh-options">
+                    <Option badge="✓" title="Oui, je connais mon niveau" desc="Je choisis mon galop et je vois les créneaux" onClick={() => push({ type: "knowMount" })} />
+                    <Option badge="?" accent title="Non, je veux le découvrir" desc="Quelques questions rapides pour l'estimer" onClick={() => push({ type: "unknownAge" })} />
                 </div>
-            );
+            </div>
+        );
+    }
 
-        if (step.type === "knowMountLevel") {
-            const levels =
-                step.mount === "poney" ? PONEY_LEVELS : CHEVAL_LEVELS;
-            return (
-                <div
-                    style={{
-                        display: "flex",
-                        flexDirection: "column",
-                        gap: 10,
-                    }}
-                >
-                    <p
-                        style={{
-                            fontSize: 14,
-                            color: "#6b7280",
-                            lineHeight: 1.6,
-                        }}
-                    >
-                        Quel est ton niveau&nbsp;?
-                    </p>
+    if (step.type === "knowMount") {
+        body = (
+            <div className="sh-step">
+                <p className="sh-q">Tu montes à poney ou à cheval&nbsp;?</p>
+                <div className="sh-options">
+                    <Option badge="P" title="Poney" desc="Baby, débutant, galops Bronze / Argent / Or" onClick={() => push({ type: "knowMountLevel", mount: "poney" })} />
+                    <Option badge="C" title="Cheval" desc="Débutant (Galop 0) à Galop 7" onClick={() => push({ type: "knowMountLevel", mount: "cheval" })} />
+                </div>
+            </div>
+        );
+    }
+
+    if (step.type === "knowMountLevel") {
+        const levels = step.mount === "poney" ? PONEY_LEVELS : CHEVAL_LEVELS;
+        body = (
+            <div className="sh-step">
+                <p className="sh-q">Quel est ton niveau&nbsp;?</p>
+                <div className="sh-chips">
                     {levels.map((l) => (
                         <button
                             key={l.val}
-                            style={btnBase}
-                            onClick={() =>
-                                push({
-                                    type: "result",
-                                    level: l.val,
-                                    mount: step.mount,
-                                })
-                            }
+                            type="button"
+                            className="sh-chip"
+                            onClick={() => push({ type: "result", level: l.val, mount: l.val === "baby_rep" ? "baby" : step.mount })}
                         >
                             {l.label}
+                            {"sub" in l && l.sub ? <span style={{ opacity: 0.6, fontWeight: 500 }}> · {l.sub}</span> : null}
                         </button>
                     ))}
                 </div>
-            );
-        }
+            </div>
+        );
+    }
 
-        if (step.type === "unknownAge") {
-            const age = parseInt(ageInput);
-            const valid = age >= 4 && age <= 80;
-            return (
-                <div
-                    style={{
-                        display: "flex",
-                        flexDirection: "column",
-                        gap: 16,
+    if (step.type === "unknownAge") {
+        const age = parseInt(ageInput);
+        const valid = age >= 4 && age <= 99;
+        const go = () => {
+            const mt = getMount(age);
+            if (mt === "baby") push({ type: "result", level: "baby_rep", mount: "baby" });
+            else if (mt === "poney") push({ type: "quizPoney", qIndex: 0 });
+            else if (mt === "cheval") push({ type: "quizCheval", qIndex: 0 });
+            else push({ type: "unknownMorpho", age });
+        };
+        body = (
+            <div className="sh-step">
+                <div>
+                    <p className="sh-q">Quel âge as-tu&nbsp;?</p>
+                    <p className="sh-help">Ou l&apos;âge du cavalier à inscrire.</p>
+                </div>
+                <form
+                    onSubmit={(e) => {
+                        e.preventDefault();
+                        if (valid) go();
                     }}
                 >
-                    <p
-                        style={{
-                            fontSize: 14,
-                            color: "#6b7280",
-                            lineHeight: 1.6,
-                        }}
-                    >
-                        Quel âge as-tu ? (ou quel âge a le cavalier à inscrire
-                        ?)
-                    </p>
-                    <input
-                        type="number"
-                        min={4}
-                        max={80}
-                        placeholder="Ex : 8"
-                        value={ageInput}
-                        onChange={(e) => setAgeInput(e.target.value)}
-                        style={{
-                            padding: "12px 16px",
-                            borderRadius: 10,
-                            border: "2px solid #e5e7eb",
-                            fontSize: 16,
-                            outline: "none",
-                            width: "100%",
-                        }}
-                    />
-                    <button
-                        disabled={!valid}
-                        onClick={() => {
-                            if (age <= 6)
-                                push({
-                                    type: "result",
-                                    level: "baby_rep",
-                                    mount: "baby",
-                                });
-                            else if (age <= 9)
-                                push({ type: "quizPoney", qIndex: 0 });
-                            else if (age >= 13)
-                                push({ type: "quizCheval", qIndex: 0 });
-                            else push({ type: "unknownMorpho", age });
-                        }}
-                        style={{
-                            ...btnBase,
-                            opacity: valid ? 1 : 0.4,
-                            cursor: valid ? "pointer" : "not-allowed",
-                            textAlign: "center",
-                        }}
-                    >
-                        Continuer →
-                    </button>
-                </div>
-            );
-        }
-
-        if (step.type === "unknownMorpho") {
-            const h = parseInt(heightInput),
-                w = parseInt(weightInput);
-            const valid = h >= 100 && h <= 220 && w >= 20 && w <= 150;
-            return (
-                <div
-                    style={{
-                        display: "flex",
-                        flexDirection: "column",
-                        gap: 14,
-                    }}
-                >
-                    <p
-                        style={{
-                            fontSize: 14,
-                            color: "#6b7280",
-                            lineHeight: 1.6,
-                        }}
-                    >
-                        Pour les {step.age} ans, ça dépend de la morphologie.
-                    </p>
-                    <div>
-                        <label
-                            style={{
-                                fontSize: 12,
-                                fontWeight: 600,
-                                color: "#374151",
-                            }}
-                        >
-                            Taille (en cm, ex: 152)
-                        </label>
-                        <input
-                            type="number"
-                            min={100}
-                            max={220}
-                            step={1}
-                            placeholder="Ex : 152"
-                            value={heightInput}
-                            onChange={(e) => setHeightInput(e.target.value)}
-                            style={{
-                                marginTop: 4,
-                                padding: "10px 14px",
-                                borderRadius: 10,
-                                border: "2px solid #e5e7eb",
-                                fontSize: 15,
-                                outline: "none",
-                                width: "100%",
-                            }}
-                        />
+                    <div className="sh-input-wrap">
+                        <input className="sh-input" type="number" inputMode="numeric" min={4} max={99} placeholder="Ex : 8" aria-label="Âge" value={ageInput} onChange={(e) => setAgeInput(e.target.value)} autoFocus />
+                        <span className="sh-input-unit">ans</span>
                     </div>
-                    <div>
-                        <label
-                            style={{
-                                fontSize: 12,
-                                fontWeight: 600,
-                                color: "#374151",
-                            }}
-                        >
-                            Poids (en kg, ex: 55)
-                        </label>
-                        <input
-                            type="number"
-                            min={20}
-                            max={150}
-                            placeholder="Ex : 55"
-                            value={weightInput}
-                            onChange={(e) => setWeightInput(e.target.value)}
-                            style={{
-                                marginTop: 4,
-                                padding: "10px 14px",
-                                borderRadius: 10,
-                                border: "2px solid #e5e7eb",
-                                fontSize: 15,
-                                outline: "none",
-                                width: "100%",
-                            }}
-                        />
+                </form>
+                {age > 0 && age < 4 && (
+                    <div className="sh-hint">
+                        Les reprises commencent à 4 ans. Pour les 3-4 ans, découvrez l&apos;<strong>éveil poney</strong> sur la page Activités.
                     </div>
-                    <button
-                        disabled={!valid}
-                        onClick={() => {
-                            const mount = getMountFromAge(step.age, h, w);
-                            if (mount === "poney")
-                                push({ type: "quizPoney", qIndex: 0 });
-                            else push({ type: "quizCheval", qIndex: 0 });
-                        }}
-                        style={{
-                            ...btnBase,
-                            opacity: valid ? 1 : 0.4,
-                            cursor: valid ? "pointer" : "not-allowed",
-                            textAlign: "center",
-                        }}
-                    >
-                        Continuer →
-                    </button>
-                </div>
-            );
-        }
+                )}
+            </div>
+        );
+        footer = (
+            <button type="button" className="sh-btn sh-btn-primary" disabled={!valid} onClick={go}>
+                Continuer →
+            </button>
+        );
+    }
 
-        if (step.type === "quizPoney") {
-            const q = PONEY_QUIZ[step.qIndex];
-            return (
-                <div
-                    style={{
-                        display: "flex",
-                        flexDirection: "column",
-                        gap: 12,
-                    }}
-                >
-                    <div
-                        style={{
-                            padding: "12px 16px",
-                            background: "rgba(94,180,174,0.06)",
-                            borderRadius: 10,
-                            border: "1px solid rgba(94,180,174,0.2)",
-                        }}
-                    >
-                        <p
-                            style={{
-                                fontSize: 15,
-                                fontWeight: 600,
-                                color: "rgb(15,23,42)",
-                                lineHeight: 1.5,
-                                margin: 0,
-                            }}
-                        >
-                            {q.question}
-                        </p>
+    if (step.type === "unknownMorpho") {
+        const h = parseInt(heightInput),
+            w = parseInt(weightInput);
+        const valid = h >= 100 && h <= 220 && w >= 20 && w <= 150;
+        const go = () => {
+            const mt = getMount(step.age, h, w);
+            push(mt === "poney" ? { type: "quizPoney", qIndex: 0 } : { type: "quizCheval", qIndex: 0 });
+        };
+        body = (
+            <div className="sh-step">
+                <div>
+                    <p className="sh-q">Ta taille et ton poids&nbsp;?</p>
+                    <p className="sh-help">À {step.age} ans, poney ou cheval dépend de la morphologie.</p>
+                </div>
+                <div className="sh-grid-2">
+                    <div className="sh-input-wrap">
+                        <input className="sh-input" type="number" inputMode="numeric" placeholder="152" aria-label="Taille en cm" value={heightInput} onChange={(e) => setHeightInput(e.target.value)} />
+                        <span className="sh-input-unit">cm</span>
                     </div>
-                    <button
-                        style={btnBase}
-                        onClick={() => {
-                            if (q.okLevel)
-                                push({
-                                    type: "result",
-                                    level: q.okLevel,
-                                    mount: "poney",
-                                });
-                            else if (q.okNext !== null)
-                                push({ type: "quizPoney", qIndex: q.okNext });
-                        }}
-                    >
-                        ✅ {q.okLabel}
-                    </button>
-                    <button
-                        style={orangeBtn}
-                        onClick={() => {
-                            if (q.koLevel)
-                                push({
-                                    type: "result",
-                                    level: q.koLevel,
-                                    mount: "poney",
-                                });
-                            else if (q.koNext !== null)
-                                push({ type: "quizPoney", qIndex: q.koNext });
-                        }}
-                    >
-                        ❌ {q.koLabel}
-                    </button>
-                </div>
-            );
-        }
-
-        if (step.type === "quizCheval") {
-            const q = CHEVAL_QUIZ[step.qIndex];
-            return (
-                <div
-                    style={{
-                        display: "flex",
-                        flexDirection: "column",
-                        gap: 12,
-                    }}
-                >
-                    <div
-                        style={{
-                            padding: "12px 16px",
-                            background: "rgba(94,180,174,0.06)",
-                            borderRadius: 10,
-                            border: "1px solid rgba(94,180,174,0.2)",
-                        }}
-                    >
-                        <p
-                            style={{
-                                fontSize: 15,
-                                fontWeight: 600,
-                                color: "rgb(15,23,42)",
-                                lineHeight: 1.5,
-                                margin: 0,
-                            }}
-                        >
-                            {q.question}
-                        </p>
+                    <div className="sh-input-wrap">
+                        <input className="sh-input" type="number" inputMode="numeric" placeholder="40" aria-label="Poids en kg" value={weightInput} onChange={(e) => setWeightInput(e.target.value)} />
+                        <span className="sh-input-unit">kg</span>
                     </div>
-                    <button
-                        style={btnBase}
-                        onClick={() => {
-                            if (q.okLevel)
-                                push({
-                                    type: "result",
-                                    level: q.okLevel,
-                                    mount: "cheval",
-                                });
-                            else if (q.okNext !== null)
-                                push({ type: "quizCheval", qIndex: q.okNext });
-                        }}
-                    >
-                        ✅ {q.okLabel}
-                    </button>
-                    <button
-                        style={orangeBtn}
-                        onClick={() => {
-                            if (q.koLevel)
-                                push({
-                                    type: "result",
-                                    level: q.koLevel,
-                                    mount: "cheval",
-                                });
-                            else if (q.koNext !== null)
-                                push({ type: "quizCheval", qIndex: q.koNext });
-                        }}
-                    >
-                        ❌ {q.koLabel}
-                    </button>
-                </div>
-            );
-        }
-
-        if (step.type === "result") {
-            const baseReprises = REPRISES_BY_LEVEL[step.level] ?? [];
-            const perfReprises =
-                step.level === "galop7"
-                    ? (REPRISES_BY_LEVEL["perf_g7"] ?? [])
-                    : step.level === "galop6"
-                      ? (REPRISES_BY_LEVEL["perf_g6"] ?? [])
-                      : [];
-            const reprises = [...baseReprises, ...perfReprises];
-            const levelLabel = LEVEL_LABELS[step.level] ?? step.level;
-            return (
-                <div
-                    style={{
-                        display: "flex",
-                        flexDirection: "column",
-                        gap: 16,
-                    }}
-                >
-                    <div
-                        style={{
-                            padding: "16px",
-                            background: "rgba(94,180,174,0.08)",
-                            borderRadius: 12,
-                            border: "1.5px solid rgba(94,180,174,0.3)",
-                            textAlign: "center",
-                        }}
-                    >
-                        <div style={{ fontSize: 28, marginBottom: 6 }}>🎉</div>
-                        <p
-                            style={{
-                                fontSize: 13,
-                                color: tealDark,
-                                fontWeight: 700,
-                                textTransform: "uppercase",
-                                letterSpacing: "0.08em",
-                                marginBottom: 4,
-                            }}
-                        >
-                            Ton niveau recommandé
-                        </p>
-                        <p
-                            style={{
-                                fontSize: 20,
-                                fontWeight: 800,
-                                color: "rgb(15,23,42)",
-                                margin: 0,
-                            }}
-                        >
-                            {levelLabel}
-                        </p>
-                    </div>
-                    {reprises.length > 0 ? (
-                        <div>
-                            <p
-                                style={{
-                                    fontSize: 13,
-                                    fontWeight: 700,
-                                    color: "#374151",
-                                    marginBottom: 10,
-                                    textTransform: "uppercase",
-                                    letterSpacing: "0.06em",
-                                }}
-                            >
-                                Créneaux disponibles ({reprises.length})
-                            </p>
-                            <div
-                                style={{
-                                    display: "flex",
-                                    flexDirection: "column",
-                                    gap: 6,
-                                }}
-                            >
-                                {reprises.map((r) => (
-                                    <div
-                                        key={r.id}
-                                        style={{
-                                            padding: "10px 14px",
-                                            background: "white",
-                                            border: "1.5px solid #e5e7eb",
-                                            borderRadius: 10,
-                                            display: "flex",
-                                            justifyContent: "space-between",
-                                            alignItems: "center",
-                                        }}
-                                    >
-                                        <span
-                                            style={{
-                                                fontWeight: 700,
-                                                color: "rgb(15,23,42)",
-                                                fontSize: 14,
-                                            }}
-                                        >
-                                            {r.day}
-                                        </span>
-                                        <span
-                                            style={{
-                                                fontWeight: 600,
-                                                color: tealDark,
-                                                fontSize: 14,
-                                            }}
-                                        >
-                                            {r.time}
-                                        </span>
-                                    </div>
-                                ))}
-                            </div>
-                        </div>
-                    ) : (
-                        <p
-                            style={{
-                                fontSize: 14,
-                                color: "#9ca3af",
-                                textAlign: "center",
-                            }}
-                        >
-                            Aucun créneau trouvé pour ce niveau. Contacte-nous
-                            pour plus d&apos;info.
-                        </p>
-                    )}
-                    <button
-                        onClick={reset}
-                        style={{
-                            ...orangeBtn,
-                            textAlign: "center",
-                            marginTop: 8,
-                        }}
-                    >
-                        🔄 Recommencer
-                    </button>
-                </div>
-            );
-        }
-
-        return null;
-    };
-
-    const stepTitles: Partial<Record<FinderStep["type"], string>> = {
-        knowLevel: "Trouver ma reprise",
-        knowMount: "Type de monture",
-        knowMountLevel: "Choisir mon niveau",
-        unknownAge: "Mon âge",
-        unknownMorpho: "Ma morphologie",
-        quizPoney: "Évaluation poney 🐴",
-        quizCheval: "Évaluation cheval 🐎",
-        result: "Mon résultat",
-    };
-
-    return (
-        <>
-            <style>{`
-                @keyframes fadeIn { from { opacity: 0 } to { opacity: 1 } }
-                @keyframes slideInRight { from { transform: translateX(100%) } to { transform: translateX(0) } }
-            `}</style>
-
-            {/* Overlay */}
-            <div
-                onClick={onClose}
-                style={{
-                    position: "fixed",
-                    inset: 0,
-                    background: "rgba(0,0,0,0.45)",
-                    backdropFilter: "blur(2px)",
-                    zIndex: 200,
-                    animation: "fadeIn 0.2s ease",
-                }}
-            />
-
-            {/* Drawer */}
-            <div
-                style={{
-                    position: "fixed",
-                    top: 0,
-                    right: 0,
-                    bottom: 0,
-                    width: "min(460px, 100vw)",
-                    background: "white",
-                    zIndex: 201,
-                    display: "flex",
-                    flexDirection: "column",
-                    boxShadow: "-8px 0 40px rgba(0,0,0,0.15)",
-                    animation: "slideInRight 0.3s ease",
-                }}
-            >
-                {/* Header */}
-                <div
-                    style={{
-                        padding: "20px 24px",
-                        borderBottom: "1px solid #f0f0f0",
-                        background: `linear-gradient(135deg, ${orange}, #e85d20)`,
-                        color: "white",
-                    }}
-                >
-                    <div
-                        style={{
-                            display: "flex",
-                            justifyContent: "space-between",
-                            alignItems: "flex-start",
-                        }}
-                    >
-                        <div>
-                            <div
-                                style={{
-                                    fontSize: 11,
-                                    fontWeight: 700,
-                                    letterSpacing: "0.1em",
-                                    textTransform: "uppercase",
-                                    opacity: 0.8,
-                                    marginBottom: 4,
-                                }}
-                            >
-                                SHEVA — Orientation
-                            </div>
-                            <h2
-                                style={{
-                                    fontSize: 20,
-                                    fontWeight: 800,
-                                    margin: 0,
-                                }}
-                            >
-                                🔍 Trouver ma reprise
-                            </h2>
-                            <p
-                                style={{
-                                    fontSize: 12,
-                                    opacity: 0.85,
-                                    margin: "4px 0 0",
-                                    lineHeight: 1.4,
-                                }}
-                            >
-                                {stepTitles[step.type] ?? ""}
-                            </p>
-                        </div>
-                        <button
-                            onClick={onClose}
-                            style={{
-                                background: "rgba(255,255,255,0.2)",
-                                border: "none",
-                                borderRadius: 8,
-                                color: "white",
-                                width: 32,
-                                height: 32,
-                                cursor: "pointer",
-                                fontSize: 18,
-                                display: "flex",
-                                alignItems: "center",
-                                justifyContent: "center",
-                                flexShrink: 0,
-                            }}
-                        >
-                            ×
-                        </button>
-                    </div>
-                    {history.length > 1 && (
-                        <button
-                            onClick={back}
-                            style={{
-                                marginTop: 12,
-                                background: "rgba(255,255,255,0.15)",
-                                border: "none",
-                                borderRadius: 6,
-                                color: "white",
-                                fontSize: 12,
-                                fontWeight: 600,
-                                padding: "4px 10px",
-                                cursor: "pointer",
-                            }}
-                        >
-                            ← Retour
-                        </button>
-                    )}
-                </div>
-
-                {/* Content */}
-                <div style={{ flex: 1, overflowY: "auto", padding: "24px" }}>
-                    {renderStep()}
                 </div>
             </div>
-        </>
+        );
+        footer = (
+            <button type="button" className="sh-btn sh-btn-primary" disabled={!valid} onClick={go}>
+                Continuer →
+            </button>
+        );
+    }
+
+    if (step.type === "quizPoney" || step.type === "quizCheval") {
+        const quiz = step.type === "quizPoney" ? PONEY_QUIZ : CHEVAL_QUIZ;
+        const q = quiz[step.qIndex];
+        body = (
+            <div className="sh-step" key={`${step.type}-${step.qIndex}`}>
+                <div>
+                    <p className="sh-quiz-n">
+                        Question {step.qIndex + 1} · {step.type === "quizPoney" ? "poney" : "cheval"}
+                    </p>
+                    <p className="sh-q">{q.question}</p>
+                </div>
+                <div className="sh-yesno">
+                    <button type="button" onClick={() => answer(quiz, step.type as "quizPoney", step.qIndex, true)}>
+                        <span className="sh-yesno-i">✓</span>
+                        {q.okLabel}
+                    </button>
+                    <button type="button" className="is-no" onClick={() => answer(quiz, step.type as "quizPoney", step.qIndex, false)}>
+                        <span className="sh-yesno-i">✕</span>
+                        {q.koLabel}
+                    </button>
+                </div>
+                <p className="sh-note">Réponds honnêtement : le niveau sera de toute façon confirmé par l&apos;enseignant.</p>
+            </div>
+        );
+    }
+
+    if (step.type === "result") {
+        const base = REPRISES_BY_LEVEL[step.level] ?? [];
+        const perfKey = step.level === "galop7" ? "perf_g7" : step.level === "galop6" ? "perf_g6" : null;
+        const perf = perfKey ? (REPRISES_BY_LEVEL[perfKey] ?? []) : [];
+        const label = LEVEL_LABELS[step.level] ?? step.level;
+        body = (
+            <div className="sh-step">
+                <div className="sh-result">
+                    <p className="sh-result-k">Niveau recommandé</p>
+                    <p className="sh-result-v is-text">{label}</p>
+                    <p className="sh-result-s">
+                        {step.mount === "baby" ? "Éveil équestre à poney · séances de 30 min" : step.mount === "poney" ? "Reprises à poney" : "Reprises à cheval"}
+                    </p>
+                </div>
+
+                {base.length > 0 ? (
+                    <div className="sh-field">
+                        <span className="sh-label">
+                            {base.length} créneau{base.length > 1 ? "x" : ""} dans la semaine
+                        </span>
+                        <div className="sh-days">
+                            {groupByDay(base).map((d) => (
+                                <div key={d.day} className="sh-day">
+                                    <span className="sh-day-n">{d.day}</span>
+                                    <div className="sh-slots">
+                                        {d.items.map((r) => (
+                                            <span key={r.id} className="sh-slot is-static">
+                                                <span className="sh-slot-t">{r.time}</span>
+                                                <span className="sh-slot-l">{lieuLabel(r)}</span>
+                                            </span>
+                                        ))}
+                                    </div>
+                                </div>
+                            ))}
+                        </div>
+                    </div>
+                ) : (
+                    <div className="sh-hint">Aucun créneau trouvé pour ce niveau. Contacte-nous pour plus d&apos;infos.</div>
+                )}
+
+                {perf.length > 0 && (
+                    <div className="sh-field">
+                        <span className="sh-label">Aussi possible : perfectionnement 1h30</span>
+                        <div className="sh-days">
+                            {groupByDay(perf).map((d) => (
+                                <div key={d.day} className="sh-day">
+                                    <span className="sh-day-n">{d.day}</span>
+                                    <div className="sh-slots">
+                                        {d.items.map((r) => (
+                                            <span key={r.id} className="sh-slot is-static">
+                                                <span className="sh-slot-t">{r.time}</span>
+                                                <span className="sh-slot-l">{lieuLabel(r)}</span>
+                                            </span>
+                                        ))}
+                                    </div>
+                                </div>
+                            ))}
+                        </div>
+                    </div>
+                )}
+
+                <p className="sh-note">Créneaux sous réserve de places disponibles au moment de l&apos;inscription en ligne.</p>
+            </div>
+        );
+        footer = (
+            <div className="sh-actions" style={{ width: "100%" }}>
+                <a href={ACCOUNT} target="_blank" rel="noopener noreferrer" className="sh-btn sh-btn-primary sh-btn-full">
+                    S&apos;inscrire en ligne →
+                </a>
+                <div style={{ display: "flex", gap: 10 }}>
+                    <Link href="/planning#planning" className="sh-btn sh-btn-line" style={{ flex: 1 }} onClick={close}>
+                        Voir le planning
+                    </Link>
+                    <button type="button" className="sh-btn sh-btn-line" style={{ flex: 1 }} onClick={reset}>
+                        Recommencer
+                    </button>
+                </div>
+            </div>
+        );
+    }
+
+    return (
+        <Sheet
+            kicker="Trouver ma reprise"
+            title={STEP_TITLES[step.type]}
+            subtitle={step.type === "knowLevel" ? "Ton niveau et tes créneaux en moins d'une minute" : undefined}
+            progress={progress}
+            onClose={close}
+            onBack={history.length > 1 ? back : undefined}
+            footer={footer}
+            scrollKey={history.length}
+        >
+            {body}
+        </Sheet>
     );
 }

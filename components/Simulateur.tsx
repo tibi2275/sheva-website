@@ -1,14 +1,19 @@
 "use client";
 
-import { useState, useEffect, useCallback } from "react";
+import { useState, useCallback } from "react";
 import {
     REPRISES_BY_LEVEL,
     FORFAITS_PRICING,
     COTISATIONS,
+    getMount,
 } from "@/lib/planning-data";
-import { teal, tealDark, orange, SAISON } from "@/lib/theme";
+import { SAISON } from "@/lib/theme";
+import { Sheet } from "@/components/sheet/Sheet";
 
-type MountType = "poney" | "cheval" | null;
+const ACCOUNT = "https://cloud6.kavalog.fr/SHEVA/";
+
+type Formule = "annuel" | "s1" | "s2";
+type Reprise = (typeof REPRISES_BY_LEVEL)[string][number];
 
 interface MemberData {
     age: string;
@@ -16,1218 +21,514 @@ interface MemberData {
     weight: string;
     level: string;
     forfait: string;
+    formule: Formule;
     reprise: string;
 }
 
 interface MemberResult {
     index: number;
-    age: number;
     forfaitName: string;
+    formuleLabel: string;
     forfaitPrice: number;
     reprise: string;
-    cotisationBase: number;
     cotisation: number;
     cotisationDiscount: number;
     licence: number;
     total: number;
 }
 
-export function Simulateur({
-    isOpen,
-    onClose,
-}: {
-    isOpen: boolean;
-    onClose: () => void;
-}) {
-    const [step, setStep] = useState(1);
-    const [memberCount, setMemberCount] = useState(1);
-    const [currentMember, setCurrentMember] = useState(0);
+const FORMULES: { key: Formule; label: string; sub: string }[] = [
+    { key: "annuel", label: "Annuel", sub: "août → juillet" },
+    { key: "s1", label: "1er semestre", sub: "août → janvier" },
+    { key: "s2", label: "2nd semestre", sub: "janvier → juillet" },
+];
+
+const PONEY_LEVELS = [
+    { val: "debutant", label: "Débutant" },
+    { val: "bronze", label: "Galop Bronze" },
+    { val: "argent", label: "Galop Argent" },
+    { val: "or", label: "Galop Or" },
+];
+const CHEVAL_LEVELS = [
+    { val: "debutant_cheval", label: "Débutant" },
+    ...[1, 2, 3, 4, 5, 6, 7].map((n) => ({ val: `galop${n}`, label: `Galop ${n}` })),
+];
+
+const emptyMember = (): MemberData => ({
+    age: "",
+    height: "",
+    weight: "",
+    level: "",
+    forfait: "",
+    formule: "annuel",
+    reprise: "",
+});
+
+// ─── Règles ───────────────────────────────────────────────────────────────────
+
+function mountOf(m: MemberData) {
+    return getMount(parseInt(m.age), parseInt(m.height) || undefined, parseInt(m.weight) || undefined);
+}
+
+function levelsOf(m: MemberData) {
+    const mt = mountOf(m);
+    if (mt === "poney") return PONEY_LEVELS;
+    if (mt === "cheval") return CHEVAL_LEVELS;
+    return [];
+}
+
+function forfaitsOf(m: MemberData): string[] {
+    const age = parseInt(m.age);
+    const mt = mountOf(m);
+    if (!age || !mt) return [];
+    if (mt === "baby") return ["baby"];
+    if (!m.level) return [];
+    if (mt === "poney") return [m.level === "debutant" ? "poney_debutant" : "poney"];
+    const list = [age < 16 ? "cheval_under16" : "cheval_over16"];
+    if (m.level === "galop6" || m.level === "galop7") list.push("perfectionnement");
+    return list;
+}
+
+function repriseKey(m: MemberData): string | null {
+    if (m.forfait === "baby") return "baby_rep";
+    if (m.forfait === "poney_debutant") return "debutant";
+    if (m.forfait === "poney") return m.level;
+    if (m.forfait === "cheval_under16" || m.forfait === "cheval_over16") return m.level;
+    if (m.forfait === "perfectionnement") return m.level === "galop6" ? "perf_g6" : "perf_g7";
+    return null;
+}
+
+function repriseOf(m: MemberData): Reprise[] {
+    const k = repriseKey(m);
+    return k ? (REPRISES_BY_LEVEL[k] ?? []) : [];
+}
+
+function priceOf(fk: string, formule: Formule): number | null {
+    const f = FORFAITS_PRICING[fk];
+    if (!f) return null;
+    if (formule === "annuel") return f.price;
+    return f[formule] ?? null;
+}
+
+/** Complète automatiquement le forfait s'il n'y a qu'un seul choix possible */
+function normalize(m: MemberData): MemberData {
+    const list = forfaitsOf(m);
+    let next = m;
+    if (!list.includes(next.forfait)) next = { ...next, forfait: list.length === 1 ? list[0] : "", reprise: "" };
+    if (next.forfait && priceOf(next.forfait, next.formule) === null) next = { ...next, formule: "annuel" };
+    return next;
+}
+
+function groupByDay(list: Reprise[]) {
+    const days: { day: string; items: Reprise[] }[] = [];
+    for (const r of list) {
+        const d = days.find((x) => x.day === r.day);
+        if (d) d.items.push(r);
+        else days.push({ day: r.day, items: [r] });
+    }
+    return days;
+}
+
+const lieuLabel = (r: Reprise) => `${r.lieu === "gm" ? "Grand" : "Petit"} manège${r.duree !== 60 ? ` · ${r.duree === 90 ? "1h30" : `${r.duree} min`}` : ""}`;
+
+// ─── Composant ────────────────────────────────────────────────────────────────
+
+export function Simulateur({ isOpen, onClose }: { isOpen: boolean; onClose: () => void }) {
+    const [step, setStep] = useState<"count" | "member" | "result">("count");
     const [members, setMembers] = useState<MemberData[]>([]);
+    const [current, setCurrent] = useState(0);
     const [results, setResults] = useState<MemberResult[] | null>(null);
-    const [totalPrice, setTotalPrice] = useState(0);
 
-    const emptyMember = (): MemberData => ({
-        age: "",
-        height: "",
-        weight: "",
-        level: "",
-        forfait: "",
-        reprise: "",
-    });
-
-    const updateMember = useCallback(
-        (field: keyof MemberData, value: string) => {
+    const update = useCallback(
+        (patch: Partial<MemberData>) => {
             setMembers((prev) => {
-                const updated = [...prev];
-                const cur = { ...updated[currentMember] };
-                if (field === "age") {
-                    updated[currentMember] = { ...emptyMember(), age: value };
-                } else if (field === "level") {
-                    updated[currentMember] = {
-                        ...cur,
-                        level: value,
-                        forfait: "",
-                        reprise: "",
-                    };
-                } else if (field === "forfait") {
-                    updated[currentMember] = {
-                        ...cur,
-                        forfait: value,
-                        reprise: "",
-                    };
-                } else {
-                    updated[currentMember] = { ...cur, [field]: value };
-                }
-                return updated;
+                const list = [...prev];
+                const cur = list[current];
+                let next: MemberData;
+                if ("age" in patch) next = { ...emptyMember(), age: patch.age ?? "", formule: cur.formule };
+                else if ("height" in patch || "weight" in patch) next = { ...cur, ...patch, level: "", forfait: "", reprise: "" };
+                else if ("level" in patch) next = { ...cur, level: patch.level ?? "", forfait: "", reprise: "" };
+                else if ("forfait" in patch) next = { ...cur, forfait: patch.forfait ?? "", reprise: "" };
+                else next = { ...cur, ...patch };
+                list[current] = normalize(next);
+                return list;
             });
         },
-        [currentMember],
+        [current],
     );
 
-    const getMountType = (m: MemberData): MountType => {
-        const age = parseInt(m.age);
-        if (!age) return null;
-        if (age <= 6) return null;
-        if (age <= 9) return "poney";
-        if (age >= 13) return "cheval";
-        const h = parseInt(m.height),
-            w = parseInt(m.weight);
-        if (h && w) return h > 150 || w > 45 ? "cheval" : "poney";
-        return null;
-    };
-
-    const getAvailableLevels = (m: MemberData) => {
-        const age = parseInt(m.age);
-        const mt = getMountType(m);
-        if (!age || age <= 6) return [];
-        if (mt === "poney")
-            return [
-                { val: "debutant", label: "🌟 Débutant" },
-                { val: "bronze", label: "🥉 Bronze" },
-                { val: "argent", label: "🥈 Argent" },
-                { val: "or", label: "🥇 Or" },
-            ];
-        if (mt === "cheval")
-            return [
-                { val: "debutant_cheval", label: "🌟 Débutant" },
-                { val: "galop1", label: "1️⃣ Galop 1" },
-                { val: "galop2", label: "2️⃣ Galop 2" },
-                { val: "galop3", label: "3️⃣ Galop 3" },
-                { val: "galop4", label: "4️⃣ Galop 4" },
-                { val: "galop5", label: "5️⃣ Galop 5" },
-                { val: "galop6", label: "6️⃣ Galop 6" },
-                { val: "galop7", label: "7️⃣ Galop 7" },
-            ];
-        return [];
-    };
-
-    const getAvailableForfaits = (m: MemberData): string[] => {
-        const age = parseInt(m.age);
-        const mt = getMountType(m);
-        if (!age) return [];
-        if (age <= 6) return ["baby"];
-        if (!mt) return [];
-        if (mt === "poney")
-            return m.level === "debutant"
-                ? ["poney_debutant"]
-                : m.level
-                  ? ["poney"]
-                  : [];
-        const base = age < 16 ? "cheval_under16" : "cheval_over16";
-        if (!m.level) return [];
-        const list = [base];
-        if (m.level === "galop6" || m.level === "galop7")
-            list.push("perfectionnement");
-        return list;
-    };
-
-    const getAvailableReprises = (m: MemberData) => {
-        let key: string | null = null;
-        if (m.forfait === "baby") key = "baby_rep";
-        else if (m.forfait === "poney_debutant") key = "debutant";
-        else if (m.forfait === "poney") key = m.level;
-        else if (
-            m.forfait === "cheval_under16" ||
-            m.forfait === "cheval_over16"
-        )
-            key = m.level === "debutant" ? "debutant_chev" : m.level;
-        else if (m.forfait === "perfectionnement")
-            key = m.level === "galop6" ? "perf_g6" : "perf_g7";
-        return key ? (REPRISES_BY_LEVEL[key] ?? []) : [];
-    };
-
-    const calcTotal = () => {
-        const rawData = members.map((m, i) => {
-            const age = parseInt(m.age);
-            const forfait = FORFAITS_PRICING[m.forfait];
-            const reprises = getAvailableReprises(m);
-            const repriseInfo = reprises.find((r) => r.id === m.reprise);
-            return {
-                index: i + 1,
-                age,
-                forfaitName: forfait.name,
-                forfaitPrice: forfait.price,
-                reprise: repriseInfo
-                    ? `${repriseInfo.day} ${repriseInfo.time}`
-                    : "—",
-                cotisationBase:
-                    age < 16 ? COTISATIONS.under16 : COTISATIONS.over16,
-                licence:
-                    age < 18
-                        ? COTISATIONS.licenceUnder18
-                        : COTISATIONS.licenceOver18,
-            };
-        });
-
-        const sorted = [...rawData].sort(
-            (a, b) => b.cotisationBase - a.cotisationBase,
-        );
-        const withDiscount = sorted.map((m, idx) => ({
-            ...m,
-            cotisationDiscount: idx === 2 ? 0.5 : idx >= 3 ? 0.75 : 0,
-            cotisation:
-                idx === 2
-                    ? m.cotisationBase * 0.5
-                    : idx >= 3
-                      ? m.cotisationBase * 0.25
-                      : m.cotisationBase,
-        }));
-
-        const finalResults: MemberResult[] = rawData.map((m) => {
-            const d = withDiscount.find((w) => w.index === m.index)!;
-            return {
-                ...m,
-                cotisation: d.cotisation,
-                cotisationDiscount: d.cotisationDiscount,
-                total: d.cotisation + m.licence + m.forfaitPrice,
-            };
-        });
-
-        setResults(finalResults);
-        setTotalPrice(finalResults.reduce((acc, r) => acc + r.total, 0));
-        setStep(3);
-    };
-
-    const resetSimulator = () => {
-        setStep(1);
-        setMemberCount(1);
+    const reset = () => {
+        setStep("count");
         setMembers([]);
-        setCurrentMember(0);
+        setCurrent(0);
         setResults(null);
-        setTotalPrice(0);
     };
 
-    const startWithCount = (n: number) => {
-        setMemberCount(n);
-        setMembers(Array.from({ length: n }, emptyMember));
-        setCurrentMember(0);
-        setStep(2);
-    };
-
-    useEffect(() => {
-        const handleKey = (e: KeyboardEvent) => {
-            if (e.key === "Escape") onClose();
-        };
-        if (isOpen) window.addEventListener("keydown", handleKey);
-        return () => window.removeEventListener("keydown", handleKey);
-    }, [isOpen, onClose]);
+    const close = useCallback(() => {
+        onClose();
+    }, [onClose]);
 
     if (!isOpen) return null;
 
-    const currentM = members[currentMember] ?? emptyMember();
-    const age = parseInt(currentM.age);
-    const mt = getMountType(currentM);
+    const n = members.length;
+    const m = members[current] ?? emptyMember();
+    const age = parseInt(m.age);
+    const mt = mountOf(m);
     const needsMorpho = age >= 10 && age <= 12;
-    const morphoDone = !needsMorpho || (!!currentM.height && !!currentM.weight);
-    const levels = getAvailableLevels(currentM);
-    const forfaits = getAvailableForfaits(currentM);
-    const reprises = getAvailableReprises(currentM);
-    const memberReady = !!currentM.forfait && !!currentM.reprise;
-    const allReady =
-        members.length > 0 && members.every((m) => !!m.forfait && !!m.reprise);
+    const levels = levelsOf(m);
+    const forfaits = forfaitsOf(m);
+    const reprises = repriseOf(m);
+    const memberReady = !!m.forfait;
+    const allReady = n > 0 && members.every((x) => !!x.forfait);
+    const isLast = current === n - 1;
 
-    return (
-        <>
-            <style>{`
-                @keyframes fadeIn { from { opacity: 0 } to { opacity: 1 } }
-                @keyframes slideInRight { from { transform: translateX(100%) } to { transform: translateX(0) } }
-            `}</style>
+    const start = (count: number) => {
+        setMembers(Array.from({ length: count }, emptyMember));
+        setCurrent(0);
+        setStep("member");
+    };
 
-            {/* Overlay */}
-            <div
-                onClick={onClose}
-                style={{
-                    position: "fixed",
-                    inset: 0,
-                    background: "rgba(0,0,0,0.45)",
-                    backdropFilter: "blur(2px)",
-                    zIndex: 200,
-                    animation: "fadeIn 0.2s ease",
-                }}
-            />
+    const calc = () => {
+        const raw = members.map((x, i) => {
+            const a = parseInt(x.age);
+            const f = FORFAITS_PRICING[x.forfait];
+            const r = repriseOf(x).find((y) => y.id === x.reprise);
+            return {
+                index: i + 1,
+                forfaitName: f.name,
+                formuleLabel: FORMULES.find((y) => y.key === x.formule)!.label,
+                forfaitPrice: priceOf(x.forfait, x.formule) ?? f.price,
+                reprise: r ? `${r.day} ${r.time}` : "À choisir à l'inscription",
+                cotisationBase: a < 16 ? COTISATIONS.under16 : COTISATIONS.over16,
+                licence: a < 18 ? COTISATIONS.licenceUnder18 : COTISATIONS.licenceOver18,
+            };
+        });
+        // Réduction familiale : −50 % pour le 3ème membre, −75 % à partir du 4ème (sur les cotisations les moins chères)
+        const order = [...raw].sort((a, b) => b.cotisationBase - a.cotisationBase).map((x) => x.index);
+        const out: MemberResult[] = raw.map((x) => {
+            const rank = order.indexOf(x.index);
+            const disc = rank === 2 ? 0.5 : rank >= 3 ? 0.75 : 0;
+            const cotisation = x.cotisationBase * (1 - disc);
+            return {
+                index: x.index,
+                forfaitName: x.forfaitName,
+                formuleLabel: x.formuleLabel,
+                forfaitPrice: x.forfaitPrice,
+                reprise: x.reprise,
+                cotisation,
+                cotisationDiscount: disc,
+                licence: x.licence,
+                total: cotisation + x.licence + x.forfaitPrice,
+            };
+        });
+        setResults(out);
+        setStep("result");
+    };
 
-            {/* Drawer latéral */}
-            <div
-                style={{
-                    position: "fixed",
-                    top: 0,
-                    right: 0,
-                    bottom: 0,
-                    width: "min(520px, 100vw)",
-                    background: "white",
-                    zIndex: 201,
-                    display: "flex",
-                    flexDirection: "column",
-                    boxShadow: "-8px 0 40px rgba(0,0,0,0.15)",
-                    animation: "slideInRight 0.3s ease",
-                }}
-            >
-                {/* En-tête */}
-                <div
-                    style={{
-                        padding: "20px 24px",
-                        borderBottom: "1px solid #f0f0f0",
-                        background: `linear-gradient(135deg, ${teal}, ${tealDark})`,
-                        color: "white",
-                    }}
-                >
-                    <div
-                        style={{
-                            display: "flex",
-                            justifyContent: "space-between",
-                            alignItems: "flex-start",
-                        }}
-                    >
-                        <div>
-                            <div
-                                style={{
-                                    fontSize: 11,
-                                    fontWeight: 700,
-                                    letterSpacing: "0.1em",
-                                    textTransform: "uppercase",
-                                    opacity: 0.8,
-                                    marginBottom: 4,
-                                }}
-                            >
-                                SHEVA — Outil d&apos;aide
-                            </div>
-                            <h2
-                                style={{
-                                    fontSize: 20,
-                                    fontWeight: 800,
-                                    margin: 0,
-                                }}
-                            >
-                                🐎 Simulateur de tarif
-                            </h2>
-                            <p
-                                style={{
-                                    fontSize: 12,
-                                    opacity: 0.8,
-                                    margin: "4px 0 0",
-                                    lineHeight: 1.4,
-                                }}
-                            >
-                                Estimation indicative — l&apos;inscription en
-                                ligne reste obligatoire
-                            </p>
-                        </div>
-                        <button
-                            onClick={onClose}
-                            style={{
-                                background: "rgba(255,255,255,0.2)",
-                                border: "none",
-                                borderRadius: 8,
-                                color: "white",
-                                width: 32,
-                                height: 32,
-                                cursor: "pointer",
-                                fontSize: 18,
-                                display: "flex",
-                                alignItems: "center",
-                                justifyContent: "center",
-                                flexShrink: 0,
-                            }}
-                        >
-                            ×
+    const back = () => {
+        if (step === "result") setStep("member");
+        else if (step === "member") {
+            if (current > 0) setCurrent(current - 1);
+            else reset();
+        }
+    };
+
+    const progress = step === "count" ? 0.08 : step === "result" ? 1 : (current + 1) / (n + 1);
+    const total = results?.reduce((s, r) => s + r.total, 0) ?? 0;
+
+    // ── Contenu ──
+    let body: React.ReactNode = null;
+    let footer: React.ReactNode = null;
+
+    if (step === "count") {
+        body = (
+            <div className="sh-step">
+                <div>
+                    <p className="sh-q">Combien de membres à inscrire&nbsp;?</p>
+                    <p className="sh-help">
+                        Réduction sur la cotisation : <strong>−50 %</strong> pour le 3ème membre, <strong>−75 %</strong> à partir du 4ème.
+                    </p>
+                </div>
+                <div className="sh-count">
+                    {[1, 2, 3, 4].map((c) => (
+                        <button key={c} type="button" onClick={() => start(c)}>
+                            {c >= 3 && <span className="sh-count-b">−{c === 3 ? 50 : 75} %</span>}
+                            <span className="sh-count-n">{c}</span>
+                            <span className="sh-count-l">{c === 1 ? "membre" : "membres"}</span>
                         </button>
+                    ))}
+                </div>
+                <p className="sh-note">Pour plus de 4 membres, choisissez 4 et contactez-nous pour la suite.</p>
+            </div>
+        );
+    }
+
+    if (step === "member") {
+        const price = m.forfait ? priceOf(m.forfait, m.formule) : null;
+        body = (
+            <div className="sh-step" key={current}>
+                {n > 1 && (
+                    <div className="sh-members" role="tablist" aria-label="Membres">
+                        {members.map((x, i) => (
+                            <button
+                                key={i}
+                                type="button"
+                                role="tab"
+                                aria-selected={i === current}
+                                className={`sh-member${i === current ? " is-on" : ""}${x.forfait ? " is-done" : ""}`}
+                                onClick={() => setCurrent(i)}
+                            >
+                                {x.forfait && i !== current && <span className="sh-member-dot" />}
+                                Membre {i + 1}
+                            </button>
+                        ))}
                     </div>
-                    {step === 2 && memberCount > 1 && (
-                        <div style={{ display: "flex", gap: 6, marginTop: 16 }}>
-                            {Array.from({ length: memberCount }, (_, i) => (
-                                <div
-                                    key={i}
-                                    onClick={() => {
-                                        if (
-                                            members[i].reprise ||
-                                            i <= currentMember
-                                        )
-                                            setCurrentMember(i);
-                                    }}
-                                    style={{
-                                        flex: 1,
-                                        height: 4,
-                                        borderRadius: 2,
-                                        cursor: "pointer",
-                                        background:
-                                            i < currentMember
-                                                ? "rgba(255,255,255,0.9)"
-                                                : i === currentMember
-                                                  ? "rgba(255,255,255,0.6)"
-                                                  : "rgba(255,255,255,0.25)",
-                                    }}
-                                />
-                            ))}
-                        </div>
-                    )}
+                )}
+
+                <div className="sh-field">
+                    <label className="sh-label" htmlFor="sim-age">
+                        Âge du cavalier
+                    </label>
+                    <div className="sh-input-wrap">
+                        <input
+                            id="sim-age"
+                            className="sh-input"
+                            type="number"
+                            inputMode="numeric"
+                            min={4}
+                            max={99}
+                            placeholder="Ex : 12"
+                            value={m.age}
+                            onChange={(e) => update({ age: e.target.value })}
+                        />
+                        <span className="sh-input-unit">ans</span>
+                    </div>
                 </div>
 
-                {/* Contenu scrollable */}
-                <div style={{ flex: 1, overflowY: "auto", padding: "24px" }}>
-                    {/* ÉTAPE 1 — Nombre de membres */}
-                    {step === 1 && (
-                        <div
-                            style={{
-                                display: "flex",
-                                flexDirection: "column",
-                                gap: 20,
-                            }}
-                        >
-                            <div>
-                                <h3
-                                    style={{
-                                        fontSize: 17,
-                                        fontWeight: 700,
-                                        color: "rgb(15,23,42)",
-                                        marginBottom: 6,
-                                    }}
-                                >
-                                    Combien de membres à inscrire ?
-                                </h3>
-                                <p
-                                    style={{
-                                        fontSize: 13,
-                                        color: "#6b7280",
-                                        lineHeight: 1.5,
-                                    }}
-                                >
-                                    Réduction de 50% sur la{" "}
-                                    <strong>cotisation</strong> dès le 3ème
-                                    membre, 75% dès le 4ème.
-                                </p>
+                {age > 0 && age < 4 && (
+                    <div className="sh-hint">
+                        Les forfaits commencent à 4 ans. Pour les 3-4 ans, découvrez l&apos;<strong>éveil poney</strong> sur la page Activités.
+                    </div>
+                )}
+
+                {needsMorpho && (
+                    <div className="sh-field">
+                        <span className="sh-label">Taille et poids</span>
+                        <p className="sh-help" style={{ margin: "-4px 0 10px" }}>
+                            Entre 10 et 12 ans, poney ou cheval dépend de la morphologie.
+                        </p>
+                        <div className="sh-grid-2">
+                            <div className="sh-input-wrap">
+                                <input className="sh-input" type="number" inputMode="numeric" placeholder="145" aria-label="Taille en cm" value={m.height} onChange={(e) => update({ height: e.target.value })} />
+                                <span className="sh-input-unit">cm</span>
                             </div>
-                            <div
-                                style={{
-                                    display: "grid",
-                                    gridTemplateColumns: "repeat(4, 1fr)",
-                                    gap: 10,
-                                }}
-                            >
-                                {[1, 2, 3, 4].map((n) => (
-                                    <button
-                                        key={n}
-                                        onClick={() => startWithCount(n)}
-                                        style={{
-                                            padding: "20px 12px",
-                                            borderRadius: 12,
-                                            border: `2px solid ${n >= 3 ? teal : "#e5e7eb"}`,
-                                            background:
-                                                n >= 3
-                                                    ? "rgba(94,180,174,0.06)"
-                                                    : "white",
-                                            color: "rgb(15,23,42)",
-                                            fontWeight: 700,
-                                            fontSize: 22,
-                                            cursor: "pointer",
-                                            transition: "all 0.15s",
-                                            display: "flex",
-                                            flexDirection: "column",
-                                            alignItems: "center",
-                                            gap: 4,
-                                        }}
-                                    >
-                                        {n}
-                                        <span
-                                            style={{
-                                                fontSize: 11,
-                                                fontWeight: 500,
-                                                color: "#9ca3af",
-                                            }}
-                                        >
-                                            {n === 1 ? "membre" : "membres"}
-                                        </span>
-                                        {n >= 3 && (
-                                            <span
-                                                style={{
-                                                    fontSize: 10,
-                                                    fontWeight: 700,
-                                                    color: teal,
-                                                }}
-                                            >
-                                                −{n === 3 ? "50" : "75"}%
-                                            </span>
-                                        )}
-                                    </button>
-                                ))}
+                            <div className="sh-input-wrap">
+                                <input className="sh-input" type="number" inputMode="numeric" placeholder="40" aria-label="Poids en kg" value={m.weight} onChange={(e) => update({ weight: e.target.value })} />
+                                <span className="sh-input-unit">kg</span>
                             </div>
                         </div>
-                    )}
+                    </div>
+                )}
 
-                    {/* ÉTAPE 2 — Profil du membre courant */}
-                    {step === 2 && members.length > 0 && (
-                        <div
-                            style={{
-                                display: "flex",
-                                flexDirection: "column",
-                                gap: 18,
-                            }}
-                        >
-                            {/* En-tête membre */}
-                            <div
-                                style={{
-                                    display: "flex",
-                                    alignItems: "center",
-                                    justifyContent: "space-between",
-                                }}
-                            >
-                                <h3
-                                    style={{
-                                        fontSize: 17,
-                                        fontWeight: 700,
-                                        color: "rgb(15,23,42)",
-                                        margin: 0,
-                                    }}
-                                >
-                                    Membre {currentMember + 1} / {memberCount}
-                                </h3>
-                                {memberCount > 1 && (
-                                    <div style={{ display: "flex", gap: 6 }}>
-                                        {members.map((m, i) => (
-                                            <button
-                                                key={i}
-                                                onClick={() =>
-                                                    setCurrentMember(i)
-                                                }
-                                                style={{
-                                                    width: 28,
-                                                    height: 28,
-                                                    borderRadius: "50%",
-                                                    border:
-                                                        i === currentMember
-                                                            ? `2px solid ${teal}`
-                                                            : "2px solid #e5e7eb",
-                                                    background: m.reprise
-                                                        ? teal
-                                                        : i === currentMember
-                                                          ? "rgba(94,180,174,0.1)"
-                                                          : "white",
-                                                    color: m.reprise
-                                                        ? "white"
-                                                        : i === currentMember
-                                                          ? tealDark
-                                                          : "#9ca3af",
-                                                    fontWeight: 700,
-                                                    fontSize: 12,
-                                                    cursor: "pointer",
-                                                }}
-                                            >
-                                                {i + 1}
-                                            </button>
-                                        ))}
-                                    </div>
-                                )}
-                            </div>
-
-                            {/* Âge */}
-                            <div>
-                                <label
-                                    style={{
-                                        fontSize: 13,
-                                        fontWeight: 600,
-                                        color: "#374151",
-                                        marginBottom: 6,
-                                        display: "block",
-                                    }}
-                                >
-                                    Âge{" "}
-                                    <span style={{ color: "#ef4444" }}>*</span>
-                                </label>
-                                <input
-                                    type="number"
-                                    value={currentM.age}
-                                    onChange={(e) =>
-                                        updateMember("age", e.target.value)
-                                    }
-                                    min={4}
-                                    max={99}
-                                    placeholder="Ex : 12"
-                                    style={{
-                                        width: "100%",
-                                        padding: "11px 14px",
-                                        border: `1.5px solid ${currentM.age ? teal : "#e5e7eb"}`,
-                                        borderRadius: 10,
-                                        fontSize: 15,
-                                        outline: "none",
-                                        boxSizing: "border-box",
-                                    }}
-                                />
-                                {age >= 4 && (
-                                    <div
-                                        style={{
-                                            marginTop: 8,
-                                            padding: "8px 12px",
-                                            borderRadius: 8,
-                                            background:
-                                                age <= 6
-                                                    ? "#fdf4ff"
-                                                    : age <= 9
-                                                      ? "#f0fdf4"
-                                                      : "rgba(94,180,174,0.07)",
-                                            fontSize: 12,
-                                            fontWeight: 600,
-                                            color:
-                                                age <= 6
-                                                    ? "#7c3aed"
-                                                    : age <= 9
-                                                      ? "#15803d"
-                                                      : tealDark,
-                                        }}
-                                    >
-                                        {age <= 6
-                                            ? "🍼 Forfait Baby recommandé"
-                                            : age <= 9
-                                              ? "🐴 Forfaits Poney"
-                                              : needsMorpho
-                                                ? "📏 Indiquez taille et poids pour affiner"
-                                                : "🐎 Forfaits Cheval"}
-                                    </div>
-                                )}
-                            </div>
-
-                            {/* Morphologie 10-12 ans */}
-                            {needsMorpho && (
-                                <div
-                                    style={{
-                                        display: "grid",
-                                        gridTemplateColumns: "1fr 1fr",
-                                        gap: 12,
-                                    }}
-                                >
-                                    {[
-                                        {
-                                            field: "height" as keyof MemberData,
-                                            label: "Taille (cm)",
-                                            placeholder: "145",
-                                        },
-                                        {
-                                            field: "weight" as keyof MemberData,
-                                            label: "Poids (kg)",
-                                            placeholder: "45",
-                                        },
-                                    ].map(({ field, label, placeholder }) => (
-                                        <div key={field}>
-                                            <label
-                                                style={{
-                                                    fontSize: 13,
-                                                    fontWeight: 600,
-                                                    color: "#374151",
-                                                    marginBottom: 6,
-                                                    display: "block",
-                                                }}
-                                            >
-                                                {label}
-                                            </label>
-                                            <input
-                                                type="number"
-                                                value={currentM[field]}
-                                                onChange={(e) =>
-                                                    updateMember(
-                                                        field,
-                                                        e.target.value,
-                                                    )
-                                                }
-                                                placeholder={placeholder}
-                                                step={1}
-                                                style={{
-                                                    width: "100%",
-                                                    padding: "11px 12px",
-                                                    border: `1.5px solid ${currentM[field] ? teal : "#e5e7eb"}`,
-                                                    borderRadius: 10,
-                                                    fontSize: 14,
-                                                    outline: "none",
-                                                    boxSizing: "border-box",
-                                                }}
-                                            />
-                                        </div>
-                                    ))}
-                                </div>
+                {mt && age >= 4 && (
+                    <div className="sh-hint">
+                        <span className={`sh-hint-tag is-${mt}`}>{mt === "baby" ? "Baby" : mt === "poney" ? "Poney" : "Cheval"}</span>
+                        <span>
+                            {mt === "baby" ? (
+                                <>Forfait <strong>Baby</strong> : éveil équestre, séances de 30 min.</>
+                            ) : mt === "poney" ? (
+                                <>Le cavalier montera <strong>à poney</strong>.</>
+                            ) : (
+                                <>Le cavalier montera <strong>à cheval</strong>.</>
                             )}
+                        </span>
+                    </div>
+                )}
 
-                            {/* Monture déterminée */}
-                            {mt && morphoDone && age > 6 && (
-                                <div
-                                    style={{
-                                        padding: "8px 12px",
-                                        borderRadius: 8,
-                                        background:
-                                            mt === "poney"
-                                                ? "#f0fdf4"
-                                                : "#eff6ff",
-                                        border: `1px solid ${mt === "poney" ? "#bbf7d0" : "#bfdbfe"}`,
-                                        fontSize: 13,
-                                        fontWeight: 600,
-                                        color:
-                                            mt === "poney"
-                                                ? "#15803d"
-                                                : "#1d4ed8",
-                                    }}
-                                >
-                                    {mt === "poney"
-                                        ? "🐴 Forfaits Poney"
-                                        : "🐎 Forfaits Cheval"}
-                                </div>
-                            )}
-
-                            {/* Niveau */}
-                            {levels.length > 0 && morphoDone && (
-                                <div>
-                                    <label
-                                        style={{
-                                            fontSize: 13,
-                                            fontWeight: 600,
-                                            color: "#374151",
-                                            marginBottom: 8,
-                                            display: "block",
-                                        }}
-                                    >
-                                        Niveau acquis
-                                    </label>
-                                    <div
-                                        style={{
-                                            display: "grid",
-                                            gridTemplateColumns: "1fr 1fr",
-                                            gap: 8,
-                                        }}
-                                    >
-                                        {levels.map((l) => (
-                                            <button
-                                                key={l.val}
-                                                onClick={() =>
-                                                    updateMember("level", l.val)
-                                                }
-                                                style={{
-                                                    padding: "9px 10px",
-                                                    borderRadius: 8,
-                                                    border:
-                                                        currentM.level === l.val
-                                                            ? `2px solid ${teal}`
-                                                            : "2px solid #e5e7eb",
-                                                    background:
-                                                        currentM.level === l.val
-                                                            ? "rgba(94,180,174,0.08)"
-                                                            : "white",
-                                                    color:
-                                                        currentM.level === l.val
-                                                            ? tealDark
-                                                            : "#374151",
-                                                    fontWeight: 600,
-                                                    fontSize: 13,
-                                                    cursor: "pointer",
-                                                    textAlign: "left",
-                                                    transition: "all 0.15s",
-                                                }}
-                                            >
-                                                {l.label}
-                                            </button>
-                                        ))}
-                                    </div>
-                                </div>
-                            )}
-
-                            {/* Forfait */}
-                            {forfaits.length > 0 && (
-                                <div>
-                                    <label
-                                        style={{
-                                            fontSize: 13,
-                                            fontWeight: 600,
-                                            color: "#374151",
-                                            marginBottom: 8,
-                                            display: "block",
-                                        }}
-                                    >
-                                        Forfait
-                                    </label>
-                                    <div
-                                        style={{
-                                            display: "flex",
-                                            flexDirection: "column",
-                                            gap: 8,
-                                        }}
-                                    >
-                                        {forfaits.map((fk) => {
-                                            const f = FORFAITS_PRICING[fk];
-                                            const sel = currentM.forfait === fk;
-                                            return (
-                                                <button
-                                                    key={fk}
-                                                    onClick={() =>
-                                                        updateMember(
-                                                            "forfait",
-                                                            fk,
-                                                        )
-                                                    }
-                                                    style={{
-                                                        padding: "12px 14px",
-                                                        borderRadius: 10,
-                                                        border: sel
-                                                            ? `2px solid ${teal}`
-                                                            : "2px solid #e5e7eb",
-                                                        background: sel
-                                                            ? "rgba(94,180,174,0.06)"
-                                                            : "white",
-                                                        cursor: "pointer",
-                                                        display: "flex",
-                                                        alignItems: "center",
-                                                        gap: 12,
-                                                        textAlign: "left",
-                                                        transition: "all 0.15s",
-                                                    }}
-                                                >
-                                                    <span
-                                                        style={{ fontSize: 22 }}
-                                                    >
-                                                        {f.icon}
-                                                    </span>
-                                                    <div style={{ flex: 1 }}>
-                                                        <div
-                                                            style={{
-                                                                fontSize: 14,
-                                                                fontWeight: 700,
-                                                                color: sel
-                                                                    ? tealDark
-                                                                    : "rgb(15,23,42)",
-                                                            }}
-                                                        >
-                                                            {f.name}
-                                                        </div>
-                                                        <div
-                                                            style={{
-                                                                fontSize: 12,
-                                                                color: "#6b7280",
-                                                            }}
-                                                        >
-                                                            {f.desc}
-                                                        </div>
-                                                    </div>
-                                                    <div
-                                                        style={{
-                                                            fontSize: 16,
-                                                            fontWeight: 800,
-                                                            color: sel
-                                                                ? teal
-                                                                : "#374151",
-                                                            whiteSpace:
-                                                                "nowrap",
-                                                        }}
-                                                    >
-                                                        {f.price} €
-                                                    </div>
-                                                </button>
-                                            );
-                                        })}
-                                    </div>
-                                </div>
-                            )}
-
-                            {/* Créneau */}
-                            {reprises.length > 0 && (
-                                <div>
-                                    <label
-                                        style={{
-                                            fontSize: 13,
-                                            fontWeight: 600,
-                                            color: "#374151",
-                                            marginBottom: 8,
-                                            display: "block",
-                                        }}
-                                    >
-                                        Créneaux correspondants{" "}
-                                    </label>
-                                    <div
-                                        style={{
-                                            fontSize: 12,
-                                            fontWeight: 400,
-                                            color: "#374151",
-                                            marginBottom: 8,
-                                            display: "block",
-                                        }}
-                                    >
-                                        <i>
-                                            Pour information uniquement. Le prix
-                                            dépend seulement du forfait et non
-                                            du créneau choisi. Sous réserve de
-                                            disponibilité au moment de
-                                            l&apos;inscription en ligne.
-                                        </i>
-                                    </div>
-                                    <div
-                                        style={{
-                                            display: "grid",
-                                            gridTemplateColumns:
-                                                "repeat(auto-fill, minmax(120px, 1fr))",
-                                            gap: 8,
-                                        }}
-                                    >
-                                        {reprises.map((r) => {
-                                            const sel =
-                                                currentM.reprise === r.id;
-                                            return (
-                                                <button
-                                                    key={r.id}
-                                                    onClick={() =>
-                                                        updateMember(
-                                                            "reprise",
-                                                            r.id,
-                                                        )
-                                                    }
-                                                    style={{
-                                                        padding: "10px 8px",
-                                                        borderRadius: 8,
-                                                        border: sel
-                                                            ? `2px solid ${orange}`
-                                                            : "2px solid #e5e7eb",
-                                                        background: sel
-                                                            ? "#fff4ef"
-                                                            : "white",
-                                                        color: sel
-                                                            ? orange
-                                                            : "#374151",
-                                                        fontWeight: 600,
-                                                        fontSize: 13,
-                                                        cursor: "pointer",
-                                                        textAlign: "center",
-                                                        transition: "all 0.15s",
-                                                    }}
-                                                >
-                                                    <div
-                                                        style={{
-                                                            fontSize: 11,
-                                                            color: sel
-                                                                ? orange
-                                                                : "#9ca3af",
-                                                            marginBottom: 2,
-                                                        }}
-                                                    >
-                                                        {r.day}
-                                                    </div>
-                                                    <div
-                                                        style={{
-                                                            fontSize: 15,
-                                                            fontWeight: 800,
-                                                        }}
-                                                    >
-                                                        {r.time}
-                                                    </div>
-                                                </button>
-                                            );
-                                        })}
-                                    </div>
-                                </div>
-                            )}
-
-                            {/* Boutons navigation */}
-                            <div
-                                style={{
-                                    display: "flex",
-                                    gap: 10,
-                                    marginTop: 4,
-                                }}
-                            >
-                                {currentMember < memberCount - 1 && (
-                                    <button
-                                        disabled={!memberReady}
-                                        onClick={() =>
-                                            setCurrentMember((p) => p + 1)
-                                        }
-                                        style={{
-                                            flex: 1,
-                                            padding: "13px",
-                                            borderRadius: 10,
-                                            border: `2px solid ${memberReady ? teal : "#e5e7eb"}`,
-                                            background: memberReady
-                                                ? "rgba(94,180,174,0.08)"
-                                                : "#f9fafb",
-                                            color: memberReady
-                                                ? tealDark
-                                                : "#9ca3af",
-                                            fontWeight: 700,
-                                            fontSize: 14,
-                                            cursor: memberReady
-                                                ? "pointer"
-                                                : "not-allowed",
-                                        }}
-                                    >
-                                        Membre suivant →
-                                    </button>
-                                )}
-                                {currentMember === memberCount - 1 && (
-                                    <button
-                                        disabled={!allReady}
-                                        onClick={calcTotal}
-                                        style={{
-                                            flex: 1,
-                                            padding: "13px",
-                                            borderRadius: 10,
-                                            border: "none",
-                                            background: allReady
-                                                ? `linear-gradient(135deg, ${orange}, #f7931e)`
-                                                : "#e5e7eb",
-                                            color: allReady
-                                                ? "white"
-                                                : "#9ca3af",
-                                            fontWeight: 700,
-                                            fontSize: 14,
-                                            cursor: allReady
-                                                ? "pointer"
-                                                : "not-allowed",
-                                        }}
-                                    >
-                                        💰 Calculer mon tarif
-                                    </button>
-                                )}
-                            </div>
+                {levels.length > 0 && (
+                    <div className="sh-field">
+                        <span className="sh-label">Niveau acquis</span>
+                        <div className="sh-chips">
+                            {levels.map((l) => (
+                                <button key={l.val} type="button" className={`sh-chip${m.level === l.val ? " is-on" : ""}`} onClick={() => update({ level: l.val })}>
+                                    {l.label}
+                                </button>
+                            ))}
                         </div>
-                    )}
+                    </div>
+                )}
 
-                    {/* ÉTAPE 3 — Résultat */}
-                    {step === 3 && results && (
-                        <div
-                            style={{
-                                display: "flex",
-                                flexDirection: "column",
-                                gap: 18,
-                            }}
-                        >
-                            <div
-                                style={{
-                                    textAlign: "center",
-                                    padding: "24px 20px",
-                                    background: "rgba(94,180,174,0.06)",
-                                    border: "1px solid rgba(94,180,174,0.2)",
-                                    borderRadius: 16,
-                                }}
-                            >
-                                <div
-                                    style={{
-                                        fontSize: 13,
-                                        fontWeight: 600,
-                                        color: "#6b7280",
-                                        marginBottom: 4,
-                                        textTransform: "uppercase",
-                                        letterSpacing: "0.08em",
-                                    }}
-                                >
-                                    Estimation totale
-                                </div>
-                                <div
-                                    style={{
-                                        fontSize: 44,
-                                        fontWeight: 900,
-                                        color: tealDark,
-                                        lineHeight: 1,
-                                    }}
-                                >
-                                    {totalPrice.toFixed(0)} €
-                                </div>
-                                <div
-                                    style={{
-                                        fontSize: 12,
-                                        color: "#9ca3af",
-                                        marginTop: 6,
-                                    }}
-                                >
-                                    Pour {results.length} membre
-                                    {results.length > 1 ? "s" : ""} · Saison{" "}
-                                    {SAISON}
-                                </div>
-                            </div>
+                {forfaits.length > 1 && (
+                    <div className="sh-field">
+                        <span className="sh-label">Forfait</span>
+                        <div className="sh-options">
+                            {forfaits.map((fk) => {
+                                const f = FORFAITS_PRICING[fk];
+                                return (
+                                    <button key={fk} type="button" className={`sh-option${m.forfait === fk ? " is-on" : ""}`} onClick={() => update({ forfait: fk })}>
+                                        <span className="sh-option-badge">{fk === "perfectionnement" ? "1h30" : "1h"}</span>
+                                        <span>
+                                            <span className="sh-option-t">{f.name}</span>
+                                            <span className="sh-option-d">{f.desc}</span>
+                                        </span>
+                                        <span className="sh-option-r">{f.price} €</span>
+                                    </button>
+                                );
+                            })}
+                        </div>
+                    </div>
+                )}
 
-                            {results.map((r) => (
-                                <div
-                                    key={r.index}
-                                    style={{
-                                        background: "white",
-                                        border: "1px solid #f0f0f0",
-                                        borderRadius: 12,
-                                        overflow: "hidden",
-                                    }}
-                                >
-                                    <div
-                                        style={{
-                                            padding: "10px 14px",
-                                            background: "#f8fafc",
-                                            borderBottom: "1px solid #f0f0f0",
-                                            display: "flex",
-                                            justifyContent: "space-between",
-                                            alignItems: "center",
-                                        }}
+                {m.forfait && (
+                    <div className="sh-field">
+                        <span className="sh-label">Formule · {FORFAITS_PRICING[m.forfait].name}</span>
+                        <div className="sh-seg" role="radiogroup" aria-label="Durée du forfait">
+                            {FORMULES.map((fo) => {
+                                const p = priceOf(m.forfait, fo.key);
+                                return (
+                                    <button
+                                        key={fo.key}
+                                        type="button"
+                                        role="radio"
+                                        aria-checked={m.formule === fo.key}
+                                        disabled={p === null}
+                                        className={m.formule === fo.key ? "is-on" : ""}
+                                        onClick={() => update({ formule: fo.key })}
                                     >
-                                        <span
-                                            style={{
-                                                fontWeight: 700,
-                                                fontSize: 14,
-                                                color: "rgb(15,23,42)",
-                                            }}
-                                        >
-                                            👤 Membre {r.index}
-                                        </span>
-                                        <span
-                                            style={{
-                                                fontWeight: 800,
-                                                fontSize: 16,
-                                                color: tealDark,
-                                            }}
-                                        >
-                                            {r.total.toFixed(0)} €
-                                        </span>
-                                    </div>
-                                    <div
-                                        style={{
-                                            padding: "12px 14px",
-                                            display: "flex",
-                                            flexDirection: "column",
-                                            gap: 7,
-                                        }}
-                                    >
-                                        {[
-                                            {
-                                                label: `Forfait ${r.forfaitName}`,
-                                                value: `${r.forfaitPrice} €`,
-                                                green: false,
-                                            },
-                                            {
-                                                label: `Cotisation${r.cotisationDiscount > 0 ? ` (−${r.cotisationDiscount * 100}%)` : ""}`,
-                                                value: `${r.cotisation.toFixed(0)} €`,
-                                                green: r.cotisationDiscount > 0,
-                                            },
-                                            {
-                                                label: "Licence FFE",
-                                                value: `${r.licence} €`,
-                                                green: false,
-                                            },
-                                            {
-                                                label: "Créneau",
-                                                value: r.reprise,
-                                                green: false,
-                                                muted: true,
-                                            },
-                                        ].map(
-                                            ({
-                                                label,
-                                                value,
-                                                green,
-                                                muted,
-                                            }) => (
-                                                <div
-                                                    key={label}
-                                                    style={{
-                                                        display: "flex",
-                                                        justifyContent:
-                                                            "space-between",
-                                                        alignItems: "center",
-                                                    }}
-                                                >
-                                                    <span
-                                                        style={{
-                                                            fontSize: 13,
-                                                            color: muted
-                                                                ? "#9ca3af"
-                                                                : "#6b7280",
-                                                        }}
-                                                    >
-                                                        {label}
-                                                    </span>
-                                                    <span
-                                                        style={{
-                                                            fontSize: 13,
-                                                            fontWeight: 600,
-                                                            color: green
-                                                                ? "#16a34a"
-                                                                : muted
-                                                                  ? "#9ca3af"
-                                                                  : "#374151",
-                                                        }}
-                                                    >
-                                                        {value}
-                                                    </span>
-                                                </div>
-                                            ),
-                                        )}
+                                        {fo.label}
+                                        <small>{p === null ? "non proposé" : `${p} €`}</small>
+                                    </button>
+                                );
+                            })}
+                        </div>
+                        <p className="sh-note" style={{ marginTop: 8 }}>
+                            {FORMULES.find((x) => x.key === m.formule)!.sub}
+                            {price !== null && <> · forfait <strong>{price} €</strong>, hors cotisation et licence</>}
+                        </p>
+                    </div>
+                )}
+
+                {reprises.length > 0 && (
+                    <div className="sh-field">
+                        <span className="sh-label">Créneaux possibles · facultatif</span>
+                        <p className="sh-help" style={{ margin: "-4px 0 10px" }}>
+                            Pour information : le prix ne dépend pas du créneau. Sous réserve de places lors de l&apos;inscription en ligne.
+                        </p>
+                        <div className="sh-days">
+                            {groupByDay(reprises).map((d) => (
+                                <div key={d.day} className="sh-day">
+                                    <span className="sh-day-n">{d.day}</span>
+                                    <div className="sh-slots">
+                                        {d.items.map((r) => (
+                                            <button
+                                                key={r.id}
+                                                type="button"
+                                                className={`sh-slot${m.reprise === r.id ? " is-on" : ""}`}
+                                                aria-pressed={m.reprise === r.id}
+                                                onClick={() => update({ reprise: m.reprise === r.id ? "" : r.id })}
+                                            >
+                                                <span className="sh-slot-t">{r.time}</span>
+                                                <span className="sh-slot-l">{lieuLabel(r)}</span>
+                                            </button>
+                                        ))}
                                     </div>
                                 </div>
                             ))}
-
-                            <div
-                                style={{
-                                    padding: "10px 12px",
-                                    background: "#fef9c3",
-                                    border: "1px solid #fde68a",
-                                    borderRadius: 8,
-                                    fontSize: 12,
-                                    color: "#92400e",
-                                    lineHeight: 1.5,
-                                }}
-                            >
-                                ⚠️ Simulation indicative. Les tarifs exacts sont
-                                confirmés lors de l&apos;inscription en ligne.
-                            </div>
-
-                            <div
-                                style={{
-                                    display: "flex",
-                                    flexDirection: "column",
-                                    gap: 10,
-                                }}
-                            >
-                                <a
-                                    href="https://cloud6.kavalog.fr/SHEVA/"
-                                    target="_blank"
-                                    rel="noopener noreferrer"
-                                    style={{
-                                        display: "block",
-                                        padding: "14px",
-                                        borderRadius: 10,
-                                        background: `linear-gradient(135deg, ${orange}, #f7931e)`,
-                                        color: "white",
-                                        fontWeight: 700,
-                                        fontSize: 15,
-                                        textAlign: "center",
-                                        textDecoration: "none",
-                                    }}
-                                >
-                                    🚀 S&apos;inscrire en ligne
-                                </a>
-                                <button
-                                    onClick={resetSimulator}
-                                    style={{
-                                        padding: "12px",
-                                        borderRadius: 10,
-                                        border: `1.5px solid ${teal}`,
-                                        background: "white",
-                                        color: tealDark,
-                                        fontWeight: 600,
-                                        fontSize: 14,
-                                        cursor: "pointer",
-                                    }}
-                                >
-                                    ↩ Nouvelle simulation
-                                </button>
-                            </div>
                         </div>
-                    )}
+                    </div>
+                )}
+            </div>
+        );
+        footer = (
+            <>
+                <button type="button" className="sh-btn sh-btn-line" onClick={back}>
+                    Retour
+                </button>
+                {isLast ? (
+                    <button type="button" className="sh-btn sh-btn-primary" disabled={!allReady} onClick={calc}>
+                        Calculer mon tarif
+                    </button>
+                ) : (
+                    <button type="button" className="sh-btn sh-btn-ink" disabled={!memberReady} onClick={() => setCurrent(current + 1)}>
+                        Membre suivant →
+                    </button>
+                )}
+            </>
+        );
+    }
+
+    if (step === "result" && results) {
+        body = (
+            <div className="sh-step">
+                <div className="sh-result">
+                    <p className="sh-result-k">Estimation totale</p>
+                    <p className="sh-result-v">{total.toFixed(0)} €</p>
+                    <p className="sh-result-s">
+                        {results.length} membre{results.length > 1 ? "s" : ""} · saison {SAISON}
+                    </p>
+                </div>
+                {results.map((r) => (
+                    <div key={r.index} className="sh-card">
+                        <div className="sh-card-head">
+                            <p className="sh-card-t">Membre {r.index}</p>
+                            <span className="sh-card-v">{r.total.toFixed(0)} €</span>
+                        </div>
+                        <ul className="sh-lines">
+                            <li>
+                                <span>
+                                    {r.forfaitName} · {r.formuleLabel}
+                                </span>
+                                <strong>{r.forfaitPrice} €</strong>
+                            </li>
+                            <li className={r.cotisationDiscount > 0 ? "is-discount" : ""}>
+                                <span>Cotisation{r.cotisationDiscount > 0 ? ` (−${r.cotisationDiscount * 100} %)` : ""}</span>
+                                <strong>{r.cotisation.toFixed(0)} €</strong>
+                            </li>
+                            <li>
+                                <span>Licence FFE</span>
+                                <strong>{r.licence} €</strong>
+                            </li>
+                            <li className="is-muted">
+                                <span>Créneau</span>
+                                <strong>{r.reprise}</strong>
+                            </li>
+                        </ul>
+                    </div>
+                ))}
+                <p className="sh-note">
+                    Simulation indicative : les tarifs exacts sont confirmés lors de l&apos;inscription en ligne. Paiement en 1× ou 4× sans frais (min. 500 €).
+                </p>
+            </div>
+        );
+        footer = (
+            <div className="sh-actions" style={{ width: "100%" }}>
+                <a href={ACCOUNT} target="_blank" rel="noopener noreferrer" className="sh-btn sh-btn-primary sh-btn-full">
+                    S&apos;inscrire en ligne →
+                </a>
+                <div style={{ display: "flex", gap: 10 }}>
+                    <button type="button" className="sh-btn sh-btn-line" style={{ flex: 1 }} onClick={back}>
+                        Modifier
+                    </button>
+                    <button type="button" className="sh-btn sh-btn-line" style={{ flex: 1 }} onClick={reset}>
+                        Nouvelle simulation
+                    </button>
                 </div>
             </div>
-        </>
+        );
+    }
+
+    return (
+        <Sheet
+            kicker="Simulateur de tarif"
+            title={step === "result" ? "Votre estimation" : step === "member" ? (n > 1 ? `Membre ${current + 1} sur ${n}` : "Le cavalier") : "Simuler mon inscription"}
+            subtitle={`Estimation indicative · saison ${SAISON}`}
+            progress={progress}
+            onClose={close}
+            onBack={step === "count" ? undefined : back}
+            footer={footer}
+            scrollKey={`${step}-${current}`}
+        >
+            {body}
+        </Sheet>
     );
 }
