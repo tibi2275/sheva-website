@@ -12,6 +12,35 @@ import type { Article } from "@/components/NewsCarousel";
 
 export const articles: Article[] = [
     {
+        date: "Décembre 2026",
+        tag: "Nouveau",
+        title: "Les vacances de Noël arrivent : planning adapté 🎄",
+        excerpt:
+            "Du 21 décembre au 3 janvier, le club passe en planning spécial vacances. Retrouvez toutes les reprises de vacances, poneys et chevaux, sur les deux semaines.",
+        body: `🎄 Les vacances de Noël approchent !
+
+Du lundi 21 décembre 2026 au dimanche 3 janvier 2027, les reprises habituelles laissent la place au planning spécial vacances, sur deux semaines :
+- Semaine 1 : du 21 au 27 décembre
+- Semaine 2 : du 28 décembre au 3 janvier
+
+🐴 Des reprises de vacances pour les poneys et les chevaux, du Galop 0 au Galop 7, dans le petit et le grand manège.
+
+📝 Pensez à vous inscrire depuis votre espace personnel (bouton Mon compte), avec vos bons vacances ou à l'unité.
+
+👇 Le planning complet est à consulter juste en dessous.
+
+Toute l'équipe SHEVA vous souhaite de très belles fêtes ✨`,
+        img: "/images/Images-illustrations/shevaneige.jpg",
+        links: [
+            {
+                label: "📋 Planning des vacances (PDF)",
+                href: "/PDF_docs/Reprises_Vacances_Noel_2026-2027.pdf",
+            },
+            { label: "📅 Calendrier des vacances", href: "/planning#calendrier" },
+        ],
+    },
+
+    {
         date: "Octobre 2026",
         title: "Le Challenge SHEVA 2026-2027 est lancé ! 🏆",
         excerpt:

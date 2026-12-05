@@ -402,16 +402,7 @@ export const currentAnnouncement: Announcement = {
                 📝 <strong>Pensez à vous inscrire</strong>{" "}
                 aux reprises de
                 vacances depuis votre espace personnel, avec vos bons vacances
-                ou à l&apos;unité.{" "}
-                <a
-                    href={assetPath("/PDF_docs/Notice_inscr_reprises_vac.pdf")}
-                    target="_blank"
-                    rel="noopener noreferrer"
-                    style={linkStyle}
-                >
-                    Voir la notice d&apos;inscription
-                </a>
-                .
+                ou à l&apos;unité.
             </span>
             <br />
             <br />
