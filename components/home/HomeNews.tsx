@@ -157,7 +157,7 @@ function ArticleModal({ article, onClose }: { article: Article; onClose: () => v
                     {article.links && article.links.length > 0 && (
                         <div style={{ display: "grid", gridTemplateColumns: "repeat(auto-fit, minmax(170px, 1fr))", gap: 8, marginTop: 24 }}>
                             {article.links.map((l) => (
-                                <a key={l.href} href={assetPath(l.href)} target="_blank" rel="noopener noreferrer" style={{ display: "block", padding: "12px 14px", borderRadius: 12, border: "1.5px solid #5EB4AE", color: "#2E6E73", fontSize: 14, fontWeight: 700, textAlign: "center", textDecoration: "none" }}>
+                                <a key={l.href} href={assetPath(l.href)} {...(/\.pdf($|#)/i.test(l.href) || l.href.startsWith("http") ? { target: "_blank", rel: "noopener noreferrer" } : {})} style={{ display: "block", padding: "12px 14px", borderRadius: 12, border: "1.5px solid #5EB4AE", color: "#2E6E73", fontSize: 14, fontWeight: 700, textAlign: "center", textDecoration: "none" }}>
                                     {l.label}
                                 </a>
                             ))}
