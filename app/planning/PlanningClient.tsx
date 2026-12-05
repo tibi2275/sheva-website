@@ -3,27 +3,20 @@
 import { Nav } from "@/components/Nav";
 import { Footer } from "@/components/Footer";
 import Link from "next/link";
-import { useState, useEffect, useCallback } from "react";
+import { useState, useEffect, type ReactNode } from "react";
 import { assetPath } from "@/lib/assetPath";
-import React from "react";
 import { TrouverReprise } from "@/components/TrouverReprise";
 import { Simulateur } from "@/components/Simulateur";
+import { Reveal } from "@/components/home/Reveal";
 import PlanningHebdo from "./PlanningHebdo";
-import {
-    REPRISES_BY_LEVEL,
-    FORFAITS_PRICING,
-    COTISATIONS,
-} from "@/lib/planning-data";
-
-import {
-    teal,
-    tealDark,
-    orange,
-    SAISON,
-    SAISON_DEBUT,
-    SAISON_FIN,
-} from "@/lib/theme";
+import { COTISATIONS } from "@/lib/planning-data";
+import { SAISON, SAISON_DEBUT, SAISON_FIN } from "@/lib/theme";
 import { PageHero } from "@/components/PageHero";
+import "@/components/home/home.css";
+import "@/components/centre/centre.css";
+import "@/components/planning/planning.css";
+
+// ─── DONNÉES ──────────────────────────────────────────────────────────────────
 
 // Vacances scolaires
 // `pdf` (facultatif) : planning des reprises de vacances, affiché sous les dates
@@ -234,53 +227,81 @@ const TARIFS_ACTIVITES = [
 
 // REPRISES_BY_LEVEL, FORFAITS_PRICING importés depuis lib/planning-data.ts
 
-// ═══════════════════════════════════════════════════════════════════════════════
-// SUB-COMPONENTS
-// ═══════════════════════════════════════════════════════════════════════════════
+const CGV = "/PDF_docs/Conditions Generales de Vente.pdf";
 
-function SectionHeader({ label, title }: { label: string; title: string }) {
+const NOTES = [
+    {
+        title: "Inscriptions en ligne",
+        text: "Inscriptions et désinscriptions depuis votre espace personnel. L'annulation est obligatoire en cas d'imprévu.",
+    },
+    {
+        title: "Délai d'annulation",
+        text: "Annulation possible jusqu'à 24h avant la reprise. Au-delà, aucun bon n'est généré (prévenez-nous quand même).",
+    },
+    {
+        title: "Bons de récupération",
+        text: "Une annulation à temps génère un bon de récupération. Maximum 6 bons par an. Inscriptions en ligne.",
+    },
+    {
+        title: "Bons vacances",
+        text: "Les bons dédiés aux vacances sont uniquement utilisables pendant les vacances scolaires.",
+    },
+];
+
+const ENGAGEMENTS = [
+    "Consultez les CGV pour les conditions de vente complètes.",
+    "Aucun remboursement des forfaits, cotisation et licence, quelle que soit la raison d'interruption.",
+    "Aucun remboursement en cas d'abandon en cours d'année.",
+    "Conseil : forfait semestriel recommandé pour les jeunes cavaliers débutants.",
+    "Le choix du niveau sans validation SHEVA est sous la responsabilité de l'adhérent.",
+    "Activités ponctuelles : pas de remboursement si annulation < 48h. Si ≥ 48h : remboursement ou avoir avec frais.",
+];
+
+const COTIS_ROWS = [
+    { label: "Cotisation adhérent -16 ans", val: COTISATIONS.under16 },
+    { label: "Cotisation adhérent +16 ans", val: COTISATIONS.over16 },
+    { label: "Licence FFE -18 ans", val: COTISATIONS.licenceUnder18 },
+    { label: "Licence FFE +18 ans", val: COTISATIONS.licenceOver18 },
+];
+
+const SLOTS = [
+    { key: "annuel" as const, label: "Annuel", sub: "août → juillet" },
+    { key: "s1" as const, label: "1er semestre", sub: "août → jan" },
+    { key: "s2" as const, label: "2nd semestre", sub: "jan → juillet" },
+];
+
+// ─── PETITS COMPOSANTS ────────────────────────────────────────────────────────
+
+function Head({ title, lead, children }: { title: string; lead?: ReactNode; children?: ReactNode }) {
     return (
-        <div style={{ marginBottom: 40 }}>
-            <p
-                style={{
-                    fontSize: 11,
-                    fontWeight: 700,
-                    letterSpacing: "0.12em",
-                    textTransform: "uppercase",
-                    color: teal,
-                    marginBottom: 8,
-                    textAlign: "center",
-                }}
-            >
-                {label}
-            </p>
-            <h2
-                style={{
-                    fontSize: 28,
-                    fontWeight: 700,
-                    color: "rgb(15,23,42)",
-                    textAlign: "center",
-                }}
-            >
-                {title}
-            </h2>
-        </div>
+        <Reveal>
+            <div className="ct-head">
+                <div>
+                    <h2 className="hm-h2 hm-display">{title}</h2>
+                    {lead && <p className="ct-lead">{lead}</p>}
+                </div>
+                {children}
+            </div>
+        </Reveal>
     );
 }
 
-
-// TrouverReprise et Simulateur importés depuis @/components/
+function PdfLink({ href, children, light = false }: { href: string; children: ReactNode; light?: boolean }) {
+    return (
+        <a href={assetPath(href)} target="_blank" rel="noopener noreferrer" className={`hm-btn pl-btn-line${light ? " is-light" : ""}`}>
+            {children} <span className="pl-pdf">PDF</span>
+        </a>
+    );
+}
 
 // ═══════════════════════════════════════════════════════════════════════════════
-// PAGE PRINCIPALE
+// PAGE
 // ═══════════════════════════════════════════════════════════════════════════════
 
 export default function PlanningClient() {
     const [simOpen, setSimOpen] = useState(false);
     const [finderOpen, setFinderOpen] = useState(false);
-    const [activeTab, setActiveTab] = useState<"forfaits" | "activites">(
-        "forfaits",
-    );
+    const [activeTab, setActiveTab] = useState<"forfaits" | "activites">("forfaits");
 
     useEffect(() => {
         document.body.style.overflow = simOpen || finderOpen ? "hidden" : "";
@@ -292,8 +313,8 @@ export default function PlanningClient() {
     return (
         <>
             <Nav transparent />
-            <main style={{ background: "#fafbfb", minHeight: "100vh" }}>
-                {/* ── HERO ─────────────────────────────────────────────────── */}
+            <main className="pl-page">
+                {/* ── HERO ── */}
                 <PageHero
                     crumbs={[{ label: "Planning & Tarifs" }]}
                     title="Planning & Tarifs"
@@ -318,1941 +339,377 @@ export default function PlanningClient() {
                     ]}
                 />
 
-                {/* ── PLANNING ──────────────────────────────────────────────── */}
-                <section id="planning" style={{ padding: "64px 0" }}>
-                    <div
-                        style={{
-                            maxWidth: 1100,
-                            margin: "0 auto",
-                            padding: "0 24px",
-                        }}
-                    >
-                        <SectionHeader
-                            label="HORAIRES"
+                {/* ── PLANNING ── */}
+                <section id="planning" className="ct-sec">
+                    <div className="hm-wrap">
+                        <Head
                             title="Planning des reprises"
-                        />
-
-                        <div
-                            style={{
-                                padding: "14px 20px",
-                                background: "white",
-                                border: "1px solid rgba(94,180,174,0.2)",
-                                borderRadius: 12,
-                                marginBottom: 28,
-                                textAlign: "center",
-                                fontSize: 14,
-                                color: "#374151",
-                            }}
+                            lead={
+                                <>
+                                    <strong>Saison {SAISON}</strong> : du {SAISON_DEBUT} au {SAISON_FIN}. Filtrez par niveau pour voir vos créneaux.
+                                </>
+                            }
                         >
-                            <strong>Saison {SAISON} :</strong> Du {SAISON_DEBUT}{" "}
-                            au {SAISON_FIN}
-                            <span style={{ color: "#9ca3af", margin: "0 8px" }}>
-                                ·
-                            </span>
-                        </div>
-                        <div
-                            style={{
-                                padding: "14px 20px",
-                                background: "rgba(94, 180, 174, 0.15)",
-                                border: "1px solid rgba(94,180,174,0.2)",
-                                borderRadius: 12,
-                                marginBottom: 28,
-                                textAlign: "center",
-                                fontSize: 14,
-                                color: "#374151",
-                            }}
-                        >
-                            <strong>Note : </strong>
+                            <PdfLink href="/PDF_docs/Planning_Hebdo_SHEVA_vdef.pdf">Planning hebdo</PdfLink>
+                        </Head>
 
-                            <em style={{ color: "#6b7280" }}>
-                                Les derniers cours de la saison 2025-2026 ont
-                                lieu la semaine du 29 juin au 5 juillet.
-                            </em>
-                        </div>
-                        <div
-                            style={{
-                                background: "white",
-                                borderRadius: 16,
-                                padding: "20px 8px",
-                                border: "1px solid #f0f0f0",
-                                boxShadow: "0 1px 4px rgba(0,0,0,0.06)",
-                                marginBottom: 32,
-                            }}
-                        >
-                            <PlanningHebdo />
-                        </div>
+                        <Reveal delay={60}>
+                            <p className="pl-note">
+                                <span className="pl-note-k">Note</span>
+                                Les derniers cours de la saison 2025-2026 ont lieu la semaine du 29 juin au 5 juillet.
+                            </p>
+                        </Reveal>
 
-                        {/* PDF Planning */}
-                        <div style={{ marginBottom: 16, textAlign: "center" }}>
-                            <a
-                                href={assetPath(
-                                    "/PDF_docs/Planning_Hebdo_SHEVA_vdef.pdf",
-                                )}
-                                target="_blank"
-                                rel="noopener noreferrer"
-                                style={{
-                                    display: "inline-flex",
-                                    alignItems: "center",
-                                    gap: 10,
-                                    padding: "12px 22px",
-                                    borderRadius: 10,
-                                    border: `1.5px solid ${teal}`,
-                                    textDecoration: "none",
-                                    color: tealDark,
-                                    background: "#f0fafa",
-                                    fontWeight: 700,
-                                    fontSize: 13,
-                                    transition:
-                                        "background 0.2s, transform 0.15s",
-                                }}
-                                onMouseEnter={(e) => {
-                                    e.currentTarget.style.background =
-                                        "#e0f5f4";
-                                    e.currentTarget.style.transform =
-                                        "translateY(-1px)";
-                                }}
-                                onMouseLeave={(e) => {
-                                    e.currentTarget.style.background =
-                                        "#f0fafa";
-                                    e.currentTarget.style.transform =
-                                        "translateY(0)";
-                                }}
-                            >
-                                <span style={{ fontSize: 18 }}>📅</span>
-                                Consulter le planning hebdomadaire (PDF)
-                            </a>
-                        </div>
-
-                        {/* Calendrier vacances + forfaits */}
-                        <div id="calendrier" className="planning-cal-grid">
-                            <div
-                                style={{
-                                    background: "white",
-                                    borderRadius: 16,
-                                    padding: "24px",
-                                    border: "1px solid #f0f0f0",
-                                    boxShadow: "0 1px 4px rgba(0,0,0,0.06)",
-                                }}
-                            >
-                                <div
-                                    style={{
-                                        display: "flex",
-                                        alignItems: "center",
-                                        gap: 10,
-                                        marginBottom: 20,
-                                    }}
-                                >
-                                    <span style={{ fontSize: 20 }}>📅</span>
-                                    <h3
-                                        style={{
-                                            fontSize: 16,
-                                            fontWeight: 700,
-                                            color: "rgb(15,23,42)",
-                                            margin: 0,
-                                        }}
-                                    >
-                                        Calendrier des vacances - Saison
-                                        2026-2027
-                                    </h3>
-                                </div>
-                                <div
-                                    style={{
-                                        display: "flex",
-                                        flexDirection: "column",
-                                    }}
-                                >
-                                    {VACANCES.map((v, i) => (
-                                        <div
-                                            key={i}
-                                            style={{
-                                                padding: "12px 0",
-                                                borderBottom:
-                                                    i < VACANCES.length - 1
-                                                        ? "1px solid #f3f4f6"
-                                                        : "none",
-                                            }}
-                                        >
-                                            <div
-                                                style={{
-                                                    display: "flex",
-                                                    alignItems: "center",
-                                                    gap: 8,
-                                                    flexWrap: "wrap" as const,
-                                                    marginBottom: 4,
-                                                }}
-                                            >
-                                                <span
-                                                    style={{
-                                                        fontSize: 13,
-                                                        fontWeight: 600,
-                                                        color: "rgb(15,23,42)",
-                                                    }}
-                                                >
-                                                    {v.nom}
-                                                </span>
-                                                {v.detail && (
-                                                    <span
-                                                        style={{
-                                                            fontSize: 11,
-                                                            fontWeight: 600,
-                                                            padding: "2px 8px",
-                                                            borderRadius: 20,
-                                                            background:
-                                                                v.type ===
-                                                                "vacances"
-                                                                    ? "#fef3c7"
-                                                                    : v.type ===
-                                                                        "fin"
-                                                                      ? "#fee2e2"
-                                                                      : "rgba(94,180,174,0.1)",
-                                                            color:
-                                                                v.type ===
-                                                                "vacances"
-                                                                    ? "#92400e"
-                                                                    : v.type ===
-                                                                        "fin"
-                                                                      ? "#991b1b"
-                                                                      : tealDark,
-                                                        }}
-                                                    >
-                                                        {v.detail}
-                                                    </span>
-                                                )}
-                                            </div>
-                                            <div
-                                                style={{
-                                                    fontSize: 12,
-                                                    color: "#9ca3af",
-                                                }}
-                                            >
-                                                {v.dates}
-                                            </div>
-
-                                            {v.pdf && (
-                                                <a
-                                                    href={assetPath(v.pdf)}
-                                                    target="_blank"
-                                                    rel="noopener noreferrer"
-                                                    style={{
-                                                        fontSize: 12,
-                                                        color: orange,
-                                                        fontWeight: 600,
-                                                        textDecoration: "none",
-                                                        display: "inline-block",
-                                                        marginTop: 4,
-                                                    }}
-                                                >
-                                                    📋 Voir le planning des reprises (PDF) →
-                                                </a>
-                                            )}
-                                        </div>
-                                    ))}
-                                </div>
+                        <Reveal delay={100}>
+                            <div className="pl-hebdo">
+                                <PlanningHebdo />
                             </div>
+                        </Reveal>
+                    </div>
+                </section>
 
-                            <div
-                                style={{
-                                    background: "white",
-                                    borderRadius: 16,
-                                    padding: "24px",
-                                    border: "1px solid #f0f0f0",
-                                    boxShadow: "0 1px 4px rgba(0,0,0,0.06)",
-                                }}
-                            >
-                                <div
-                                    style={{
-                                        display: "flex",
-                                        alignItems: "center",
-                                        gap: 10,
-                                        marginBottom: 20,
-                                    }}
-                                >
-                                    <span style={{ fontSize: 20 }}>💰</span>
-                                    <h3
-                                        style={{
-                                            fontSize: 16,
-                                            fontWeight: 700,
-                                            color: "rgb(15,23,42)",
-                                            margin: 0,
-                                        }}
-                                    >
-                                        Calendrier des forfaits - Saison
-                                        2026-2027
-                                    </h3>
+                {/* ── CALENDRIER ── */}
+                <section id="calendrier" className="ct-sec ct-sec-mist">
+                    <div className="hm-wrap">
+                        <Head title={`Calendrier ${SAISON}`} lead="Les vacances scolaires et les dates de chaque forfait, d'un coup d'œil." />
+
+                        <div className="pl-cal">
+                            <Reveal delay={80}>
+                                <div className="pl-card">
+                                    <p className="pl-kicker">Vacances scolaires</p>
+                                    <ol className="pl-timeline">
+                                        {VACANCES.map((v) => (
+                                            <li key={v.nom} className={`is-${v.type}`}>
+                                                <span className="pl-tl-dot" aria-hidden />
+                                                <div className="pl-tl-body">
+                                                    <p className="pl-tl-t">
+                                                        {v.nom}
+                                                        {v.detail && <span className="pl-tl-tag">{v.detail}</span>}
+                                                    </p>
+                                                    <p className="pl-tl-d">{v.dates}</p>
+                                                    {v.pdf && (
+                                                        <a href={assetPath(v.pdf)} target="_blank" rel="noopener noreferrer" className="pl-tl-pdf">
+                                                            Planning des reprises <span className="pl-pdf">PDF</span>
+                                                        </a>
+                                                    )}
+                                                </div>
+                                            </li>
+                                        ))}
+                                    </ol>
                                 </div>
-                                <div
-                                    style={{
-                                        display: "flex",
-                                        flexDirection: "column",
-                                        gap: 12,
-                                    }}
-                                >
+                            </Reveal>
+
+                            <Reveal delay={120}>
+                                <div className="pl-cal-side">
+                                    <p className="pl-kicker">Les forfaits</p>
                                     {FORFAITS_CAL.map((f, i) => (
-                                        <div
-                                            key={i}
-                                            style={{
-                                                padding: "14px",
-                                                background: "#f8fafc",
-                                                borderRadius: 10,
-                                                border: "1px solid #f0f0f0",
-                                            }}
-                                        >
-                                            <div
-                                                style={{
-                                                    display: "flex",
-                                                    alignItems: "center",
-                                                    gap: 8,
-                                                    flexWrap: "wrap" as const,
-                                                    marginBottom: 6,
-                                                }}
-                                            >
-                                                <span
-                                                    style={{
-                                                        fontSize: 13,
-                                                        fontWeight: 700,
-                                                        color: "rgb(15,23,42)",
-                                                    }}
-                                                >
-                                                    {f.nom}
-                                                </span>
+                                        <div key={f.nom} className={`pl-forfait${i === 0 ? " is-main" : ""}`}>
+                                            <p className="pl-forfait-t hm-display">{f.nom}</p>
+                                            <p className="pl-forfait-d">{f.dates}</p>
+                                            <div className="pl-forfait-b">
                                                 {f.badges.map((b) => (
-                                                    <span
-                                                        key={b}
-                                                        style={{
-                                                            fontSize: 11,
-                                                            fontWeight: 700,
-                                                            padding: "2px 8px",
-                                                            borderRadius: 20,
-                                                            background:
-                                                                "rgba(94,180,174,0.1)",
-                                                            color: tealDark,
-                                                        }}
-                                                    >
-                                                        {b}
-                                                    </span>
+                                                    <span key={b}>{b}</span>
                                                 ))}
                                             </div>
-                                            <div
-                                                style={{
-                                                    fontSize: 12,
-                                                    color: "#6b7280",
-                                                }}
-                                            >
-                                                {f.dates}
-                                            </div>
                                         </div>
                                     ))}
+                                    <div className="pl-points">
+                                        <p className="pl-kicker pl-kicker-orange">Points importants</p>
+                                        <ul className="pl-list">
+                                            <li>Planning spécial pendant les vacances scolaires (hors Toussaint).</li>
+                                            <li>Inscriptions aux reprises de vacances sur votre espace personnel.</li>
+                                            <li>Les bons vacances ne s&apos;utilisent pas hors vacances.</li>
+                                        </ul>
+                                    </div>
                                 </div>
-                                <div
-                                    style={{
-                                        marginTop: 16,
-                                        padding: "12px 14px",
-                                        background: "#f0fdf4",
-                                        border: "1px solid #bbf7d0",
-                                        borderRadius: 10,
-                                        fontSize: 12,
-                                        color: "#15803d",
-                                        lineHeight: 1.6,
-                                    }}
-                                >
-                                    <strong>Points importants :</strong>
-                                    <br />
-                                    Planning spécial pendant les vacances
-                                    scolaires (hors Toussaint).
-                                    <br />
-                                    Inscriptions aux reprises de vacances sur
-                                    votre espace personnel.
-                                    <br />
-                                    Les bons vacances ne s'utilisent pas hors
-                                    vacances.
-                                </div>
-                            </div>
+                            </Reveal>
                         </div>
 
-                        {/* Notes importantes */}
-                        <div
-                            style={{
-                                marginTop: 28,
-                                background: "white",
-                                borderRadius: 16,
-                                padding: "24px",
-                                border: "1px solid #f0f0f0",
-                                boxShadow: "0 1px 4px rgba(0,0,0,0.06)",
-                            }}
+                        <Reveal delay={100}>
+                            <h3 className="pl-sub hm-display">Informations importantes</h3>
+                        </Reveal>
+                        <div className="pl-notes">
+                            {NOTES.map((n, i) => (
+                                <Reveal key={n.title} delay={100 + i * 40}>
+                                    <div className="pl-notecard">
+                                        <span className="pl-notecard-n hm-display">{String(i + 1).padStart(2, "0")}</span>
+                                        <p className="pl-notecard-t">{n.title}</p>
+                                        <p className="pl-notecard-d">{n.text}</p>
+                                    </div>
+                                </Reveal>
+                            ))}
+                        </div>
+                        <Reveal delay={120}>
+                            <p className="pl-more">
+                                Toutes les informations importantes à connaître avant de vous inscrire sont disponibles dans la page{" "}
+                                <Link href="/infos" className="faq-link">
+                                    Infos pratiques
+                                </Link>
+                                .
+                            </p>
+                        </Reveal>
+                    </div>
+                </section>
+
+                {/* ── TARIFS ── */}
+                <section id="tarifs" className="ct-sec">
+                    <div className="hm-wrap">
+                        <Head
+                            title="Nos tarifs"
+                            lead={
+                                <>
+                                    Tarifs valables pour la saison {SAISON}. Consultez nos{" "}
+                                    <a href={assetPath(CGV)} target="_blank" rel="noopener noreferrer" className="faq-link">
+                                        CGV
+                                    </a>{" "}
+                                    pour les conditions de remboursement.
+                                </>
+                            }
                         >
-                            <h3
-                                style={{
-                                    fontSize: 16,
-                                    fontWeight: 700,
-                                    color: "rgb(15,23,42)",
-                                    marginBottom: 16,
-                                    textAlign: "center",
-                                }}
-                            >
-                                📝 Informations importantes
-                            </h3>
-                            <div className="planning-notes-grid">
+                            <button type="button" className="hm-btn hm-btn-primary" onClick={() => setSimOpen(true)}>
+                                Simuler mon tarif <span className="hm-arrow">→</span>
+                            </button>
+                        </Head>
+
+                        <Reveal delay={60}>
+                            <div className="pl-tabs" role="tablist" aria-label="Type de tarifs">
                                 {[
-                                    {
-                                        icon: "📱",
-                                        title: "Inscriptions en ligne",
-                                        text: "Inscriptions et désinscriptions depuis votre espace personnel. L'annulation est obligatoire en cas d'imprévu.",
-                                    },
-                                    {
-                                        icon: "⏰",
-                                        title: "Délai d'annulation",
-                                        text: "Annulation possible jusqu'à 24h avant la reprise. Au-delà, aucun bon n'est généré (prévenez-nous quand même).",
-                                    },
-                                    {
-                                        icon: "🔄",
-                                        title: "Bons de récupération",
-                                        text: "Une annulation à temps génère un bon de récupération. Maximum 6 bons par an. Inscriptions en ligne.",
-                                    },
-                                    {
-                                        icon: "🎯",
-                                        title: "Bons vacances",
-                                        text: "Les bons dédiés aux vacances sont uniquement utilisables pendant les vacances scolaires.",
-                                    },
-                                ].map(({ icon, title, text }) => (
-                                    <div
-                                        key={title}
-                                        style={{
-                                            display: "flex",
-                                            gap: 12,
-                                            alignItems: "flex-start",
-                                        }}
+                                    { id: "forfaits" as const, label: "Forfaits & cotisations" },
+                                    { id: "activites" as const, label: "Activités ponctuelles" },
+                                ].map((t) => (
+                                    <button
+                                        key={t.id}
+                                        type="button"
+                                        role="tab"
+                                        aria-selected={activeTab === t.id}
+                                        className={`pl-tab${activeTab === t.id ? " is-on" : ""}`}
+                                        onClick={() => setActiveTab(t.id)}
                                     >
-                                        <span
-                                            style={{
-                                                fontSize: 20,
-                                                flexShrink: 0,
-                                            }}
-                                        >
-                                            {icon}
-                                        </span>
-                                        <div>
-                                            <div
-                                                style={{
-                                                    fontSize: 13,
-                                                    fontWeight: 700,
-                                                    color: "rgb(15,23,42)",
-                                                    marginBottom: 4,
-                                                }}
-                                            >
-                                                {title}
-                                            </div>
-                                            <div
-                                                style={{
-                                                    fontSize: 13,
-                                                    color: "#6b7280",
-                                                    lineHeight: 1.55,
-                                                }}
-                                            >
-                                                {text}
-                                            </div>
+                                        {t.label}
+                                    </button>
+                                ))}
+                            </div>
+                        </Reveal>
+
+                        {activeTab === "forfaits" && (
+                            <div className="pl-panel">
+                                <p className="pl-updated">Tarifs des forfaits, cotisations et licences. Mis à jour 10/04/2026.</p>
+
+                                {TARIFS_FORFAITS.map((cat) => (
+                                    <div key={cat.categorie} className="pl-cat">
+                                        <h3 className="pl-cat-t hm-display">{cat.categorie}</h3>
+                                        <div className="pl-prices">
+                                            {cat.items.map((item) => (
+                                                <div key={item.nom} className={`pl-price is-${cat.categorie.toLowerCase()}`}>
+                                                    <div className="pl-price-head">
+                                                        <p className="pl-price-t hm-display">{item.nom}</p>
+                                                        <p className="pl-price-d">{item.desc}</p>
+                                                        {item.note && <p className="pl-price-note">{item.note}</p>}
+                                                    </div>
+                                                    <ul className="pl-slots">
+                                                        {SLOTS.map((s) => {
+                                                            const slot = item[s.key];
+                                                            const none = slot.prix === null;
+                                                            return (
+                                                                <li key={s.key} className={none ? "is-none" : ""}>
+                                                                    <span className="pl-slot-l">
+                                                                        {s.label}
+                                                                        <small>{none ? s.sub : slot.seances}</small>
+                                                                    </span>
+                                                                    <span className="pl-slot-p hm-display">{none ? "—" : `${slot.prix} €`}</span>
+                                                                </li>
+                                                            );
+                                                        })}
+                                                    </ul>
+                                                </div>
+                                            ))}
                                         </div>
                                     </div>
                                 ))}
-                                <p
-                                    style={{
-                                        gridColumn: "1 / -1",
-                                        fontSize: 12,
-                                        color: "#9ca3af",
-                                        textAlign: "center",
-                                        marginTop: 12,
-                                    }}
-                                >
-                                    Toutes les informations importantes à
-                                    connaitre avant de vous inscrire sont
-                                    disponibles dans la page{" "}
-                                    <a href="/infos" style={{ color: teal }}>
-                                        Infos Pratiques
-                                    </a>
-                                </p>
-                            </div>
-                        </div>
-                    </div>
-                </section>
 
-                {/* ── TARIFS ────────────────────────────────────────────────── */}
-                <section
-                    id="tarifs"
-                    style={{ padding: "64px 0", background: "white" }}
-                >
-                    <div
-                        style={{
-                            maxWidth: 1100,
-                            margin: "0 auto",
-                            padding: "0 24px",
-                        }}
-                    >
-                        <SectionHeader label="TARIFS" title="Nos Tarifs" />
-
-                        {/* Bouton simulateur */}
-                        <div
-                            style={{
-                                textAlign: "center",
-                                marginTop: -24,
-                                marginBottom: 20,
-                            }}
-                        >
-                            <button
-                                onClick={() => setSimOpen(true)}
-                                style={{
-                                    display: "inline-flex",
-                                    alignItems: "center",
-                                    gap: 8,
-                                    padding: "10px 22px",
-                                    borderRadius: 50,
-                                    border: "none",
-                                    background: `linear-gradient(135deg, ${teal}, ${tealDark})`,
-                                    color: "white",
-                                    fontWeight: 700,
-                                    fontSize: 14,
-                                    cursor: "pointer",
-                                    boxShadow:
-                                        "0 4px 16px rgba(94,180,174,0.35)",
-                                    transition:
-                                        "transform 0.2s, box-shadow 0.2s",
-                                }}
-                                onMouseEnter={(e) => {
-                                    e.currentTarget.style.transform =
-                                        "translateY(-2px)";
-                                    e.currentTarget.style.boxShadow =
-                                        "0 8px 24px rgba(94,180,174,0.45)";
-                                }}
-                                onMouseLeave={(e) => {
-                                    e.currentTarget.style.transform =
-                                        "translateY(0)";
-                                    e.currentTarget.style.boxShadow =
-                                        "0 4px 16px rgba(94,180,174,0.35)";
-                                }}
-                            >
-                                🧮 Simuler mon tarif
-                            </button>
-                        </div>
-
-                        <p
-                            style={{
-                                textAlign: "center",
-                                fontSize: 14,
-                                color: "#6b7280",
-                                marginBottom: 0,
-                                marginTop: 0,
-                            }}
-                        >
-                            Tarifs valables pour la saison {SAISON}. Consultez
-                            nos{" "}
-                            <a
-                                href={assetPath(
-                                    "/PDF_docs/Conditions Generales de Vente.pdf",
-                                )}
-                                style={{
-                                    color: teal,
-                                    fontWeight: 600,
-                                    textDecoration: "none",
-                                }}
-                            >
-                                CGV
-                            </a>{" "}
-                            pour les conditions de remboursement.
-                        </p>
-
-                        {/* Onglets */}
-                        <div
-                            style={{
-                                display: "flex",
-                                justifyContent: "center",
-                                gap: 8,
-                                margin: "24px 0",
-                            }}
-                        >
-                            {[
-                                {
-                                    id: "forfaits" as const,
-                                    label: "🎫 Forfaits",
-                                },
-                                {
-                                    id: "activites" as const,
-                                    label: "🎯 Tarifs activités",
-                                },
-                            ].map((tab) => (
-                                <button
-                                    key={tab.id}
-                                    onClick={() => setActiveTab(tab.id)}
-                                    style={{
-                                        padding: "10px 20px",
-                                        borderRadius: 10,
-                                        border:
-                                            activeTab === tab.id
-                                                ? `2px solid ${teal}`
-                                                : "2px solid #e5e7eb",
-                                        background:
-                                            activeTab === tab.id
-                                                ? teal
-                                                : "white",
-                                        color:
-                                            activeTab === tab.id
-                                                ? "white"
-                                                : "#374151",
-                                        fontWeight: 700,
-                                        fontSize: 14,
-                                        cursor: "pointer",
-                                        transition: "all 0.15s",
-                                    }}
-                                >
-                                    {tab.label}
-                                </button>
-                            ))}
-                        </div>
-
-                        {/* Forfaits annuels */}
-                        {activeTab === "forfaits" && (
-                            <div>
-                                {/* Tableau compact forfaits */}
-                                <p
-                                    style={{
-                                        textAlign: "center",
-                                        fontSize: 13,
-                                        color: "#6b7280",
-                                        marginBottom: 28,
-                                    }}
-                                >
-                                    Tarifs des forfaits, cotisations et
-                                    licences. Mis à jour 10/04/2026.
-                                    <br />
-                                </p>
-                                <div
-                                    style={{
-                                        overflowX: "auto",
-                                        borderRadius: 12,
-                                        border: "1px solid #e5e7eb",
-                                        marginBottom: 20,
-                                    }}
-                                >
-                                    <table
-                                        style={{
-                                            width: "100%",
-                                            borderCollapse: "collapse",
-                                            minWidth: 620,
-                                        }}
-                                    >
-                                        {/* Ligne de groupes */}
-                                        <colgroup>
-                                            <col style={{ width: "32%" }} />
-                                            <col style={{ width: "8%" }} />
-                                            <col style={{ width: "20%" }} />
-                                            <col style={{ width: "20%" }} />
-                                            <col style={{ width: "20%" }} />
-                                        </colgroup>
-                                        <thead>
-                                            {/* Ligne groupes */}
-                                            <tr
-                                                style={{
-                                                    background:
-                                                        "rgba(94,180,174,0.04)",
-                                                }}
-                                            >
-                                                <th
-                                                    colSpan={2}
-                                                    style={{
-                                                        borderBottom:
-                                                            "1px solid rgba(94,180,174,0.15)",
-                                                    }}
-                                                />
-                                                {[
-                                                    {
-                                                        label: "Annuel",
-                                                        sub: "août → juillet",
-                                                    },
-                                                    {
-                                                        label: "1er Semestre",
-                                                        sub: "août → jan",
-                                                    },
-                                                    {
-                                                        label: "2nd Semestre",
-                                                        sub: "jan → juillet",
-                                                    },
-                                                ].map((g) => (
-                                                    <th
-                                                        key={g.label}
-                                                        style={{
-                                                            padding:
-                                                                "8px 12px 4px",
-                                                            textAlign:
-                                                                "center" as const,
-                                                            fontSize: 11,
-                                                            fontWeight: 700,
-                                                            color: tealDark,
-                                                            borderBottom:
-                                                                "1px solid rgba(94,180,174,0.15)",
-                                                            borderLeft:
-                                                                "1px solid rgba(94,180,174,0.15)",
-                                                        }}
-                                                    >
-                                                        {g.label}
-                                                        <div
-                                                            style={{
-                                                                fontSize: 10,
-                                                                fontWeight: 400,
-                                                                color: "#9ca3af",
-                                                                marginTop: 1,
-                                                            }}
-                                                        >
-                                                            {g.sub}
-                                                        </div>
-                                                    </th>
-                                                ))}
-                                            </tr>
-                                            {/* Ligne colonnes */}
-                                            <tr
-                                                style={{
-                                                    background:
-                                                        "rgba(94,180,174,0.08)",
-                                                }}
-                                            >
-                                                <th
-                                                    style={{
-                                                        padding: "9px 16px",
-                                                        textAlign:
-                                                            "left" as const,
-                                                        fontSize: 12,
-                                                        fontWeight: 700,
-                                                        color: tealDark,
-                                                        borderBottom:
-                                                            "2px solid rgba(94,180,174,0.2)",
-                                                    }}
-                                                >
-                                                    Forfait
-                                                </th>
-                                                <th
-                                                    style={{
-                                                        padding: "9px 10px",
-                                                        textAlign:
-                                                            "center" as const,
-                                                        fontSize: 12,
-                                                        fontWeight: 700,
-                                                        color: tealDark,
-                                                        borderBottom:
-                                                            "2px solid rgba(94,180,174,0.2)",
-                                                        whiteSpace:
-                                                            "nowrap" as const,
-                                                    }}
-                                                >
-                                                    Type
-                                                </th>
-                                                {[
-                                                    "Séances / Prix",
-                                                    "Séances / Prix",
-                                                    "Séances / Prix",
-                                                ].map((h, i) => (
-                                                    <th
-                                                        key={i}
-                                                        style={{
-                                                            padding: "9px 12px",
-                                                            textAlign:
-                                                                "center" as const,
-                                                            fontSize: 11,
-                                                            fontWeight: 600,
-                                                            color: "#6b7280",
-                                                            borderBottom:
-                                                                "2px solid rgba(94,180,174,0.2)",
-                                                            borderLeft:
-                                                                "1px solid rgba(94,180,174,0.12)",
-                                                            whiteSpace:
-                                                                "nowrap" as const,
-                                                        }}
-                                                    >
-                                                        {h}
-                                                    </th>
-                                                ))}
-                                            </tr>
-                                        </thead>
-                                        <tbody>
-                                            {TARIFS_FORFAITS.map((cat, ci) => (
-                                                <React.Fragment
-                                                    key={`fcat-${ci}`}
-                                                >
-                                                    <tr>
-                                                        <td
-                                                            colSpan={5}
-                                                            style={{
-                                                                padding:
-                                                                    "8px 16px 5px",
-                                                                fontSize: 11,
-                                                                fontWeight: 700,
-                                                                textTransform:
-                                                                    "uppercase" as const,
-                                                                letterSpacing:
-                                                                    "0.08em",
-                                                                color: teal,
-                                                                background:
-                                                                    "#fafbfb",
-                                                                borderTop:
-                                                                    ci > 0
-                                                                        ? "2px solid #f0f0f0"
-                                                                        : "none",
-                                                            }}
-                                                        >
-                                                            {cat.icon}{" "}
-                                                            {cat.categorie}
-                                                        </td>
-                                                    </tr>
-                                                    {cat.items.map(
-                                                        (item, ii) => {
-                                                            const badgeBg =
-                                                                item.badge ===
-                                                                "Poney"
-                                                                    ? "#f0fdf4"
-                                                                    : item.badge ===
-                                                                        "Cheval"
-                                                                      ? "#eff6ff"
-                                                                      : "#fff7ed";
-                                                            const badgeColor =
-                                                                item.badge ===
-                                                                "Poney"
-                                                                    ? "#15803d"
-                                                                    : item.badge ===
-                                                                        "Cheval"
-                                                                      ? "#1d4ed8"
-                                                                      : "#c2410c";
-                                                            const priceCellStyle =
-                                                                (slot: {
-                                                                    prix:
-                                                                        | number
-                                                                        | null;
-                                                                    seances: string;
-                                                                }) => (
-                                                                    <td
-                                                                        style={{
-                                                                            padding:
-                                                                                "10px 12px",
-                                                                            textAlign:
-                                                                                "center" as const,
-                                                                            borderBottom:
-                                                                                "1px solid #f3f4f6",
-                                                                            borderLeft:
-                                                                                "1px solid #f0f0f0",
-                                                                            verticalAlign:
-                                                                                "middle" as const,
-                                                                        }}
-                                                                    >
-                                                                        <div
-                                                                            style={{
-                                                                                fontSize: 15,
-                                                                                fontWeight: 800,
-                                                                                color:
-                                                                                    slot.prix !==
-                                                                                    null
-                                                                                        ? tealDark
-                                                                                        : "#9ca3af",
-                                                                                whiteSpace:
-                                                                                    "nowrap" as const,
-                                                                            }}
-                                                                        >
-                                                                            {slot.prix !==
-                                                                            null
-                                                                                ? `${slot.prix} €`
-                                                                                : "—"}
-                                                                        </div>
-                                                                        <div
-                                                                            style={{
-                                                                                fontSize: 10,
-                                                                                color: "#9ca3af",
-                                                                                marginTop: 2,
-                                                                            }}
-                                                                        >
-                                                                            {
-                                                                                slot.seances
-                                                                            }
-                                                                        </div>
-                                                                    </td>
-                                                                );
-                                                            return (
-                                                                <tr
-                                                                    key={`fitem-${ci}-${ii}`}
-                                                                    style={{
-                                                                        background:
-                                                                            ii %
-                                                                                2 ===
-                                                                            0
-                                                                                ? "white"
-                                                                                : "#fafbfb",
-                                                                    }}
-                                                                >
-                                                                    <td
-                                                                        style={{
-                                                                            padding:
-                                                                                "10px 16px",
-                                                                            fontSize: 13,
-                                                                            color: "#374151",
-                                                                            borderBottom:
-                                                                                "1px solid #f3f4f6",
-                                                                        }}
-                                                                    >
-                                                                        <div
-                                                                            style={{
-                                                                                fontWeight: 600,
-                                                                            }}
-                                                                        >
-                                                                            {
-                                                                                item.nom
-                                                                            }
-                                                                        </div>
-                                                                        <div
-                                                                            style={{
-                                                                                fontSize: 11,
-                                                                                color: "#9ca3af",
-                                                                                marginTop: 2,
-                                                                            }}
-                                                                        >
-                                                                            {
-                                                                                item.desc
-                                                                            }
-                                                                        </div>
-                                                                        {item.note && (
-                                                                            <div
-                                                                                style={{
-                                                                                    fontSize: 10,
-                                                                                    color: "#f59e0b",
-                                                                                    marginTop: 2,
-                                                                                }}
-                                                                            >
-                                                                                ⚠{" "}
-                                                                                {
-                                                                                    item.note
-                                                                                }
-                                                                            </div>
-                                                                        )}
-                                                                    </td>
-                                                                    <td
-                                                                        style={{
-                                                                            padding:
-                                                                                "10px 10px",
-                                                                            textAlign:
-                                                                                "center" as const,
-                                                                            borderBottom:
-                                                                                "1px solid #f3f4f6",
-                                                                        }}
-                                                                    >
-                                                                        <span
-                                                                            style={{
-                                                                                fontSize: 11,
-                                                                                fontWeight: 700,
-                                                                                padding:
-                                                                                    "3px 7px",
-                                                                                borderRadius: 20,
-                                                                                background:
-                                                                                    badgeBg,
-                                                                                color: badgeColor,
-                                                                            }}
-                                                                        >
-                                                                            {
-                                                                                item.badge
-                                                                            }
-                                                                        </span>
-                                                                    </td>
-                                                                    {priceCellStyle(
-                                                                        item.annuel,
-                                                                    )}
-                                                                    {priceCellStyle(
-                                                                        item.s1,
-                                                                    )}
-                                                                    {priceCellStyle(
-                                                                        item.s2,
-                                                                    )}
-                                                                </tr>
-                                                            );
-                                                        },
-                                                    )}
-                                                </React.Fragment>
-                                            ))}
-                                            {/* Séparateur cotisation */}
-                                            <tr>
-                                                <td
-                                                    colSpan={5}
-                                                    style={{
-                                                        padding: "8px 16px 5px",
-                                                        fontSize: 11,
-                                                        fontWeight: 700,
-                                                        textTransform:
-                                                            "uppercase" as const,
-                                                        letterSpacing: "0.08em",
-                                                        color: teal,
-                                                        background: "#fafbfb",
-                                                        borderTop:
-                                                            "2px solid #f0f0f0",
-                                                    }}
-                                                >
-                                                    ➕ Cotisation & Licence (à
-                                                    ajouter)
-                                                </td>
-                                            </tr>
-                                            {[
-                                                {
-                                                    label: "Cotisation adhérent -16 ans",
-                                                    val: COTISATIONS.under16,
-                                                },
-                                                {
-                                                    label: "Cotisation adhérent +16 ans",
-                                                    val: COTISATIONS.over16,
-                                                },
-                                                {
-                                                    label: "Licence FFE -18 ans",
-                                                    val: COTISATIONS.licenceUnder18,
-                                                },
-                                                {
-                                                    label: "Licence FFE +18 ans",
-                                                    val: COTISATIONS.licenceOver18,
-                                                },
-                                            ].map((row, ii) => (
-                                                <tr
-                                                    key={`cotis-${ii}`}
-                                                    style={{
-                                                        background:
-                                                            ii % 2 === 0
-                                                                ? "white"
-                                                                : "#fafbfb",
-                                                    }}
-                                                >
-                                                    <td
-                                                        style={{
-                                                            padding: "9px 16px",
-                                                            fontSize: 13,
-                                                            color: "#374151",
-                                                            borderBottom:
-                                                                "1px solid #f3f4f6",
-                                                        }}
-                                                    >
-                                                        {row.label}
-                                                    </td>
-                                                    <td
-                                                        style={{
-                                                            padding: "9px 16px",
-                                                            borderBottom:
-                                                                "1px solid #f3f4f6",
-                                                        }}
-                                                    />
-                                                    <td
-                                                        style={{
-                                                            padding: "9px 16px",
-                                                            textAlign:
-                                                                "right" as const,
-                                                            fontSize: 15,
-                                                            fontWeight: 800,
-                                                            color: tealDark,
-                                                            borderBottom:
-                                                                "1px solid #f3f4f6",
-                                                            whiteSpace:
-                                                                "nowrap" as const,
-                                                        }}
-                                                    >
-                                                        {row.val} €
-                                                    </td>
-                                                </tr>
-                                            ))}
-                                        </tbody>
-                                    </table>
-                                </div>
-
-                                {/* Infos compactes */}
-                                <div
-                                    style={{
-                                        display: "grid",
-                                        gridTemplateColumns: "1fr 1fr",
-                                        gap: 12,
-                                        marginBottom: 20,
-                                    }}
-                                >
-                                    <div
-                                        style={{
-                                            padding: "14px 16px",
-                                            background: "#f0fdf4",
-                                            border: "1px solid #bbf7d0",
-                                            borderRadius: 10,
-                                            fontSize: 13,
-                                        }}
-                                    >
-                                        <div
-                                            style={{
-                                                fontWeight: 700,
-                                                color: "#15803d",
-                                                marginBottom: 6,
-                                            }}
-                                        >
-                                            👨‍👩‍👧‍👦 Réductions familiales
-                                        </div>
-                                        <p
-                                            style={{
-                                                margin: 0,
-                                                color: "#374151",
-                                                lineHeight: 1.55,
-                                                fontSize: 12,
-                                            }}
-                                        >
-                                            3ème membre : <strong>−50%</strong>{" "}
-                                            sur la cotisation
-                                            <br />
-                                            4ème membre et + :{" "}
-                                            <strong>−75%</strong> sur la
-                                            cotisation
-                                        </p>
-                                    </div>
-                                    <div
-                                        style={{
-                                            padding: "14px 16px",
-                                            background: "#eff6ff",
-                                            border: "1px solid #bfdbfe",
-                                            borderRadius: 10,
-                                            fontSize: 13,
-                                        }}
-                                    >
-                                        <div
-                                            style={{
-                                                fontWeight: 700,
-                                                color: "#1d4ed8",
-                                                marginBottom: 6,
-                                            }}
-                                        >
-                                            🎟️ Paiement
-                                        </div>
-                                        <p
-                                            style={{
-                                                margin: 0,
-                                                color: "#374151",
-                                                lineHeight: 1.55,
-                                                fontSize: 12,
-                                            }}
-                                        >
-                                            En ligne 1× ou 4× sans frais (min.
-                                            500 €)
-                                            <br />
-                                            Ou acompte CB + 1 ou 2 chèques à
-                                            remettre rapidement à la SHEVA
-                                            (datés au jour du règlement, à
-                                            l'ordre de « SHEVA », avec le nom du
-                                            cavalier inscrit au dos ; encaissés
-                                            fin août et fin octobre 2026).
-                                        </p>
+                                <div className="pl-cat">
+                                    <h3 className="pl-cat-t hm-display">Cotisation & licence <span className="pl-cat-tag">à ajouter</span></h3>
+                                    <div className="pl-cotis">
+                                        {COTIS_ROWS.map((r) => (
+                                            <div key={r.label} className="pl-cotis-i">
+                                                <span className="pl-cotis-v hm-display">{r.val} €</span>
+                                                <span className="pl-cotis-l">{r.label}</span>
+                                            </div>
+                                        ))}
                                     </div>
                                 </div>
 
-                                <div style={{ textAlign: "center" }}>
-                                    <a
-                                        href={assetPath(
-                                            "/PDF_docs/Conditions Generales de Vente.pdf",
-                                        )}
-                                        target="_blank"
-                                        rel="noopener noreferrer"
-                                        style={{
-                                            display: "inline-block",
-                                            padding: "11px 22px",
-                                            borderRadius: 10,
-                                            border: `2px solid ${teal}`,
-                                            color: tealDark,
-                                            fontWeight: 700,
-                                            fontSize: 13,
-                                            textDecoration: "none",
-                                        }}
-                                    >
-                                        📄 Consulter les CGV
-                                    </a>
-                                </div>
-                            </div>
-                        )}
-
-                        {/* Tarifs activités */}
-                        {activeTab === "activites" && (
-                            <div>
-                                <p
-                                    style={{
-                                        textAlign: "center",
-                                        fontSize: 13,
-                                        color: "#6b7280",
-                                        marginBottom: 28,
-                                    }}
-                                >
-                                    Tarifs des activités ponctuelles, stages et
-                                    animations. Mis à jour 10/04/2026.
-                                    <br />* Tarifs hors engagement et frais
-                                    kilométriques pour les concours.
-                                </p>
-                                <div style={{ overflowX: "auto" }}>
-                                    <table
-                                        style={{
-                                            width: "100%",
-                                            borderCollapse: "collapse" as const,
-                                            minWidth: 420,
-                                        }}
-                                    >
-                                        <thead>
-                                            <tr
-                                                style={{
-                                                    background:
-                                                        "rgba(94,180,174,0.08)",
-                                                }}
-                                            >
-                                                <th
-                                                    style={{
-                                                        padding: "12px 16px",
-                                                        textAlign:
-                                                            "left" as const,
-                                                        fontSize: 13,
-                                                        fontWeight: 700,
-                                                        color: tealDark,
-                                                        borderBottom:
-                                                            "2px solid rgba(94,180,174,0.2)",
-                                                    }}
-                                                >
-                                                    Prestation
-                                                </th>
-                                                <th
-                                                    style={{
-                                                        padding: "12px 16px",
-                                                        textAlign:
-                                                            "center" as const,
-                                                        fontSize: 13,
-                                                        fontWeight: 700,
-                                                        color: "#1d4ed8",
-                                                        borderBottom:
-                                                            "2px solid rgba(94,180,174,0.2)",
-                                                        whiteSpace:
-                                                            "nowrap" as const,
-                                                    }}
-                                                >
-                                                    🐎 Cheval
-                                                </th>
-                                                <th
-                                                    style={{
-                                                        padding: "12px 16px",
-                                                        textAlign:
-                                                            "center" as const,
-                                                        fontSize: 13,
-                                                        fontWeight: 700,
-                                                        color: "#15803d",
-                                                        borderBottom:
-                                                            "2px solid rgba(94,180,174,0.2)",
-                                                        whiteSpace:
-                                                            "nowrap" as const,
-                                                    }}
-                                                >
-                                                    🐴 Poney
-                                                </th>
-                                            </tr>
-                                        </thead>
-                                        <tbody>
-                                            {TARIFS_ACTIVITES.map((cat, ci) => (
-                                                <React.Fragment
-                                                    key={`cat-${ci}`}
-                                                >
-                                                    <tr>
-                                                        <td
-                                                            colSpan={5}
-                                                            style={{
-                                                                padding:
-                                                                    "10px 16px 6px",
-                                                                fontSize: 11,
-                                                                fontWeight: 700,
-                                                                textTransform:
-                                                                    "uppercase" as const,
-                                                                letterSpacing:
-                                                                    "0.1em",
-                                                                color: teal,
-                                                                background:
-                                                                    "#fafbfb",
-                                                                borderTop:
-                                                                    ci > 0
-                                                                        ? "1px solid #f0f0f0"
-                                                                        : "none",
-                                                            }}
-                                                        >
-                                                            {cat.categorie}
-                                                        </td>
-                                                    </tr>
-                                                    {cat.items.map(
-                                                        (item, ii) => (
-                                                            <tr
-                                                                key={`item-${ci}-${ii}`}
-                                                                style={{
-                                                                    background:
-                                                                        ii %
-                                                                            2 ===
-                                                                        0
-                                                                            ? "white"
-                                                                            : "#fafbfb",
-                                                                }}
-                                                            >
-                                                                <td
-                                                                    style={{
-                                                                        padding:
-                                                                            "10px 16px",
-                                                                        fontSize: 13,
-                                                                        color: "#374151",
-                                                                        borderBottom:
-                                                                            "1px solid #f3f4f6",
-                                                                    }}
-                                                                >
-                                                                    {item.nom}
-                                                                </td>
-                                                                <td
-                                                                    style={{
-                                                                        padding:
-                                                                            "10px 16px",
-                                                                        textAlign:
-                                                                            "center" as const,
-                                                                        fontSize: 14,
-                                                                        fontWeight: 700,
-                                                                        color: "#1d4ed8",
-                                                                        borderBottom:
-                                                                            "1px solid #f3f4f6",
-                                                                    }}
-                                                                >
-                                                                    {
-                                                                        item.cheval
-                                                                    }
-                                                                </td>
-                                                                <td
-                                                                    style={{
-                                                                        padding:
-                                                                            "10px 16px",
-                                                                        textAlign:
-                                                                            "center" as const,
-                                                                        fontSize: 14,
-                                                                        fontWeight: 700,
-                                                                        color: "#15803d",
-                                                                        borderBottom:
-                                                                            "1px solid #f3f4f6",
-                                                                    }}
-                                                                >
-                                                                    {item.poney}
-                                                                </td>
-                                                            </tr>
-                                                        ),
-                                                    )}
-                                                </React.Fragment>
-                                            ))}
-                                        </tbody>
-                                    </table>
-                                </div>
-                                <div
-                                    style={{
-                                        textAlign: "center",
-                                        marginTop: 24,
-                                    }}
-                                >
-                                    <Link
-                                        href="/activites"
-                                        style={{
-                                            display: "inline-block",
-                                            padding: "12px 24px",
-                                            borderRadius: 10,
-                                            background: `linear-gradient(135deg, ${teal}, ${tealDark})`,
-                                            color: "white",
-                                            fontWeight: 700,
-                                            fontSize: 14,
-                                            textDecoration: "none",
-                                        }}
-                                    >
-                                        Voir toutes les activités →
-                                    </Link>
-                                </div>
-                            </div>
-                        )}
-
-                        {/* PDF Tarifs */}
-                        <div style={{ marginTop: 32, textAlign: "center" }}>
-                            <a
-                                href={assetPath(
-                                    "/PDF_docs/Tarifs_SHEVA_2026-2027.pdf",
-                                )}
-                                target="_blank"
-                                rel="noopener noreferrer"
-                                style={{
-                                    display: "inline-flex",
-                                    alignItems: "center",
-                                    gap: 10,
-                                    padding: "12px 22px",
-                                    borderRadius: 10,
-                                    border: `1.5px solid ${teal}`,
-                                    textDecoration: "none",
-                                    color: tealDark,
-                                    background: "#f0fafa",
-                                    fontWeight: 700,
-                                    fontSize: 13,
-                                    transition:
-                                        "background 0.2s, transform 0.15s",
-                                }}
-                                onMouseEnter={(e) => {
-                                    e.currentTarget.style.background =
-                                        "#e0f5f4";
-                                    e.currentTarget.style.transform =
-                                        "translateY(-1px)";
-                                }}
-                                onMouseLeave={(e) => {
-                                    e.currentTarget.style.background =
-                                        "#f0fafa";
-                                    e.currentTarget.style.transform =
-                                        "translateY(0)";
-                                }}
-                            >
-                                <span style={{ fontSize: 18 }}>💶</span>
-                                Consulter les tarifs 2026-2027 (PDF)
-                            </a>
-                        </div>
-                    </div>
-                </section>
-
-                {/* ── ANNULATION & ASSURANCE ────────────────────────────────── */}
-                <section id="annulation" style={{ padding: "64px 0" }}>
-                    <div
-                        style={{
-                            maxWidth: 1100,
-                            margin: "0 auto",
-                            padding: "0 24px",
-                        }}
-                    >
-                        <SectionHeader
-                            label="INFOS PRATIQUES"
-                            title="Annulation & Assurance"
-                        />
-                        <div className="annulation-grid">
-                            <div
-                                style={{
-                                    background: "white",
-                                    borderRadius: 16,
-                                    padding: "28px",
-                                    border: "1px solid #f0f0f0",
-                                    boxShadow: "0 1px 4px rgba(0,0,0,0.06)",
-                                }}
-                            >
-                                <div
-                                    style={{
-                                        display: "flex",
-                                        alignItems: "center",
-                                        gap: 10,
-                                        marginBottom: 20,
-                                    }}
-                                >
-                                    <span style={{ fontSize: 20 }}>✅</span>
-                                    <h3
-                                        style={{
-                                            fontSize: 16,
-                                            fontWeight: 700,
-                                            color: "rgb(15,23,42)",
-                                            margin: 0,
-                                        }}
-                                    >
-                                        Engagements & Règles SHEVA
-                                    </h3>
-                                </div>
-                                <div
-                                    style={{
-                                        display: "flex",
-                                        flexDirection: "column",
-                                        gap: 10,
-                                    }}
-                                >
-                                    {[
-                                        "Consultez les CGV pour les conditions de vente complètes.",
-                                        "Aucun remboursement des forfaits, cotisation et licence, quelle que soit la raison d'interruption.",
-                                        "Aucun remboursement en cas d'abandon en cours d'année.",
-                                        "Conseil : forfait semestriel recommandé pour les jeunes cavaliers débutants.",
-                                        "Le choix du niveau sans validation SHEVA est sous la responsabilité de l'adhérent.",
-                                        "Activités ponctuelles : pas de remboursement si annulation < 48h. Si ≥ 48h : remboursement ou avoir avec frais.",
-                                    ].map((txt, i) => (
-                                        <div
-                                            key={i}
-                                            style={{
-                                                display: "flex",
-                                                gap: 10,
-                                                alignItems: "flex-start",
-                                            }}
-                                        >
-                                            <span
-                                                style={{
-                                                    color: teal,
-                                                    fontWeight: 700,
-                                                    flexShrink: 0,
-                                                    marginTop: 1,
-                                                }}
-                                            >
-                                                ›
-                                            </span>
-                                            <p
-                                                style={{
-                                                    fontSize: 13,
-                                                    color: "#4b5563",
-                                                    lineHeight: 1.6,
-                                                    margin: 0,
-                                                }}
-                                            >
-                                                {txt}
-                                            </p>
-                                        </div>
-                                    ))}
-                                </div>
-                                <div style={{ marginTop: 20 }}>
-                                    <a
-                                        href={assetPath(
-                                            "/PDF_docs/Conditions Generales de Vente.pdf",
-                                        )}
-                                        target="_blank"
-                                        rel="noopener noreferrer"
-                                        style={{
-                                            display: "inline-block",
-                                            padding: "10px 18px",
-                                            borderRadius: 8,
-                                            border: `1.5px solid ${teal}`,
-                                            color: tealDark,
-                                            fontWeight: 700,
-                                            fontSize: 13,
-                                            textDecoration: "none",
-                                        }}
-                                    >
-                                        📄 CGV
-                                    </a>
-                                </div>
-                            </div>
-
-                            <div
-                                style={{
-                                    background: "white",
-                                    borderRadius: 16,
-                                    padding: "28px",
-                                    border: "1px solid #f0f0f0",
-                                    boxShadow: "0 1px 4px rgba(0,0,0,0.06)",
-                                }}
-                            >
-                                <div
-                                    style={{
-                                        display: "flex",
-                                        alignItems: "center",
-                                        gap: 10,
-                                        marginBottom: 20,
-                                    }}
-                                >
-                                    <span style={{ fontSize: 20 }}>🛡️</span>
-                                    <h3
-                                        style={{
-                                            fontSize: 16,
-                                            fontWeight: 700,
-                                            color: "rgb(15,23,42)",
-                                            margin: 0,
-                                        }}
-                                    >
-                                        Assurance annulation (facultative)
-                                    </h3>
-                                </div>
-                                <div
-                                    style={{
-                                        display: "flex",
-                                        flexDirection: "column",
-                                        gap: 10,
-                                    }}
-                                >
-                                    {/* Intro */}
-                                    <div
-                                        style={{
-                                            display: "flex",
-                                            gap: 10,
-                                            alignItems: "flex-start",
-                                        }}
-                                    >
-                                        <span
-                                            style={{
-                                                color: teal,
-                                                fontWeight: 700,
-                                                flexShrink: 0,
-                                                marginTop: 1,
-                                            }}
-                                        >
-                                            ›
-                                        </span>
-                                        <p
-                                            style={{
-                                                fontSize: 13,
-                                                color: "#4b5563",
-                                                lineHeight: 1.6,
-                                                margin: 0,
-                                            }}
-                                        >
-                                            Notre partenaire Helmett/Generali
-                                            propose une assurance annulation
-                                            facultative à la souscription
-                                            (payante).
-                                        </p>
-                                    </div>
-
-                                    {/* Souscription + 2 étapes */}
-                                    <div
-                                        style={{
-                                            display: "flex",
-                                            gap: 10,
-                                            alignItems: "flex-start",
-                                        }}
-                                    >
-                                        <span
-                                            style={{
-                                                color: teal,
-                                                fontWeight: 700,
-                                                flexShrink: 0,
-                                                marginTop: 1,
-                                            }}
-                                        >
-                                            ›
-                                        </span>
-                                        <div
-                                            style={{
-                                                fontSize: 13,
-                                                color: "#4b5563",
-                                                lineHeight: 1.6,
-                                            }}
-                                        >
-                                            <p style={{ margin: "0 0 8px 0" }}>
-                                                La souscription est facultative
-                                                et se fait directement depuis
-                                                votre espace membre —{" "}
-                                                <strong
-                                                    style={{
-                                                        color: "rgb(15,23,42)",
-                                                    }}
-                                                >
-                                                    2 étapes :
-                                                </strong>
-                                            </p>
-                                            <div
-                                                style={{
-                                                    display: "flex",
-                                                    flexDirection: "column",
-                                                    gap: 6,
-                                                    paddingLeft: 4,
-                                                }}
-                                            >
-                                                <div
-                                                    style={{
-                                                        display: "flex",
-                                                        gap: 10,
-                                                        alignItems:
-                                                            "flex-start",
-                                                    }}
-                                                >
-                                                    <span
-                                                        style={{
-                                                            background: teal,
-                                                            color: "white",
-                                                            borderRadius: "50%",
-                                                            width: 18,
-                                                            height: 18,
-                                                            display: "flex",
-                                                            alignItems:
-                                                                "center",
-                                                            justifyContent:
-                                                                "center",
-                                                            fontSize: 11,
-                                                            fontWeight: 700,
-                                                            flexShrink: 0,
-                                                            marginTop: 1,
-                                                        }}
-                                                    >
-                                                        1
-                                                    </span>
-                                                    <p style={{ margin: 0 }}>
-                                                        Souscrivez à l'assurance
-                                                        en même temps que
-                                                        l'achat de votre
-                                                        forfait. Il n'est pas
-                                                        possible de souscrire
-                                                        après.
-                                                    </p>
-                                                </div>
-                                                <div
-                                                    style={{
-                                                        display: "flex",
-                                                        gap: 10,
-                                                        alignItems:
-                                                            "flex-start",
-                                                    }}
-                                                >
-                                                    <span
-                                                        style={{
-                                                            background: teal,
-                                                            color: "white",
-                                                            borderRadius: "50%",
-                                                            width: 18,
-                                                            height: 18,
-                                                            display: "flex",
-                                                            alignItems:
-                                                                "center",
-                                                            justifyContent:
-                                                                "center",
-                                                            fontSize: 11,
-                                                            fontWeight: 700,
-                                                            flexShrink: 0,
-                                                            marginTop: 1,
-                                                        }}
-                                                    >
-                                                        2
-                                                    </span>
-                                                    <p style={{ margin: 0 }}>
-                                                        Renvoyez par mail,
-                                                        scanné, le bulletin
-                                                        d'adhésion à la SHEVA —{" "}
-                                                        <a
-                                                            href="mailto:comptasheva@gmail.com"
-                                                            style={{
-                                                                color: tealDark,
-                                                                fontWeight: 600,
-                                                            }}
-                                                        >
-                                                            comptasheva@gmail.com
-                                                        </a>{" "}
-                                                        — au plus tard le 01/09.
-                                                    </p>
-                                                </div>
+                                <div className="pl-grid-2">
+                                    <div className="pl-card">
+                                        <p className="pl-kicker">Réductions familiales</p>
+                                        <div className="pl-discounts">
+                                            <div>
+                                                <span className="pl-discount-v hm-display">−50 %</span>
+                                                <span>3ème membre, sur la cotisation</span>
+                                            </div>
+                                            <div>
+                                                <span className="pl-discount-v hm-display">−75 %</span>
+                                                <span>4ème membre et +, sur la cotisation</span>
                                             </div>
                                         </div>
                                     </div>
-
-                                    {/* Remboursement & garanties */}
-                                    {[
-                                        "En cas d'annulation, le remboursement est géré exclusivement par Helmett/Generali — la SHEVA ne procède à aucun remboursement.",
-                                        "Les garanties prennent effet le 1ᵉʳ septembre — tout événement survenu entre la date d'inscription et le 1ᵉʳ septembre est exclu.",
-                                    ].map((txt, i) => (
-                                        <div
-                                            key={i}
-                                            style={{
-                                                display: "flex",
-                                                gap: 10,
-                                                alignItems: "flex-start",
-                                            }}
-                                        >
-                                            <span
-                                                style={{
-                                                    color: teal,
-                                                    fontWeight: 700,
-                                                    flexShrink: 0,
-                                                    marginTop: 1,
-                                                }}
-                                            >
-                                                ›
-                                            </span>
-                                            <p
-                                                style={{
-                                                    fontSize: 13,
-                                                    color: "#4b5563",
-                                                    lineHeight: 1.6,
-                                                    margin: 0,
-                                                }}
-                                            >
-                                                {txt}
-                                            </p>
-                                        </div>
-                                    ))}
-
-                                    {/* Avertissement forfait semestriel */}
-                                    <div
-                                        style={{
-                                            display: "flex",
-                                            gap: 10,
-                                            alignItems: "flex-start",
-                                            background: "#fffbeb",
-                                            border: "1px solid #fcd34d",
-                                            borderRadius: 8,
-                                            padding: "10px 12px",
-                                        }}
-                                    >
-                                        <span
-                                            style={{
-                                                fontSize: 15,
-                                                flexShrink: 0,
-                                            }}
-                                        >
-                                            ⚠️
-                                        </span>
-                                        <p
-                                            style={{
-                                                fontSize: 13,
-                                                color: "#92400e",
-                                                lineHeight: 1.6,
-                                                margin: 0,
-                                            }}
-                                        >
-                                            <strong>
-                                                Forfait semestriel :
-                                            </strong>{" "}
-                                            le tarif de l'assurance reste
-                                            identique à celui d'un forfait
-                                            annuel.
-                                        </p>
+                                    <div className="pl-card">
+                                        <p className="pl-kicker">Paiement</p>
+                                        <ul className="pl-list">
+                                            <li>
+                                                En ligne <strong>1× ou 4× sans frais</strong> (min. 500 €)
+                                            </li>
+                                            <li>
+                                                Ou acompte CB + 1 ou 2 chèques à remettre rapidement à la SHEVA (datés au jour du règlement, à l&apos;ordre de « SHEVA », avec le nom du cavalier inscrit au dos ; encaissés fin août et fin octobre 2026).
+                                            </li>
+                                        </ul>
                                     </div>
-
-                                    {/* Notice */}
-                                    <div
-                                        style={{
-                                            display: "flex",
-                                            gap: 10,
-                                            alignItems: "flex-start",
-                                        }}
-                                    >
-                                        <span
-                                            style={{
-                                                color: teal,
-                                                fontWeight: 700,
-                                                flexShrink: 0,
-                                                marginTop: 1,
-                                            }}
-                                        >
-                                            ›
-                                        </span>
-                                        <p
-                                            style={{
-                                                fontSize: 13,
-                                                color: "#4b5563",
-                                                fontWeight: 700,
-                                                lineHeight: 1.6,
-                                                margin: 0,
-                                            }}
-                                        >
-                                            Consultez attentivement la notice
-                                            d'information (garanties &
-                                            exclusions) avant de souscrire.
-                                        </p>
-                                    </div>
-                                </div>
-                                <div
-                                    style={{
-                                        marginTop: 20,
-                                        display: "flex",
-                                        gap: 10,
-                                        flexWrap: "wrap" as const,
-                                    }}
-                                >
-                                    {[
-                                        {
-                                            href: assetPath(
-                                                "/PDF_docs/Notice_information_ANNULATION_FORFAIT_CLUB_2026-2027.pdf",
-                                            ),
-                                            label: "📋 Notice assurance",
-                                        },
-                                        {
-                                            href: assetPath(
-                                                "/PDF_docs/bulletin_adhesion_assu.pdf",
-                                            ),
-                                            label: "📋 Bulletin d'adhésion",
-                                        },
-                                    ].map(({ href, label }) => (
-                                        <a
-                                            key={href}
-                                            href={href}
-                                            target="_blank"
-                                            rel="noopener noreferrer"
-                                            style={{
-                                                display: "inline-block",
-                                                padding: "10px 18px",
-                                                borderRadius: 8,
-                                                border: `1.5px solid ${teal}`,
-                                                color: tealDark,
-                                                fontWeight: 700,
-                                                fontSize: 13,
-                                                textDecoration: "none",
-                                            }}
-                                        >
-                                            {label}
-                                        </a>
-                                    ))}
                                 </div>
                             </div>
+                        )}
+
+                        {activeTab === "activites" && (
+                            <div className="pl-panel">
+                                <p className="pl-updated">
+                                    Tarifs des activités ponctuelles, stages et animations. Mis à jour 10/04/2026.
+                                </p>
+                                <div className="pl-acts">
+                                    {TARIFS_ACTIVITES.map((cat) => (
+                                        <div key={cat.categorie} className="pl-act">
+                                            <h3 className="pl-act-t hm-display">{cat.categorie}</h3>
+                                            <table className="pl-table">
+                                                <thead>
+                                                    <tr>
+                                                        <th scope="col">Prestation</th>
+                                                        <th scope="col">Cheval</th>
+                                                        <th scope="col">Poney</th>
+                                                    </tr>
+                                                </thead>
+                                                <tbody>
+                                                    {cat.items.map((it) => (
+                                                        <tr key={it.nom}>
+                                                            <td>{it.nom}</td>
+                                                            <td>{it.cheval}</td>
+                                                            <td>{it.poney}</td>
+                                                        </tr>
+                                                    ))}
+                                                </tbody>
+                                            </table>
+                                        </div>
+                                    ))}
+                                </div>
+                                <p className="pl-foot">
+                                    * Tarifs hors engagement et frais kilométriques pour les concours.{" "}
+                                    <Link href="/activites" className="faq-link">
+                                        Voir toutes les activités →
+                                    </Link>
+                                </p>
+                            </div>
+                        )}
+
+                        <Reveal delay={80}>
+                            <div className="pl-docs">
+                                <PdfLink href="/PDF_docs/Tarifs_SHEVA_2026-2027.pdf">Tarifs 2026-2027</PdfLink>
+                                <PdfLink href={CGV}>Conditions générales de vente</PdfLink>
+                            </div>
+                        </Reveal>
+                    </div>
+                </section>
+
+                {/* ── ANNULATION & ASSURANCE ── */}
+                <section id="annulation" className="ct-sec ct-asso">
+                    <div className="hm-wrap">
+                        <Head
+                            title="Annulation & assurance"
+                            lead="Les règles d'engagement de la SHEVA, et l'assurance annulation facultative proposée par notre partenaire."
+                        />
+                        <div className="pl-grid-2 pl-annul">
+                            <Reveal delay={80}>
+                                <div className="pl-dark-card">
+                                    <p className="pl-kicker">Engagements & règles SHEVA</p>
+                                    <ul className="pl-list pl-list-light">
+                                        {ENGAGEMENTS.map((t) => (
+                                            <li key={t}>{t}</li>
+                                        ))}
+                                    </ul>
+                                    <div className="pl-dark-actions">
+                                        <PdfLink href={CGV} light>
+                                            CGV
+                                        </PdfLink>
+                                    </div>
+                                </div>
+                            </Reveal>
+
+                            <Reveal delay={120}>
+                                <div className="pl-dark-card">
+                                    <p className="pl-kicker">Assurance annulation (facultative)</p>
+                                    <p className="pl-dark-p">
+                                        Notre partenaire <strong>Helmett/Generali</strong> propose une assurance annulation facultative à la souscription (payante), directement depuis votre espace membre, en <strong>2 étapes</strong> :
+                                    </p>
+                                    <ol className="pl-steps">
+                                        <li>
+                                            <span className="pl-step-n hm-display">1</span>
+                                            <p>Souscrivez à l&apos;assurance en même temps que l&apos;achat de votre forfait. Il n&apos;est pas possible de souscrire après.</p>
+                                        </li>
+                                        <li>
+                                            <span className="pl-step-n hm-display">2</span>
+                                            <p>
+                                                Renvoyez par mail, scanné, le bulletin d&apos;adhésion à la SHEVA (
+                                                <a href="mailto:comptasheva@gmail.com">comptasheva@gmail.com</a>) au plus tard le <strong>01/09</strong>.
+                                            </p>
+                                        </li>
+                                    </ol>
+                                    <ul className="pl-list pl-list-light">
+                                        <li>En cas d&apos;annulation, le remboursement est géré exclusivement par Helmett/Generali : la SHEVA ne procède à aucun remboursement.</li>
+                                        <li>Les garanties prennent effet le 1ᵉʳ septembre : tout événement survenu entre la date d&apos;inscription et le 1ᵉʳ septembre est exclu.</li>
+                                        <li>Consultez attentivement la notice d&apos;information (garanties & exclusions) avant de souscrire.</li>
+                                    </ul>
+                                    <p className="pl-warn">
+                                        <strong>Forfait semestriel :</strong> le tarif de l&apos;assurance reste identique à celui d&apos;un forfait annuel.
+                                    </p>
+                                    <div className="pl-dark-actions">
+                                        <PdfLink href="/PDF_docs/Notice_information_ANNULATION_FORFAIT_CLUB_2026-2027.pdf" light>
+                                            Notice assurance
+                                        </PdfLink>
+                                        <PdfLink href="/PDF_docs/bulletin_adhesion_assu.pdf" light>
+                                            Bulletin d&apos;adhésion
+                                        </PdfLink>
+                                    </div>
+                                </div>
+                            </Reveal>
                         </div>
                     </div>
                 </section>
 
-                {/* ── CTA FINAL ────────────────────────────────────────────── */}
-                <section
-                    style={{
-                        padding: "56px 24px",
-                        background: `linear-gradient(135deg, ${teal}, ${tealDark})`,
-                        textAlign: "center",
-                    }}
-                >
-                    <div style={{ maxWidth: 560, margin: "0 auto" }}>
-                        <h2
-                            style={{
-                                fontSize: 26,
-                                fontWeight: 800,
-                                color: "white",
-                                marginBottom: 12,
-                            }}
-                        >
-                            Prêt à nous rejoindre ?
-                        </h2>
-                        <p
-                            style={{
-                                fontSize: 15,
-                                color: "rgba(255,255,255,0.85)",
-                                lineHeight: 1.65,
-                                marginBottom: 28,
-                            }}
-                        >
-                            Consultez notre{" "}
-                            <Link
-                                href="/infos#faq"
-                                style={{ color: "white", fontWeight: 700 }}
-                            >
-                                FAQ
-                            </Link>{" "}
-                            pour toutes vos questions sur les inscriptions.
-                        </p>
-                        <div
-                            style={{
-                                display: "flex",
-                                gap: 12,
-                                justifyContent: "center",
-                                flexWrap: "wrap" as const,
-                            }}
-                        >
-                            <Link
-                                href="/infos#contact"
-                                style={{
-                                    padding: "13px 24px",
-                                    borderRadius: 10,
-                                    background: "white",
-                                    color: tealDark,
-                                    fontWeight: 700,
-                                    fontSize: 14,
-                                    textDecoration: "none",
-                                }}
-                            >
-                                Nous contacter
-                            </Link>
-                            <button
-                                onClick={() => setSimOpen(true)}
-                                style={{
-                                    padding: "13px 24px",
-                                    borderRadius: 10,
-                                    border: "2px solid rgba(255,255,255,0.6)",
-                                    background: "transparent",
-                                    color: "white",
-                                    fontWeight: 700,
-                                    fontSize: 14,
-                                    cursor: "pointer",
-                                }}
-                            >
-                                🐎 Simuler mon tarif
-                            </button>
-                        </div>
+                {/* ── CTA ── */}
+                <section className="pl-cta-sec">
+                    <div className="hm-wrap">
+                        <Reveal>
+                            <div className="pl-cta">
+                                <div>
+                                    <h2 className="hm-display">Prêt à nous rejoindre&nbsp;?</h2>
+                                    <p>
+                                        Consultez notre{" "}
+                                        <Link href="/infos#faq">FAQ</Link> pour toutes vos questions sur les inscriptions.
+                                    </p>
+                                </div>
+                                <div className="pl-cta-actions">
+                                    <button type="button" className="hm-btn ct-btn-white" onClick={() => setSimOpen(true)}>
+                                        Simuler mon tarif <span className="hm-arrow">→</span>
+                                    </button>
+                                    <Link href="/infos#contact" className="hm-btn hm-btn-glass">
+                                        Nous contacter
+                                    </Link>
+                                </div>
+                            </div>
+                        </Reveal>
                     </div>
                 </section>
             </main>
             <Footer />
 
-            {/* Simulateur drawer */}
             <Simulateur isOpen={simOpen} onClose={() => setSimOpen(false)} />
-
-            {/* Trouver ma reprise drawer */}
-            <TrouverReprise
-                isOpen={finderOpen}
-                onClose={() => setFinderOpen(false)}
-            />
+            <TrouverReprise isOpen={finderOpen} onClose={() => setFinderOpen(false)} />
         </>
     );
 }

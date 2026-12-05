@@ -8,7 +8,11 @@ import {
     type Creneau,
     type CreneauType,
 } from "@/lib/planning-data";
-import { teal, tealDark, orange } from "@/lib/theme";
+import { tealDark } from "@/lib/theme";
+
+// Charte du site (accueil) : encre + orange
+const INK = "#0f2a2c";
+const ORANGE = "#d9480f";
 import "./PlanningHebdo.css";
 
 // ═══════════════════════════════════════════════════════════════════════════════
@@ -424,7 +428,7 @@ export default function PlanningHebdo({
                                     ...thBase,
                                     fontSize: 11,
                                     fontWeight: 800,
-                                    background: tealDark,
+                                    background: INK,
                                     color: "white",
                                 }}
                             >
@@ -674,13 +678,13 @@ export default function PlanningHebdo({
                             aria-label={jour}
                             onClick={() => goDay(i)}
                             style={{
-                                background: active ? tealDark : "white",
+                                background: active ? INK : "white",
                                 color: active
                                     ? "white"
                                     : dim
                                       ? "#cbd5e1"
                                       : "#374151",
-                                borderColor: active ? tealDark : "#e5e7eb",
+                                borderColor: active ? INK : "#e5e7eb",
                             }}
                         >
                             {jour.slice(0, 3)}
@@ -696,7 +700,7 @@ export default function PlanningHebdo({
                                         filterActive && has
                                             ? active
                                                 ? "white"
-                                                : orange
+                                                : ORANGE
                                             : "transparent",
                                 }}
                             />
@@ -722,7 +726,7 @@ export default function PlanningHebdo({
                                     padding: "10px 18px",
                                     borderRadius: 10,
                                     border: "none",
-                                    background: tealDark,
+                                    background: INK,
                                     color: "white",
                                     fontWeight: 700,
                                     fontSize: 14,
@@ -930,8 +934,8 @@ export default function PlanningHebdo({
             >
                 {[
                     { val: "tous" as const, label: "Tous" },
-                    { val: "poney" as const, label: "🐴 Poney" },
-                    { val: "cheval" as const, label: "🐎 Cheval" },
+                    { val: "poney" as const, label: "Poney" },
+                    { val: "cheval" as const, label: "Cheval" },
                 ].map((f) => (
                     <button
                         key={f.val}
@@ -940,19 +944,18 @@ export default function PlanningHebdo({
                         aria-pressed={filterType === f.val}
                         onClick={() => handleMountFilter(f.val)}
                         style={{
-                            padding: "8px 16px",
-                            borderRadius: 20,
+                            minHeight: 42,
+                            padding: "0 18px",
+                            borderRadius: 999,
                             border:
                                 filterType === f.val
-                                    ? `2px solid ${teal}`
-                                    : "2px solid #e5e7eb",
+                                    ? `1.5px solid ${INK}`
+                                    : "1.5px solid #dce7e6",
                             background:
-                                filterType === f.val
-                                    ? "rgba(94,180,174,0.1)"
-                                    : "white",
-                            color: filterType === f.val ? tealDark : "#6b7280",
+                                filterType === f.val ? INK : "white",
+                            color: filterType === f.val ? "white" : INK,
                             fontWeight: 600,
-                            fontSize: 13,
+                            fontSize: 14,
                             cursor: "pointer",
                             transition: "all 0.15s",
                         }}
@@ -981,14 +984,14 @@ export default function PlanningHebdo({
                                 borderRadius: 14,
                                 border:
                                     filterLevel === l.val
-                                        ? `2px solid ${orange}`
+                                        ? `2px solid ${ORANGE}`
                                         : "2px solid #e5e7eb",
                                 background:
                                     filterLevel === l.val
-                                        ? "rgba(255,107,53,0.08)"
+                                        ? "rgba(217,72,15,0.08)"
                                         : "white",
                                 color:
-                                    filterLevel === l.val ? orange : "#6b7280",
+                                    filterLevel === l.val ? ORANGE : "#6b7280",
                                 fontWeight: 600,
                                 fontSize: 12,
                                 cursor: "pointer",
