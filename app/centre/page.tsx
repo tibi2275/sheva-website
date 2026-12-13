@@ -187,29 +187,25 @@ const teachers = [
         bio: "Kyara a commencé l'équitation à 6 ans à la SHEVA. Elle a ensuite intégré l'équipe club à 13 ans puis l'équipe amateur à 18 ans. Elle fait une licence STAPS + une 1ere année de Master en Education/Motricité et en parallèle passe son BPJEPS Equitation encadrée par Jessica et Cédric à la SHEVA. Suite à différents remplacement à la SHEVA et à une expérience saisonnière au Centre équestre de Royan, elle se décide à arrêter ses études et à se lancer à temps plein en tant que monitrice d'équitation. Sa discipline de prédilection est le CSO mais elle se perfectionne également en dressage.",
     },
     {
-        img: "/images/Equipe/estelle.avif",
-        name: "Estelle Go",
-        role: "Monitrice",
-        specs: ["Tous niveaux", "Compétition Amateur"],
-        bio: "Entre Estelle et la SHEVA, c'est une histoire d'amour qui dure depuis presque 20 ans ! C'est en effet à la SHEVA qu'elle apprend à monter à cheval dès l'âge de 14 ans. Compétitrice dans l'âme, elle se lance très vite dans les concours, d'abord internes, puis en intégrant pendant 5 ou 6 ans l'équipe compétition club, et pour finir l'équipe compétition amateur depuis maintenant 8 ans. Estelle a toujours aimé transmettre ses connaissances équestres notamment aux enfants et envisage de passer son monitorat depuis plusieurs années. C'est en 2017 qu'elle saute le pas ! Technicienne en imagerie médical à l'hôpital pédiatrique Trousseau, elle prend une année sabbatique pour passer son BPJEPS. Depuis, elle assure les cours en fonction des besoins de la SHEVA, principalement durant les vacances scolaires et lorsque son planning professionnel le permet. De manière générale, Estelle est très investie au sein de la SHEVA, autant dans l'animation que dans la communication (mises à jour de la page Facebook).",
+        img: "/images/Equipe/antonin.jpg",
+        name: "Antonin",
+        role: "Moniteur",
+        specs: ["Tous niveaux"],
     },
 ];
 
 const groomers = [
     {
+        img: "/images/Equipe/gerald.jpg",
         name: "Gérald Navas",
         role: "Palefrenier Soigneur",
         bio: "Gérald a rejoint la SHEVA en 2018. Il porte toute son attention au bien-être des chevaux et poneys, assurant leur soin quotidien et l'entretien des écuries.",
     },
     {
+        img: "/images/Equipe/alexis.jpg",
         name: "Alexis Empis",
         role: "Palefrenier Soigneur",
         bio: "Alexis nous a rejoint en février 2025 et s'occupe de nos chevaux tous les matins.",
-    },
-    {
-        name: "Maeva Mode Derien",
-        role: "Palefrenière Soigneuse",
-        bio: "Maeva est la dernière à nous avoir rejoints en septembre 2025.",
     },
 ];
 
@@ -301,7 +297,10 @@ export default function CentrePage() {
     return (
         <>
             <Nav transparent />
-            <main className="hm-root" style={{ background: "#fff", color: "#0F2A2C" }}>
+            <main
+                className="hm-root"
+                style={{ background: "#fff", color: "#0F2A2C" }}
+            >
                 <PageHero
                     crumbs={[{ label: "Le centre équestre" }]}
                     title="Le Centre Équestre SHEVA"
@@ -322,8 +321,12 @@ export default function CentrePage() {
                             <div className="ct-stats">
                                 {stats.map((s) => (
                                     <div key={s.label} className="ct-stat">
-                                        <div className="ct-stat-v hm-display">{s.value}</div>
-                                        <div className="ct-stat-l">{s.label}</div>
+                                        <div className="ct-stat-v hm-display">
+                                            {s.value}
+                                        </div>
+                                        <div className="ct-stat-l">
+                                            {s.label}
+                                        </div>
                                     </div>
                                 ))}
                             </div>
@@ -337,26 +340,71 @@ export default function CentrePage() {
                         <Reveal>
                             <div className="ct-story">
                                 <div className="ct-story-text">
-                                    <h2 className="hm-h2 hm-display" style={{ marginBottom: 28 }}>
+                                    <h2
+                                        className="hm-h2 hm-display"
+                                        style={{ marginBottom: 28 }}
+                                    >
                                         75 ans de passion
                                     </h2>
                                     <p>
-                                        La <strong>SHEVA</strong> puise ses racines à l&apos;<strong>École Vétérinaire d&apos;Alfort</strong>, où l&apos;équitation était autrefois une matière essentielle pour la formation des étudiants. Devenue <strong>association loi 1901 en 1949</strong>, elle s&apos;est ouverte à tous les cavaliers, enfants comme adultes, dans une ambiance conviviale et familiale, fondée sur le partage, la bienveillance et le respect du cheval.
+                                        La <strong>SHEVA</strong> puise ses
+                                        racines à l&apos;
+                                        <strong>
+                                            École Vétérinaire d&apos;Alfort
+                                        </strong>
+                                        , où l&apos;équitation était autrefois
+                                        une matière essentielle pour la
+                                        formation des étudiants. Devenue{" "}
+                                        <strong>
+                                            association loi 1901 en 1949
+                                        </strong>
+                                        , elle s&apos;est ouverte à tous les
+                                        cavaliers, enfants comme adultes, dans
+                                        une ambiance conviviale et familiale,
+                                        fondée sur le partage, la bienveillance
+                                        et le respect du cheval.
                                     </p>
                                     <p>
-                                        En <strong>2023</strong>, la SHEVA a franchi une nouvelle étape en s&apos;installant sur <strong>4,5 hectares d&apos;installations modernes</strong> au Parc Interdépartemental des Sports Paris Val-de-Marne. Ces infrastructures spacieuses et performantes permettent de proposer une équitation de qualité, tout en préservant l&apos;esprit de l&apos;École : <strong>passion, rigueur et transmission des savoirs</strong>.
+                                        En <strong>2023</strong>, la SHEVA a
+                                        franchi une nouvelle étape en
+                                        s&apos;installant sur{" "}
+                                        <strong>
+                                            4,5 hectares d&apos;installations
+                                            modernes
+                                        </strong>{" "}
+                                        au Parc Interdépartemental des Sports
+                                        Paris Val-de-Marne. Ces infrastructures
+                                        spacieuses et performantes permettent de
+                                        proposer une équitation de qualité, tout
+                                        en préservant l&apos;esprit de
+                                        l&apos;École :{" "}
+                                        <strong>
+                                            passion, rigueur et transmission des
+                                            savoirs
+                                        </strong>
+                                        .
                                     </p>
                                     <p>
-                                        Aujourd&apos;hui, la SHEVA combine histoire et modernité, offrant à chaque cavalier un cadre sûr et chaleureux pour progresser, découvrir et partager la passion du cheval.
+                                        Aujourd&apos;hui, la SHEVA combine
+                                        histoire et modernité, offrant à chaque
+                                        cavalier un cadre sûr et chaleureux pour
+                                        progresser, découvrir et partager la
+                                        passion du cheval.
                                     </p>
                                 </div>
                                 <ol className="ct-timeline">
                                     {timeline.map((t) => (
                                         <li key={t.year} className="ct-tl">
-                                            <span className="ct-tl-year hm-display">{t.year}</span>
+                                            <span className="ct-tl-year hm-display">
+                                                {t.year}
+                                            </span>
                                             <div className="ct-tl-body">
-                                                <h3 className="ct-tl-title hm-display">{t.title}</h3>
-                                                <p className="ct-tl-desc">{t.desc}</p>
+                                                <h3 className="ct-tl-title hm-display">
+                                                    {t.title}
+                                                </h3>
+                                                <p className="ct-tl-desc">
+                                                    {t.desc}
+                                                </p>
                                             </div>
                                         </li>
                                     ))}
@@ -366,13 +414,24 @@ export default function CentrePage() {
 
                         {/* Valeurs */}
                         <Reveal delay={100}>
-                            <h2 className="hm-h2 hm-display" style={{ margin: "80px 0 28px", fontSize: "clamp(28px, 3.4vw, 40px)" }}>
+                            <h2
+                                className="hm-h2 hm-display"
+                                style={{
+                                    margin: "80px 0 28px",
+                                    fontSize: "clamp(28px, 3.4vw, 40px)",
+                                }}
+                            >
                                 Nos valeurs
                             </h2>
                             <div className="ct-values">
                                 {values.map((v) => (
-                                    <div key={v.title} className={`ct-value ct-v-${v.tone}`}>
-                                        <h3 className="ct-value-t hm-display">{v.title}</h3>
+                                    <div
+                                        key={v.title}
+                                        className={`ct-value ct-v-${v.tone}`}
+                                    >
+                                        <h3 className="ct-value-t hm-display">
+                                            {v.title}
+                                        </h3>
                                         <p className="ct-value-d">{v.desc}</p>
                                     </div>
                                 ))}
@@ -387,9 +446,14 @@ export default function CentrePage() {
                         <Reveal>
                             <div className="ct-head">
                                 <div>
-                                    <h2 className="hm-h2 hm-display">Nos installations</h2>
+                                    <h2 className="hm-h2 hm-display">
+                                        Nos installations
+                                    </h2>
                                     <p className="ct-lead">
-                                        Manège olympique, grande carrière, écuries et paddocks : tout pour monter par tous les temps et offrir à nos chevaux le meilleur confort.
+                                        Manège olympique, grande carrière,
+                                        écuries et paddocks : tout pour monter
+                                        par tous les temps et offrir à nos
+                                        chevaux le meilleur confort.
                                     </p>
                                 </div>
                             </div>
@@ -397,7 +461,10 @@ export default function CentrePage() {
                         <Reveal delay={100}>
                             <div className="ct-installs">
                                 {installations.map((it) => (
-                                    <article key={it.title} className="ct-install">
+                                    <article
+                                        key={it.title}
+                                        className="ct-install"
+                                    >
                                         <div className="ct-install-photo">
                                             <Image
                                                 src={assetPath(it.img)}
@@ -408,18 +475,29 @@ export default function CentrePage() {
                                             />
                                         </div>
                                         <div className="ct-install-body">
-                                            <h3 className="ct-install-t hm-display">{it.title}</h3>
+                                            <h3 className="ct-install-t hm-display">
+                                                {it.title}
+                                            </h3>
                                             <div className="ct-specs">
                                                 {it.specs.map((sp) => (
-                                                    <span key={sp} className="ct-tag">{sp}</span>
+                                                    <span
+                                                        key={sp}
+                                                        className="ct-tag"
+                                                    >
+                                                        {sp}
+                                                    </span>
                                                 ))}
                                             </div>
-                                            <p className="ct-install-d">{it.desc}</p>
+                                            <p className="ct-install-d">
+                                                {it.desc}
+                                            </p>
                                         </div>
                                     </article>
                                 ))}
                             </div>
-                            <p className="ct-swipe-hint">Faites glisser pour voir les 6 espaces →</p>
+                            <p className="ct-swipe-hint">
+                                Faites glisser pour voir les 6 espaces →
+                            </p>
                             <div className="ct-equip">
                                 {equipment.map((e) => (
                                     <span key={e}>{e}</span>
@@ -438,9 +516,15 @@ export default function CentrePage() {
                         <Reveal>
                             <div className="ct-head">
                                 <div>
-                                    <h2 className="hm-h2 hm-display">Une association loi 1901</h2>
+                                    <h2 className="hm-h2 hm-display">
+                                        Une association loi 1901
+                                    </h2>
                                     <p className="ct-lead">
-                                        Chaque cavalier de la SHEVA est adhérent de l&apos;association : une gestion transparente et démocratique, où chacun peut s&apos;impliquer dans la vie du club.
+                                        Chaque cavalier de la SHEVA est adhérent
+                                        de l&apos;association : une gestion
+                                        transparente et démocratique, où chacun
+                                        peut s&apos;impliquer dans la vie du
+                                        club.
                                     </p>
                                 </div>
                             </div>
@@ -449,7 +533,9 @@ export default function CentrePage() {
                             <div className="ct-org">
                                 {orgItems.map((o) => (
                                     <div key={o.title} className="ct-org-card">
-                                        <h3 className="ct-org-t hm-display">{o.title}</h3>
+                                        <h3 className="ct-org-t hm-display">
+                                            {o.title}
+                                        </h3>
                                         <ul>
                                             {o.items.map((item) => (
                                                 <li key={item}>{item}</li>
@@ -461,25 +547,48 @@ export default function CentrePage() {
                             <div className="ct-join">
                                 <div className="ct-join-card">
                                     <div>
-                                        <h3 className="hm-display">Devenez bénévole</h3>
+                                        <h3 className="hm-display">
+                                            Devenez bénévole
+                                        </h3>
                                         <p>
-                                            Organisation d&apos;événements, entretien des installations, animation des concours internes… La SHEVA vit grâce à ses bénévoles. Rejoignez-nous !
+                                            Organisation d&apos;événements,
+                                            entretien des installations,
+                                            animation des concours internes… La
+                                            SHEVA vit grâce à ses bénévoles.
+                                            Rejoignez-nous !
                                         </p>
                                     </div>
                                     <div className="ct-join-actions">
-                                        <a href="mailto:ca@sheva.fr" className="hm-btn ct-btn-white">
+                                        <a
+                                            href="mailto:ca@sheva.fr"
+                                            className="hm-btn ct-btn-white"
+                                        >
                                             Écrire au CA
                                         </a>
-                                        <a href="#board" className="hm-btn hm-btn-glass">
+                                        <a
+                                            href="#board"
+                                            className="hm-btn hm-btn-glass"
+                                        >
                                             Voir les membres
                                         </a>
                                     </div>
                                 </div>
                                 <div className="ct-docs-card">
-                                    <h3 className="hm-display">Documents officiels</h3>
-                                    <p>Statuts, règlement intérieur, conditions de vente et procès-verbaux des assemblées générales.</p>
+                                    <h3 className="hm-display">
+                                        Documents officiels
+                                    </h3>
+                                    <p>
+                                        Statuts, règlement intérieur, conditions
+                                        de vente et procès-verbaux des
+                                        assemblées générales.
+                                    </p>
                                     <DownloadPopup />
-                                    <a href="mailto:ca@sheva.fr" className="ct-mail">ca@sheva.fr</a>
+                                    <a
+                                        href="mailto:ca@sheva.fr"
+                                        className="ct-mail"
+                                    >
+                                        ca@sheva.fr
+                                    </a>
                                 </div>
                             </div>
                         </Reveal>
@@ -492,9 +601,15 @@ export default function CentrePage() {
                         <Reveal>
                             <div className="ct-head">
                                 <div>
-                                    <h2 className="hm-h2 hm-display">L&apos;équipe</h2>
+                                    <h2 className="hm-h2 hm-display">
+                                        L&apos;équipe
+                                    </h2>
                                     <p className="ct-lead">
-                                        6 enseignants diplômés d&apos;État pour que chaque cavalier trouve l&apos;équitation qui lui correspond, de l&apos;éveil poney dès 3 ans à la compétition.
+                                        6 enseignants diplômés d&apos;État pour
+                                        que chaque cavalier trouve
+                                        l&apos;équitation qui lui correspond, de
+                                        l&apos;éveil poney dès 3 ans à la
+                                        compétition.
                                     </p>
                                 </div>
                             </div>
@@ -520,9 +635,13 @@ export default function CentrePage() {
                         <Reveal>
                             <div className="ct-head">
                                 <div>
-                                    <h2 className="hm-h2 hm-display">Le conseil d&apos;administration</h2>
+                                    <h2 className="hm-h2 hm-display">
+                                        Le conseil d&apos;administration
+                                    </h2>
                                     <p className="ct-lead">
-                                        Des adhérents bénévoles, élus par l&apos;assemblée générale, qui font avancer le club.
+                                        Des adhérents bénévoles, élus par
+                                        l&apos;assemblée générale, qui font
+                                        avancer le club.
                                     </p>
                                 </div>
                             </div>
