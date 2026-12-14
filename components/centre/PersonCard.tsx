@@ -10,7 +10,7 @@ export type Person = {
     role: string;
     specs?: string[];
     /** Texte de présentation (HTML simple autorisé : <br/>, <strong>) */
-    bio: string;
+    bio?: string;
 };
 
 const initials = (name: string) =>
@@ -46,15 +46,17 @@ export function PersonCard({ person }: { person: Person }) {
                     <h3 className="ct-person-name hm-display">{p.name}</h3>
                     <p className="ct-person-role">{p.role}</p>
                 </div>
-                <button
-                    type="button"
-                    className="ct-plus"
-                    aria-expanded={open}
-                    aria-label={`${open ? "Masquer" : "Lire"} la présentation de ${p.name}`}
-                    onClick={() => setOpen(!open)}
-                >
-                    <span aria-hidden>+</span>
-                </button>
+                {p.bio && (
+                    <button
+                        type="button"
+                        className="ct-plus"
+                        aria-expanded={open}
+                        aria-label={`${open ? "Masquer" : "Lire"} la présentation de ${p.name}`}
+                        onClick={() => setOpen(!open)}
+                    >
+                        <span aria-hidden>+</span>
+                    </button>
+                )}
             </div>
             {p.specs && p.specs.length > 0 && (
                 <div className="ct-person-specs">
@@ -65,11 +67,13 @@ export function PersonCard({ person }: { person: Person }) {
                     ))}
                 </div>
             )}
-            <div
-                className="ct-person-bio"
-                hidden={!open}
-                dangerouslySetInnerHTML={{ __html: p.bio }}
-            />
+            {p.bio && (
+                <div
+                    className="ct-person-bio"
+                    hidden={!open}
+                    dangerouslySetInnerHTML={{ __html: p.bio }}
+                />
+            )}
         </article>
     );
 }

@@ -41,158 +41,13 @@ export type Announcement = {
     title: string;
     body: React.ReactNode;
     ctas?: CtaItem[];
-    /** Date limite d'affichage (incluse), format "AAAA-MM-JJ" : le modal ne s'affiche plus après ce jour */
-    expiresAt?: string;
 };
 
 // ─────────────────────────────────────────────────────────────────────────────
 // Petit compteur animé : le taux de remplissage grimpe de 0 à 100 %
 // (uniquement des <span> pour rester valide à l'intérieur d'un <p>)
 // ─────────────────────────────────────────────────────────────────────────────
-export function FillGauge({
-    target = 100,
-    duration = 1500,
-    doneLabel = "🎉 COMPLET — merci à vous !",
-}: {
-    target?: number;
-    duration?: number;
-    doneLabel?: string;
-}) {
-    const numRef = useRef<HTMLSpanElement>(null);
-    const barRef = useRef<HTMLSpanElement>(null);
-    const [done, setDone] = useState(false);
 
-    useEffect(() => {
-        const num = numRef.current;
-        const bar = barRef.current;
-        if (!num || !bar) return;
-
-        // Accessibilité : pas d'animation si l'utilisateur la refuse
-        const reduced = window.matchMedia(
-            "(prefers-reduced-motion: reduce)",
-        ).matches;
-        if (reduced) {
-            num.textContent = String(target);
-            bar.style.transform = `scaleX(${target / 100})`;
-            const id = requestAnimationFrame(() => setDone(true));
-            return () => cancelAnimationFrame(id);
-        }
-
-        let raf = 0;
-        let last = -1;
-        const start = performance.now() + 420; // laisse la carte finir son entrée
-        const tick = (now: number) => {
-            const t = Math.min(Math.max(now - start, 0) / duration, 1);
-            const eased = 1 - Math.pow(1 - t, 4); // easeOutQuart
-
-            // On écrit directement dans le DOM : aucun re-render React par
-            // frame, et `transform` reste sur le compositeur → 60 fps.
-            bar.style.transform = `scaleX(${(eased * target) / 100})`;
-            const shown = Math.round(eased * target);
-            if (shown !== last) {
-                num.textContent = String(shown);
-                last = shown;
-            }
-
-            if (t < 1) raf = requestAnimationFrame(tick);
-            else setDone(true);
-        };
-        raf = requestAnimationFrame(tick);
-        return () => cancelAnimationFrame(raf);
-    }, [target, duration]);
-
-    return (
-        <span
-            style={{
-                display: "block",
-                margin: "0 0 22px",
-                padding: "16px 18px 14px",
-                borderRadius: 16,
-                background: "linear-gradient(135deg, #f0fdfa 0%, #fff7ed 100%)",
-                border: "1px solid #e2e8f0",
-            }}
-        >
-            <span
-                style={{
-                    display: "flex",
-                    alignItems: "baseline",
-                    justifyContent: "space-between",
-                    gap: 12,
-                    marginBottom: 10,
-                }}
-            >
-                <span
-                    style={{
-                        fontSize: 11,
-                        fontWeight: 700,
-                        letterSpacing: "0.9px",
-                        textTransform: "uppercase",
-                        color: "rgb(45,120,128)",
-                    }}
-                >
-                    Taux de remplissage
-                </span>
-                <span
-                    style={{
-                        fontSize: 28,
-                        fontWeight: 800,
-                        lineHeight: 1,
-                        color: "#ff6b35",
-                        fontVariantNumeric: "tabular-nums",
-                        animation: done
-                            ? "gaugePop 0.5s cubic-bezier(0.16,1,0.3,1)"
-                            : undefined,
-                    }}
-                >
-                    <span ref={numRef}>0</span>
-                    <span style={{ fontSize: 16, fontWeight: 700 }}>%</span>
-                </span>
-            </span>
-
-            <span
-                style={{
-                    display: "block",
-                    height: 10,
-                    borderRadius: 999,
-                    background: "rgba(15,23,42,0.07)",
-                    overflow: "hidden",
-                }}
-            >
-                <span
-                    ref={barRef}
-                    style={{
-                        display: "block",
-                        height: "100%",
-                        width: "100%",
-                        borderRadius: 999,
-                        transform: "scaleX(0)",
-                        transformOrigin: "left center",
-                        willChange: "transform",
-                        background:
-                            "linear-gradient(90deg, rgb(94,180,174), #f7931e 70%, #ff6b35)",
-                    }}
-                />
-            </span>
-
-            <span
-                style={{
-                    display: "block",
-                    marginTop: 10,
-                    textAlign: "center",
-                    fontSize: 12,
-                    fontWeight: 800,
-                    letterSpacing: "0.6px",
-                    color: "rgb(45,120,128)",
-                    opacity: done ? 1 : 0,
-                    transform: done ? "translateY(0)" : "translateY(5px)",
-                    transition: "opacity 0.45s ease, transform 0.45s ease",
-                }}
-            >
-                {doneLabel}
-            </span>
-        </span>
-    );
-}
 
 // Étapes du challenge (affichées sous forme de mini-calendrier dans l'annonce)
 const challengeDates: { day: string; month: string; discipline: string }[] = [
@@ -212,8 +67,8 @@ const linkStyle: React.CSSProperties = {
     textDecoration: "none",
 };
 
-// Annonce précédente (challenge), conservée pour réutilisation
-export const challengeAnnouncement: Announcement = {
+// ★ MODIFIEZ ICI pour changer l'annonce
+export const currentAnnouncement: Announcement = {
     id: "challenge_2026_2027", // changez cette valeur pour forcer l'annonce à réapparaître
     emoji: "🏆",
     image: "/images/Images-illustrations/challenge.JPG",
@@ -325,105 +180,6 @@ export const challengeAnnouncement: Announcement = {
     ],
 };
 
-const PLANNING_NOEL_PDF = "/PDF_docs/Reprises_Vacances_Noel_2026-2027.pdf";
-
-// ★ MODIFIEZ ICI pour changer l'annonce
-export const currentAnnouncement: Announcement = {
-    id: "vacances_noel_2026_2027", // changez cette valeur pour forcer l'annonce à réapparaître
-    emoji: "🎄",
-    image: "/images/Images-illustrations/shevaneige.jpg",
-    imagePosition: "center",
-    label: "Vacances de Noël",
-    title: "Le planning des vacances de Noël est en ligne ! 🎄",
-    expiresAt: "2026-12-15",
-    body: (
-        <>
-            <span>
-                Du <strong>lundi 21 décembre 2026</strong> au{" "}
-                <strong>dimanche 3 janvier 2027</strong>, le club passe en
-                planning spécial vacances : les reprises habituelles sont
-                remplacées par des reprises de vacances, poneys et chevaux,
-                sur les deux semaines.
-            </span>
-
-            {/* Les deux semaines */}
-            <span
-                style={{
-                    display: "grid",
-                    gridTemplateColumns: "1fr 1fr",
-                    gap: 8,
-                    margin: "18px 0",
-                }}
-            >
-                {[
-                    { w: "Semaine 1", d: "21 → 27 déc." },
-                    { w: "Semaine 2", d: "28 déc. → 3 janv." },
-                ].map((x) => (
-                    <span
-                        key={x.w}
-                        style={{
-                            display: "flex",
-                            flexDirection: "column",
-                            alignItems: "center",
-                            padding: "10px 4px",
-                            borderRadius: 12,
-                            background:
-                                "linear-gradient(135deg, #f0fdfa 0%, #fff7ed 100%)",
-                            border: "1px solid #e2e8f0",
-                            lineHeight: 1.2,
-                        }}
-                    >
-                        <span
-                            style={{
-                                fontSize: 10,
-                                fontWeight: 700,
-                                letterSpacing: "0.4px",
-                                textTransform: "uppercase",
-                                color: "rgb(45,120,128)",
-                            }}
-                        >
-                            {x.w}
-                        </span>
-                        <span
-                            style={{
-                                marginTop: 3,
-                                fontSize: 15,
-                                fontWeight: 800,
-                                color: "#ff6b35",
-                            }}
-                        >
-                            {x.d}
-                        </span>
-                    </span>
-                ))}
-            </span>
-
-            <span>
-                📝 <strong>Pensez à vous inscrire</strong>{" "}
-                aux reprises de
-                vacances depuis votre espace personnel, avec vos bons vacances
-                ou à l&apos;unité.
-            </span>
-            <br />
-            <br />
-            <span>
-                Toute l&apos;équipe SHEVA vous souhaite de très belles fêtes ✨
-            </span>
-        </>
-    ),
-    ctas: [
-        {
-            label: "📋 Voir le planning (PDF)",
-            href: PLANNING_NOEL_PDF,
-            external: true,
-        },
-        {
-            label: "📅 Calendrier des vacances",
-            href: "/planning#calendrier",
-        },
-    ],
-};
-
 // ─────────────────────────────────────────────────────────────────────────────
 
 interface Props {
@@ -442,9 +198,8 @@ function CtaButton({
     onClose: () => void;
     onSimulateur: () => void;
 }) {
-    const isExternal = cta.external || (cta.href ?? "").startsWith("http");
-    // Fichiers du site (ex: /PDF_docs/…) ouverts dans un nouvel onglet : préfixe basePath
-    const href = isExternal ? assetPath(cta.href ?? "#") : (cta.href ?? "#");
+    const href = cta.href ?? "#";
+    const isExternal = cta.external || href.startsWith("http");
 
     const primaryStyle: React.CSSProperties = {
         display: "block",
@@ -552,16 +307,11 @@ export function AnnouncementModal({
 
     useEffect(() => {
         const key = `sheva-annonce-${announcement.id}`;
-        // Annonce expirée : on ne l'affiche plus après la date limite (incluse)
-        if (announcement.expiresAt) {
-            const [y, m, d] = announcement.expiresAt.split("-").map(Number);
-            if (new Date() >= new Date(y, m - 1, d + 1)) return;
-        }
         if (!localStorage.getItem(key)) {
             const t = setTimeout(() => setVisible(true), 700);
             return () => clearTimeout(t);
         }
-    }, [announcement.id, announcement.expiresAt]);
+    }, [announcement.id]);
 
     const close = (permanent = true) => {
         setClosing(true);
