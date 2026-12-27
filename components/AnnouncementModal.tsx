@@ -1,11 +1,12 @@
 "use client";
 
-import React, { useEffect, useRef, useState } from "react";
+import React, { useEffect, useState } from "react";
 import { createPortal } from "react-dom";
 import Link from "next/link";
 import Image from "next/image";
 import { assetPath } from "@/lib/assetPath";
 import { Simulateur } from "@/components/Simulateur";
+import { FestiveAnnouncement } from "@/components/noel/FestiveAnnouncement";
 
 // ─────────────────────────────────────────────────────────────────────────────
 // CONTENU DE L'ANNONCE — modifiez uniquement cette section
@@ -16,6 +17,7 @@ import { Simulateur } from "@/components/Simulateur";
 //  • label  : petit badge au-dessus du titre (ex: "Nouveau", "Important"…)
 //  • title  : titre principal (court et percutant)
 //  • body   : texte explicatif
+//  • festive: true → ambiance de fêtes (neige + guirlande), sinon modal classique
 //  • ctas   : liste de boutons d'action (0, 1 ou 2 boutons)
 //             - 1 bouton → pleine largeur
 //             - 2 boutons → côte à côte (1er = primaire orange, 2e = secondaire)
@@ -35,6 +37,10 @@ export type Announcement = {
     id: string;
     emoji?: string;
     image?: string;
+    /** Description de l'image (habillage festif) */
+    imageAlt?: string;
+    /** true → habillage « fêtes » : neige et guirlande (nécessite une image) */
+    festive?: boolean;
     /** Position CSS de l'image (object-position), ex: "center bottom" si le sujet est en bas de la photo */
     imagePosition?: string;
     label?: string;
@@ -43,139 +49,27 @@ export type Announcement = {
     ctas?: CtaItem[];
 };
 
-// ─────────────────────────────────────────────────────────────────────────────
-// Petit compteur animé : le taux de remplissage grimpe de 0 à 100 %
-// (uniquement des <span> pour rester valide à l'intérieur d'un <p>)
-// ─────────────────────────────────────────────────────────────────────────────
-
-
-// Étapes du challenge (affichées sous forme de mini-calendrier dans l'annonce)
-const challengeDates: { day: string; month: string; discipline: string }[] = [
-    { day: "15", month: "nov.", discipline: "Dressage" },
-    { day: "13", month: "déc.", discipline: "Dressage" },
-    { day: "17", month: "janv.", discipline: "Hunter" },
-    { day: "28", month: "févr.", discipline: "CSO" },
-    { day: "28", month: "mars", discipline: "CSO" },
-];
-
-// Reprises de dressage à apprendre (fichiers dans public/PDF_docs)
-const challengeReprises = ["G4", "G5", "G6", "G7"];
-
-const linkStyle: React.CSSProperties = {
-    color: "rgb(45,120,128)",
-    fontWeight: 700,
-    textDecoration: "none",
-};
-
 // ★ MODIFIEZ ICI pour changer l'annonce
 export const currentAnnouncement: Announcement = {
-    id: "challenge_2026_2027", // changez cette valeur pour forcer l'annonce à réapparaître
-    emoji: "🏆",
-    image: "/images/Images-illustrations/challenge.JPG",
-    imagePosition: "center",
-    label: "Challenge 2026-2027",
-    title: "Le Challenge SHEVA est de retour ! 🎉",
+    id: "joyeuses_fetes_2026", // changez cette valeur pour forcer l'annonce à réapparaître
+    festive: true, // neige et guirlande : à retirer après les fêtes
+    image: "/images/Images-illustrations/carte-noel-2026-photo.jpg",
+    imageAlt:
+        "Joyeuses fêtes : un cheval de la SHEVA en bonnet de Noël, le club sous la neige et le père Noël au club house",
+    label: "Noël 2026",
+    title: "Toute l'équipe de la SHEVA vous souhaite de joyeuses fêtes !",
     body: (
         <>
-            <span>
-                5 étapes, 3 disciplines et surtout… plein de bons moments entre
-                copains ! C&apos;est l&apos;occasion parfaite de mettre en
-                pratique tout ce qu&apos;on apprend en reprise, dans une
-                ambiance 100 % bienveillante 🤗
-            </span>
-
-            {/* Mini-calendrier des 5 étapes */}
-            <span
-                style={{
-                    display: "grid",
-                    gridTemplateColumns: "repeat(5, 1fr)",
-                    gap: 6,
-                    margin: "18px 0",
-                }}
-            >
-                {challengeDates.map((d) => (
-                    <span
-                        key={d.day + d.month}
-                        style={{
-                            display: "flex",
-                            flexDirection: "column",
-                            alignItems: "center",
-                            padding: "8px 2px",
-                            borderRadius: 12,
-                            background:
-                                "linear-gradient(135deg, #f0fdfa 0%, #fff7ed 100%)",
-                            border: "1px solid #e2e8f0",
-                            lineHeight: 1.15,
-                        }}
-                    >
-                        <span
-                            style={{
-                                fontSize: 20,
-                                fontWeight: 800,
-                                color: "#ff6b35",
-                            }}
-                        >
-                            {d.day}
-                        </span>
-                        <span
-                            style={{
-                                fontSize: 11,
-                                fontWeight: 700,
-                                color: "rgb(15,23,42)",
-                            }}
-                        >
-                            {d.month}
-                        </span>
-                        <span
-                            style={{
-                                marginTop: 4,
-                                fontSize: 10,
-                                fontWeight: 700,
-                                letterSpacing: "0.3px",
-                                textTransform: "uppercase",
-                                color: "rgb(45,120,128)",
-                            }}
-                        >
-                            {d.discipline}
-                        </span>
-                    </span>
-                ))}
-            </span>
-
-            <span>
-                🎯 <strong>Dressage :</strong> pensez à apprendre votre reprise
-                ! Téléchargez celle de votre niveau :{" "}
-                {challengeReprises.map((g, i) => (
-                    <React.Fragment key={g}>
-                        <a
-                            href={assetPath(`/PDF_docs/chall_dress_${g}.pdf`)}
-                            target="_blank"
-                            rel="noopener noreferrer"
-                            style={linkStyle}
-                        >
-                            Galop {g.slice(1)}
-                            {g === "G4" && " & Poneys"}
-                        </a>
-                        {i < challengeReprises.length - 2
-                            ? ", "
-                            : i === challengeReprises.length - 2
-                              ? " et "
-                              : "."}
-                    </React.Fragment>
-                ))}
-            </span>
-            <br />
-            <br />
-            <span>
-                On compte sur vous pour venir encourager les copains, et on
-                termine comme toujours autour d&apos;un bon repas partagé 🍽️
-            </span>
+            Merci de faire vivre le club, au manège, aux écuries comme au club
+            house. Profitez bien de ces fêtes avec vos proches, et que 2027 vous
+            apporte de beaux progrès en selle.
         </>
     ),
     ctas: [
         {
-            label: "📅 Tout savoir sur le challenge",
-            href: "/activites#challenge",
+            label: "Voir la carte",
+            href: assetPath("/images/Images-illustrations/carte-noel-2026.jpg"),
+            external: true,
         },
     ],
 };
@@ -337,6 +231,28 @@ export function AnnouncementModal({
     const hasTwoCtas =
         ctas.length >= 2 && !ctas.some((c) => c.label.length > 16);
 
+    const ctaButtons = ctas.length > 0 && (
+        <div
+            style={{
+                display: "flex",
+                flexDirection: hasTwoCtas
+                    ? "row"
+                    : "column",
+                gap: 10,
+            }}
+        >
+            {ctas.slice(0, 2).map((cta, i) => (
+                <CtaButton
+                    key={i}
+                    cta={cta}
+                    primary={i === 0}
+                    onClose={close}
+                    onSimulateur={openSimulateur}
+                />
+            ))}
+        </div>
+    );
+
     return (
         <>
             {/* Portal sur <body> : sans ça le drawer passerait sous le menu */}
@@ -346,7 +262,21 @@ export function AnnouncementModal({
                     document.body,
                 )}
 
-            {visible && (
+            {visible && announcement.festive && announcement.image && (
+                <FestiveAnnouncement
+                    image={announcement.image}
+                    imageAlt={announcement.imageAlt ?? ""}
+                    label={announcement.label}
+                    title={announcement.title}
+                    body={announcement.body}
+                    actions={ctaButtons}
+                    closing={closing}
+                    onClose={() => close(false)}
+                    onDismiss={() => close()}
+                />
+            )}
+
+            {visible && !(announcement.festive && announcement.image) && (
                 <>
                     <style>{`
                 @keyframes backdropIn {
@@ -567,27 +497,7 @@ export function AnnouncementModal({
                                 </p>
 
                                 {/* CTAs — 1 bouton : pleine largeur / 2 boutons : côte à côte */}
-                                {ctas.length > 0 && (
-                                    <div
-                                        style={{
-                                            display: "flex",
-                                            flexDirection: hasTwoCtas
-                                                ? "row"
-                                                : "column",
-                                            gap: 10,
-                                        }}
-                                    >
-                                        {ctas.slice(0, 2).map((cta, i) => (
-                                            <CtaButton
-                                                key={i}
-                                                cta={cta}
-                                                primary={i === 0}
-                                                onClose={close}
-                                                onSimulateur={openSimulateur}
-                                            />
-                                        ))}
-                                    </div>
-                                )}
+                                {ctaButtons}
 
                                 {/* Fermer définitivement */}
                                 <button

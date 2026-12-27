@@ -1,0 +1,58 @@
+/* Modal d'annonce, habillage « fêtes » */
+
+.fst-backdrop {
+    position: fixed; inset: 0; z-index: 300; overflow: hidden;
+    display: flex; align-items: center; justify-content: center; padding: 84px 16px 24px;
+    background: radial-gradient(120% 90% at 50% 0%, rgba(30, 82, 86, 0.88), rgba(8, 24, 26, 0.94));
+    animation: fst-fade 0.35s ease both;
+}
+.fst-backdrop.is-closing { animation: fst-out 0.3s ease both; }
+@keyframes fst-out { to { opacity: 0; } }
+@keyframes fst-fade { from { opacity: 0; } to { opacity: 1; } }
+
+/* Guirlande */
+.fst-garland { position: absolute; top: -4px; left: 50%; display: flex; transform: translateX(-50%); pointer-events: none; }
+.fst-garland svg { flex: none; width: 260px; height: auto; margin-right: -1px; overflow: visible; }
+.fst-bulb { animation: fst-twinkle 2.4s ease-in-out infinite; }
+@keyframes fst-twinkle { 0%, 100% { opacity: 1; } 50% { opacity: 0.3; } }
+
+/* Neige */
+.fst-snow { position: absolute; inset: 0; pointer-events: none; }
+.fst-snow.is-front { z-index: 2; }
+.fst-snow span { position: absolute; top: -12px; border-radius: 50%; background: #fff; box-shadow: 0 0 5px rgba(255, 255, 255, 0.6); animation: fst-fall linear infinite; will-change: transform; }
+@keyframes fst-fall { to { transform: translate3d(var(--drift), calc(100vh + 24px), 0); } }
+
+/* Carte */
+.fst-card {
+    position: relative; z-index: 1; width: 100%; max-width: 540px; max-height: 100%;
+    display: flex; border-radius: 26px; overflow: hidden; background: #fff; color: #0f2a2c; outline: none;
+    box-shadow: 0 30px 80px -10px rgba(0, 0, 0, 0.6);
+    animation: fst-rise 0.55s cubic-bezier(0.2, 0.8, 0.2, 1) both;
+}
+@keyframes fst-rise { from { transform: translateY(28px) scale(0.96); } to { transform: none; } }
+.fst-scroll { flex: 1; min-width: 0; overflow-y: auto; overscroll-behavior: contain; }
+.fst-media { position: relative; aspect-ratio: 1414 / 904; background: #0f2a2c; }
+.fst-lights { position: absolute; inset: 0; width: 100%; height: 100%; }
+.fst-body { padding: 26px 30px 16px; }
+.fst-label { margin: 0 0 8px; font-size: 12px; font-weight: 700; letter-spacing: 0.14em; text-transform: uppercase; color: #2e6e73; }
+.fst-title { margin: 0; font-family: var(--font-archivo), "Archivo", system-ui, sans-serif; font-stretch: 110%; font-weight: 800; font-size: 25px; line-height: 1.15; letter-spacing: -0.01em; text-wrap: balance; }
+.fst-text { margin: 12px 0 22px; font-size: 15px; line-height: 1.65; color: #3d5759; }
+.fst-dismiss { display: block; width: 100%; min-height: 44px; margin-top: 6px; border: 0; background: transparent; color: #5c7476; font: inherit; font-size: 13.5px; cursor: pointer; }
+.fst-dismiss:hover { color: #0f2a2c; }
+.fst-close { position: absolute; top: 12px; right: 12px; width: 44px; height: 44px; display: grid; place-items: center; border: 0; border-radius: 50%; background: rgba(15, 42, 44, 0.85); color: #fff; cursor: pointer; }
+.fst-close:hover { background: #0f2a2c; }
+
+@media (max-width: 600px) {
+    .fst-backdrop { padding-top: 68px; }
+    .fst-garland svg { width: 190px; }
+    .fst-body { padding: 20px 20px 10px; }
+    .fst-title { font-size: 21px; }
+    .fst-text { margin: 10px 0 18px; font-size: 14.5px; }
+}
+
+/* Sans animation : flocons posés dans le décor, ampoules allumées */
+@media (prefers-reduced-motion: reduce) {
+    .fst-backdrop, .fst-card, .fst-bulb, .fst-snow span { animation: none; }
+    .fst-snow span { top: var(--rest); }
+    .fst-snow.is-front { display: none; }
+}
