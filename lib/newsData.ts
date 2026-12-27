@@ -12,6 +12,31 @@ import type { Article } from "@/components/NewsCarousel";
 
 export const articles: Article[] = [
     {
+        date: "Noël 2026",
+        title: "Joyeuses fêtes à toutes et à tous 🎄",
+        excerpt:
+            "Toute l'équipe de la SHEVA vous souhaite un joyeux Noël et de très belles fêtes de fin d'année. Découvrez notre carte !",
+        body: `Chères cavalières, chers cavaliers,
+
+Toute l'équipe de la SHEVA, enseignants, palefreniers, bénévoles et membres du conseil d'administration, vous souhaite un joyeux Noël et de très belles fêtes de fin d'année.
+
+Merci de faire vivre le club, au manège, aux écuries comme au club house. Et merci à nos chevaux et poneys pour leur patience et leur générosité.
+
+Profitez bien de ces fêtes avec vos proches, et que 2027 vous apporte de beaux progrès en selle et de nombreux moments conviviaux au club.
+
+À très vite en selle !
+L'équipe de la SHEVA`,
+        img: "/images/Images-illustrations/carte-noel-2026-photo.jpg",
+        imgPosition: "left 80%",
+        links: [
+            {
+                label: "🎄 Voir la carte",
+                href: "/images/Images-illustrations/carte-noel-2026.jpg",
+            },
+        ],
+    },
+
+    {
         date: "Décembre 2026",
         tag: "Nouveau",
         title: "Les vacances de Noël arrivent : planning adapté 🎄",
